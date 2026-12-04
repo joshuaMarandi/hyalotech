@@ -31,3 +31,22 @@ update public.profiles
    set role_id = (select id from public.roles where key = 'super_admin')
  where email = 'owner@example.co.tz';
 ```
+
+## Demo data
+
+`bash scripts/db-seed.sh --demo` also loads `seed/demo/` (wards, villages,
+120 farmers, 240 farms). Never use `--demo` on the production database.
+
+## Database tests
+
+The migrations, RLS policies and permission engine are tested against a
+throwaway Postgres 17 (downloaded by npm, no Docker needed):
+
+```bash
+cd supabase
+npm install
+npm test        # expect "All tests passed: N assertions."
+```
+
+`tests/supabase-stub.sql` stands in for the Supabase auth and storage schemas;
+`tests/*.test.sql` act as real users of each role.

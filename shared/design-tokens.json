@@ -1,0 +1,23 @@
+{
+  "$comment": "Canonical Hyalotech colour tokens. web/src/app/globals.css and mobile/theme.ts mirror these values. Change here first, then update both.",
+  "color": {
+    "primary": "#0C1D4E",
+    "primaryForeground": "#FFFFFF",
+    "accent": "#1D4ED8",
+    "accentForeground": "#FFFFFF",
+    "background": "#F8FAFC",
+    "card": "#FFFFFF",
+    "border": "#E2E8F0",
+    "foreground": "#0F172A",
+    "mutedForeground": "#64748B",
+    "muted": "#F1F5F9",
+    "success": "#16A34A",
+    "warning": "#D97706",
+    "destructive": "#DC2626",
+    "info": "#0EA5E9"
+  },
+  "chartSeries": ["#1D4ED8", "#0C1D4E", "#16A34A", "#D97706", "#0EA5E9", "#DC2626"],
+  "radius": 8,
+  "fontFamily": "Inter",
+  "minTouchTargetDp": 48
+}

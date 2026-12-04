@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+# builds
+.next/
+out/
+dist/
+build/
+*.apk
+*.aab
+.expo/
+# env and secrets
+.env
+.env.*
+!.env.example
+*.pem
+handover-credentials*
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+# logs
+*.log
+npm-debug.log*
+# supabase local
+supabase/.temp/
+supabase/.branches/

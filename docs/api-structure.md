@@ -1,0 +1,66 @@
+# API structure
+
+Two surfaces, both behind the same Supabase Auth JWT:
+
+1. **PostgREST** (`<SUPABASE_URL>/rest/v1/...`): simple CRUD and RPC under RLS.
+   Used by both clients for lists, detail views and single-row writes.
+2. **`/api/v1`** (Next.js route handlers on the web server): multi-step
+   workflows, file generation, AI calls and the mobile sync batch. All
+   endpoints are versioned; breaking changes go to `/api/v2`.
+
+## Conventions for `/api/v1`
+
+- Auth: `Authorization: Bearer <supabase access token>` (Android) or the
+  session cookie (web). Requests without a valid user return `401`.
+- The handler creates a Supabase client **with the caller's JWT**, so RLS
+  applies. The service key is used only for system writes (AI request log,
+  generated files) and never returned.
+- JSON in and out. Request bodies validated with Zod; invalid input returns
+  `422` with `{ error: { code, message, fields: { name: message } } }`.
+- Lists: `?page=1&pageSize=25&sort=created_at.desc&q=...&filter[region]=3`.
+  Responses: `{ data: [...], page, pageSize, total }`.
+- Errors: `{ error: { code: "forbidden" | "not_found" | "conflict" | "rate_limited" | ..., message } }`.
+- Idempotency: create endpoints accept `client_uuid`; repeating the request
+  returns the existing record with `200` instead of creating a duplicate.
+- Rate limits: login (Supabase Auth config), AI endpoints per user per hour.
+
+## Endpoint map
+
+| Method and path | Purpose | Phase |
+|---|---|---|
+| `GET /api/v1/health` | Liveness and version | 1 |
+| `GET /api/v1/me` | Profile, role and effective permissions | 2 |
+| `POST /api/v1/users` | Invite user with role (admin API, server side) | 2 |
+| `PATCH /api/v1/users/:id/role` | Change role (Super Admin / allowed Admin) | 2 |
+| `POST /api/v1/import/farmers` | Excel/CSV import, returns row-level errors | 2 |
+| `GET /api/v1/export/:dataset?format=csv\|xlsx\|pdf` | Exports for any list | 2 |
+| `POST /api/v1/sync/push` | Mobile outbox batch: `[{client_uuid, table, op, payload, client_ts}]` returns per-item `{status, server_id, code, conflict}` | 3 |
+| `GET /api/v1/sync/pull?since=<ts>` | Changed assigned records and reference data since timestamp | 3 |
+| `POST /api/v1/surveys/:id/publish` | Freeze a version and publish | 3 |
+| `POST /api/v1/samples/:id/transition` | Lab status change with history | 4 |
+| `POST /api/v1/samples/results/import` | Lab CSV import | 4 |
+| `GET /api/v1/soil-reports/:id.pdf` | Soil health report PDF | 4 |
+| `POST /api/v1/calculator/fertilizer` | Deterministic nutrient gap and product rates | 4 |
+| `POST /api/v1/recommendations/generate` | Rule engine plus AI draft | 4 |
+| `POST /api/v1/recommendations/:id/review` | Approve, reject or edit (Agronomist) | 4 |
+| `POST /api/v1/pest-scans` | Upload image, get top 3 diagnoses | 4 |
+| `GET /api/v1/dealers/nearby?farm_id=` | Dealers by distance | 5 |
+| `POST /api/v1/orders/:id/transition` | Order status change | 5 |
+| `POST /api/v1/reports/run` | Report builder query (dataset, columns, filters, grouping) | 6 |
+| `GET /api/v1/dashboard/summary` | Management dashboard aggregates | 6 |
+
+## AI adapter
+
+```ts
+interface TextDrafter {
+  draftRecommendation(input: RecommendationFacts): Promise<{ explanation: string; calendarText: string[] }>;
+}
+interface ImageDiagnoser {
+  diagnose(image: Uint8Array, crop: string): Promise<Array<{ label: string; confidence: number }>>;
+}
+```
+
+Implementations are selected by `AI_TEXT_PROVIDER` / `AI_VISION_PROVIDER` and
+their model and key env vars. Prompts contain agronomic facts only (crop,
+nutrient values, products), never names, phones or GPS. Every call is logged
+with provider, model, latency, token counts and outcome.

@@ -564,6 +564,267 @@ export type Database = {
         };
         Relationships: [];
       };
+      survey_assignments: {
+        Row: {
+          id: string;
+          kind: string;
+          survey_id: string | null;
+          officer_id: string;
+          region_id: number | null;
+          farmer_id: string | null;
+          target_count: number | null;
+          due_on: string | null;
+          status: string;
+          notes: string | null;
+          completed_at: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          kind?: string;
+          survey_id?: string | null;
+          officer_id: string;
+          region_id?: number | null;
+          farmer_id?: string | null;
+          target_count?: number | null;
+          due_on?: string | null;
+          status?: string;
+          notes?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          kind?: string;
+          survey_id?: string | null;
+          officer_id?: string;
+          region_id?: number | null;
+          farmer_id?: string | null;
+          target_count?: number | null;
+          due_on?: string | null;
+          status?: string;
+          notes?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "survey_assignments_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "survey_assignments_officer_id_fkey"; columns: ["officer_id"]; isOneToOne: false; referencedRelation: "field_officers"; referencedColumns: ["id"] },
+          { foreignKeyName: "survey_assignments_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
+          { foreignKeyName: "survey_assignments_survey_id_fkey"; columns: ["survey_id"]; isOneToOne: false; referencedRelation: "surveys"; referencedColumns: ["id"] },
+        ];
+      };
+      survey_responses: {
+        Row: {
+          id: string;
+          client_uuid: string;
+          survey_id: string;
+          version_id: string;
+          assignment_id: string | null;
+          farmer_id: string | null;
+          farm_id: string | null;
+          region_id: number | null;
+          answers: Json;
+          lat: number | null;
+          lng: number | null;
+          gps_accuracy_m: number | null;
+          started_at: string | null;
+          submitted_at: string;
+          submitted_by: string;
+          validation_status: string;
+          review_note: string | null;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          client_uuid: string;
+          survey_id: string;
+          version_id: string;
+          assignment_id?: string | null;
+          farmer_id?: string | null;
+          farm_id?: string | null;
+          region_id?: number | null;
+          answers?: Json;
+          lat?: number | null;
+          lng?: number | null;
+          gps_accuracy_m?: number | null;
+          started_at?: string | null;
+          submitted_at?: string;
+          submitted_by?: string;
+          validation_status?: string;
+          review_note?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          client_uuid?: string;
+          survey_id?: string;
+          version_id?: string;
+          assignment_id?: string | null;
+          farmer_id?: string | null;
+          farm_id?: string | null;
+          region_id?: number | null;
+          answers?: Json;
+          lat?: number | null;
+          lng?: number | null;
+          gps_accuracy_m?: number | null;
+          started_at?: string | null;
+          submitted_at?: string;
+          submitted_by?: string;
+          validation_status?: string;
+          review_note?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "survey_responses_assignment_id_fkey"; columns: ["assignment_id"]; isOneToOne: false; referencedRelation: "survey_assignments"; referencedColumns: ["id"] },
+          { foreignKeyName: "survey_responses_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
+          { foreignKeyName: "survey_responses_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "survey_responses_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
+          { foreignKeyName: "survey_responses_survey_id_fkey"; columns: ["survey_id"]; isOneToOne: false; referencedRelation: "surveys"; referencedColumns: ["id"] },
+          { foreignKeyName: "survey_responses_version_id_fkey"; columns: ["version_id"]; isOneToOne: false; referencedRelation: "survey_versions"; referencedColumns: ["id"] },
+        ];
+      };
+      survey_versions: {
+        Row: {
+          id: string;
+          survey_id: string;
+          version: number;
+          definition: Json;
+          published_at: string | null;
+          published_by: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          survey_id: string;
+          version: number;
+          definition?: Json;
+          published_at?: string | null;
+          published_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          survey_id?: string;
+          version?: number;
+          definition?: Json;
+          published_at?: string | null;
+          published_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "survey_versions_survey_id_fkey"; columns: ["survey_id"]; isOneToOne: false; referencedRelation: "surveys"; referencedColumns: ["id"] },
+        ];
+      };
+      surveys: {
+        Row: {
+          id: string;
+          title: string;
+          title_sw: string | null;
+          description: string | null;
+          status: string;
+          current_version_id: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          title: string;
+          title_sw?: string | null;
+          description?: string | null;
+          status?: string;
+          current_version_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          title?: string;
+          title_sw?: string | null;
+          description?: string | null;
+          status?: string;
+          current_version_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "surveys_current_version_fk"; columns: ["current_version_id"]; isOneToOne: false; referencedRelation: "survey_versions"; referencedColumns: ["id"] },
+        ];
+      };
+      sync_events: {
+        Row: {
+          id: number;
+          profile_id: string;
+          device_id: string;
+          table_name: string;
+          client_uuid: string | null;
+          operation: string;
+          result: string;
+          error_code: string | null;
+          conflict: Json | null;
+          client_ts: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          profile_id?: string;
+          device_id: string;
+          table_name: string;
+          client_uuid?: string | null;
+          operation: string;
+          result: string;
+          error_code?: string | null;
+          conflict?: Json | null;
+          client_ts?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          profile_id?: string;
+          device_id?: string;
+          table_name?: string;
+          client_uuid?: string | null;
+          operation?: string;
+          result?: string;
+          error_code?: string | null;
+          conflict?: Json | null;
+          client_ts?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "sync_events_profile_id_fkey"; columns: ["profile_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
       villages: {
         Row: {
           id: number;
@@ -722,6 +983,90 @@ export type Database = {
         };
         Relationships: [];
       };
+      survey_assignments_list: {
+        Row: {
+          id: string | null;
+          kind: string | null;
+          survey_id: string | null;
+          officer_id: string | null;
+          region_id: number | null;
+          farmer_id: string | null;
+          target_count: number | null;
+          due_on: string | null;
+          status: string | null;
+          notes: string | null;
+          completed_at: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          survey_title: string | null;
+          survey_title_sw: string | null;
+          officer_name: string | null;
+          region_name: string | null;
+          farmer_code: string | null;
+          farmer_name: string | null;
+          response_count: number | null;
+          overdue: boolean | null;
+        };
+        Relationships: [];
+      };
+      survey_responses_list: {
+        Row: {
+          id: string | null;
+          client_uuid: string | null;
+          survey_id: string | null;
+          version_id: string | null;
+          assignment_id: string | null;
+          farmer_id: string | null;
+          farm_id: string | null;
+          region_id: number | null;
+          answers: Json | null;
+          lat: number | null;
+          lng: number | null;
+          gps_accuracy_m: number | null;
+          started_at: string | null;
+          submitted_at: string | null;
+          submitted_by: string | null;
+          validation_status: string | null;
+          review_note: string | null;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          deleted_at: string | null;
+          survey_title: string | null;
+          survey_title_sw: string | null;
+          version: number | null;
+          farmer_code: string | null;
+          farmer_name: string | null;
+          farm_code: string | null;
+          region_name: string | null;
+          submitted_by_name: string | null;
+          reviewed_by_name: string | null;
+        };
+        Relationships: [];
+      };
+      surveys_list: {
+        Row: {
+          id: string | null;
+          title: string | null;
+          title_sw: string | null;
+          description: string | null;
+          status: string | null;
+          current_version_id: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          current_version: number | null;
+          published_at: string | null;
+          question_count: number | null;
+          has_draft: boolean | null;
+          response_count: number | null;
+          open_assignments: number | null;
+        };
+        Relationships: [];
+      };
       users_list: {
         Row: {
           id: string | null;
@@ -749,6 +1094,7 @@ export type Database = {
       audit_decision: { Args: { p_table: string | null; p_record_id: string | null; p_action: string | null; p_details?: Json | null }; Returns: undefined };
       can_access_farm: { Args: { p_farm_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_farmer: { Args: { p_farmer_id: string | null; p_action: string | null; p_module?: string | null }; Returns: boolean };
+      can_access_response_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
       current_officer_id: { Args: Record<PropertyKey, never>; Returns: string };
       current_region_id: { Args: Record<PropertyKey, never>; Returns: number };
       current_role_id: { Args: Record<PropertyKey, never>; Returns: number };
@@ -761,10 +1107,17 @@ export type Database = {
       my_permissions: { Args: Record<PropertyKey, never>; Returns: { module: string | null; submodule: string | null; action: string | null; scope: string | null }[] };
       my_sessions: { Args: Record<PropertyKey, never>; Returns: { id: string | null; created_at: string | null; updated_at: string | null; user_agent: string | null; ip: string | null }[] };
       permission_scope: { Args: { p_module: string | null; p_action: string | null; p_submodule?: string | null }; Returns: string };
+      publish_survey: { Args: { p_survey_id: string | null }; Returns: Database["public"]["Tables"]["survey_versions"]["Row"] };
+      review_response: { Args: { p_response_id: string | null; p_status: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["survey_responses"]["Row"] };
       safe_uuid: { Args: { p: string | null }; Returns: string };
       save_role_permissions: { Args: { p_role_id: number | null; p_items: Json | null }; Returns: undefined };
+      scope_allows_assignment: { Args: { p_scope: string | null; p_officer_id: string | null; p_region_id: number | null }; Returns: boolean };
       scope_allows_farmer: { Args: { p_scope: string | null; p_farmer_id: string | null; p_region_id: number | null; p_profile_id: string | null; p_created_by?: string | null }; Returns: boolean };
+      scope_allows_response: { Args: { p_scope: string | null; p_farmer_id: string | null; p_region_id: number | null; p_submitted_by: string | null }; Returns: boolean };
       scope_rank: { Args: { p_scope: string | null }; Returns: number };
+      set_assignment_status: { Args: { p_assignment_id: string | null; p_status: string | null }; Returns: Database["public"]["Tables"]["survey_assignments"]["Row"] };
+      survey_definition_errors: { Args: { p_definition: Json | null }; Returns: string[] };
+      survey_draft: { Args: { p_survey_id: string | null }; Returns: Database["public"]["Tables"]["survey_versions"]["Row"] };
       user_sign_in_info: { Args: { p_ids: string[] | null }; Returns: { id: string | null; last_sign_in_at: string | null; email_confirmed_at: string | null; banned_until: string | null }[] };
     };
     Enums: { [_ in never]: never };

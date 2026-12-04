@@ -18,19 +18,17 @@ again only applies new files.
 
 ## Create the first Super Admin
 
-1. Create the user in Supabase Studio (Authentication > Users > Add user), or
-   through the admin API.
-2. Set the role in the user's app metadata and on the profile:
+From Git Bash, in `web/` (uses the URL and service key in `web/.env.local`):
 
-```sql
-update auth.users
-   set raw_app_meta_data = raw_app_meta_data || '{"role":"super_admin"}'
- where email = 'owner@example.co.tz';
-
-update public.profiles
-   set role_id = (select id from public.roles where key = 'super_admin')
- where email = 'owner@example.co.tz';
+```bash
+npm run create-admin
 ```
+
+It asks for email, full name, role (`super_admin` or `admin`) and a password
+(leave empty to generate one). Running it again for the same email resets the
+password and role. Record the credentials in the secure handover document,
+never in the repository. Further users are created in the web app under
+Administration > Users.
 
 ## Demo data
 

@@ -54,26 +54,31 @@ erDiagram
 
 ## Surveys
 
+Survey definitions are versioned JSON (sections, questions, conditions);
+a published version is frozen. Answers are one jsonb object per response,
+keyed by question id (D-023).
+
 ```mermaid
 erDiagram
   surveys ||--o{ survey_versions : versions
-  survey_versions ||--o{ survey_sections : has
-  survey_sections ||--o{ survey_questions : has
-  survey_versions ||--o{ survey_assignments : "assigned as"
+  surveys ||--o{ survey_assignments : "assigned as"
   field_officers ||--o{ survey_assignments : receives
-  survey_assignments ||--o{ survey_responses : produces
-  farmers ||--o{ survey_responses : about
-  survey_responses ||--o{ response_answers : contains
-  survey_questions ||--o{ response_answers : answers
+  farmers |o--o{ survey_assignments : "visit or survey of"
+  survey_versions ||--o{ survey_responses : "answered in"
+  survey_assignments |o--o{ survey_responses : produces
+  farmers |o--o{ survey_responses : about
+  farm_plots |o--o{ survey_responses : about
+  profiles ||--o{ sync_events : "pushes from a device"
 
-  surveys { uuid id PK; text title; text status }
-  survey_versions { uuid id PK; uuid survey_id FK; int version; timestamptz published_at }
-  survey_sections { uuid id PK; uuid version_id FK; text title; int position }
-  survey_questions { uuid id PK; uuid section_id FK; text type; text label; bool required; jsonb options; jsonb show_if }
-  survey_assignments { uuid id PK; uuid version_id FK; uuid officer_id FK; smallint region_id FK; date due_on; text status }
-  survey_responses { uuid id PK; uuid client_uuid UK; uuid assignment_id FK; uuid farmer_id FK; text validation_status; timestamptz submitted_at }
-  response_answers { uuid id PK; uuid response_id FK; uuid question_id FK; jsonb value }
+  surveys { uuid id PK; text title; text title_sw; text status "draft, published, closed"; uuid current_version_id FK }
+  survey_versions { uuid id PK; uuid survey_id FK; int version; jsonb definition "sections, questions, show_if"; timestamptz published_at "null while draft" }
+  survey_assignments { uuid id PK; text kind "survey or visit"; uuid survey_id FK; uuid officer_id FK; smallint region_id FK; uuid farmer_id FK; int target_count; date due_on; text status }
+  survey_responses { uuid id PK; uuid client_uuid UK; uuid version_id FK; uuid assignment_id FK; uuid farmer_id FK; uuid farm_id FK; jsonb answers; numeric lat; numeric lng; text validation_status "pending, valid, needs_correction"; text review_note; timestamptz submitted_at }
+  sync_events { bigint id PK; uuid profile_id FK; text device_id; text table_name; uuid client_uuid; text operation; text result; text error_code; jsonb conflict }
 ```
+
+Photos and signatures are files in the private `survey-media` bucket at
+`<response client_uuid>/<question id>.jpg|png`; the answer holds that path.
 
 ## Soil and recommendations
 

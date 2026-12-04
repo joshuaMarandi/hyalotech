@@ -137,3 +137,73 @@ together.
 Cluster counts on the farm map are HTML markers, not map text layers, so the
 map needs no font (glyph) server. Boundaries are drawn from zoom 12. One map
 load shows at most 10,000 farms and says so when more match.
+
+## D-023 Surveys are versioned JSON definitions
+A survey's sections, questions and show-if conditions are one jsonb
+definition per version (`survey_versions.definition`), not rows per
+question. Publishing (`publish_survey`) checks the structure and freezes the
+version; editing a published survey starts a new draft version, and
+responses keep the version they were answered in. Answers are one jsonb
+object per response keyed by question id; there is no `response_answers`
+table. Exports add one column per question when filtered to one survey.
+The same validation code (`web/src/lib/survey/logic.ts`) runs in the
+builder, on the server during sync and in the Android app (a generated copy,
+see D-028). The builder is a full page; a question is edited in a Sheet.
+
+## D-024 Mobile sync protocol
+Offline work goes to an ordered outbox on the phone and is pushed in batches
+of at most 200 items. Every created record carries a `client_uuid`, so a
+repeated push is answered `duplicate` and never creates a second record;
+children refer to parents created offline by that `client_uuid`. Updates
+carry the server `updated_at` the phone last saw: when the server row changed
+in between, the phone's version is still applied (last write wins) and the
+result is `conflict`, which is logged in `sync_events` and shown to the
+officer as a notice. Rejected items carry a code (validation, forbidden,
+not_found, parent_pending, locked, server_error) and wait in the Sync tab for
+Retry or Discard; server errors are retried five times first. Photos are
+uploaded after their item is accepted, to the path the server returned.
+Pull returns changes since the last pull with a five-minute overlap, plus
+the full list of farmer and farm ids the user may see, so records that were
+reassigned away are removed from the phone unless they have unsent changes.
+Each table returns at most 5,000 rows per pull with `truncated`; the app
+pulls again, up to ten rounds per sync.
+
+## D-025 Android session and local data
+The Supabase session is stored in `expo-sqlite/kv-store` and the app's data
+in one SQLite database. The app works offline after one online sign-in.
+When a different user signs in on the same phone, the previous user's local
+data is wiped first. "Sign out and remove data" warns when unsent work would
+be lost. Only public values (`EXPO_PUBLIC_*`: Supabase URL, anon key, API
+URL) are built into the app; service keys never leave the server.
+
+## D-026 Android package and icons
+The Android package id is `tz.co.hyalosustainers.hyalotech`. It cannot be
+changed after the first Play Store upload. The app uses Expo's placeholder
+icon and splash until the client supplies the logo. Location is requested in
+the foreground only; boundary walking needs the app open. The microphone and
+background location permissions are blocked in `app.json`.
+
+## D-027 Reference data per region on the phone
+Crops, regions and districts are downloaded in full. Wards and villages are
+downloaded only for the user's region (all of them for users without a
+region), to keep the first sync small on mobile data.
+
+## D-028 Shared modules between web and Android
+Dependency-free TypeScript modules (survey logic, sync contract) are written
+once under `web/src/lib` and copied into `mobile/src/lib/shared` by
+`node scripts/sync-shared.mjs`. The copies carry a "generated" header, and
+`scripts/check-rules.mjs` fails when a copy differs from its source.
+
+## D-029 Android icons and peer dependencies
+Icons are a small set drawn with react-native-svg after the Lucide outlines
+the dashboard uses (`mobile/src/components/icon.tsx`), because
+lucide-react-native would not install. Expo SDK 58 pins react 19.3.0 while
+react-dom, which only the web build of expo-router uses, asks for 19.3.1, so
+`mobile/.npmrc` sets `legacy-peer-deps=true`. Always add packages with
+`npx expo install`.
+
+## D-030 Survey media and farm photos
+Photos are resized to at most 1600 px and saved as JPEG at 70% quality
+before they are stored on the phone. Signatures are PNG. Files stay in app
+storage until uploaded to private buckets (`survey-media`, `farm-photos`)
+and are shown on the dashboard through signed URLs only.

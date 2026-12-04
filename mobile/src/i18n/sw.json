@@ -1,0 +1,302 @@
+{
+  "common": {
+    "cancel": "Ghairi",
+    "clear": "Futa",
+    "close": "Funga",
+    "edit": "Hariri",
+    "save": "Hifadhi",
+    "search": "Tafuta",
+    "select": "Chagua",
+    "noResults": "Hakuna kinacholingana na utafutaji wako.",
+    "yes": "Ndiyo",
+    "no": "Hapana"
+  },
+  "config": {
+    "title": "Programu hii bado haijawekwa tayari",
+    "text": "Anwani ya seva haipo kwenye toleo hili. Muombe msimamizi wa Hyalotech programu iliyosasishwa."
+  },
+  "validation": {
+    "required": "Sehemu hii ni ya lazima",
+    "email": "Weka barua pepe sahihi",
+    "password": "Weka nenosiri lako",
+    "phone": "Weka namba sahihi ya simu, kwa mfano +255 754 000 111",
+    "minLength": "Tumia angalau herufi {min}",
+    "maxLength": "Tumia herufi zisizozidi {max}",
+    "birthYear": "Tumia mwaka wa tarakimu nne kati ya 1900 na mwaka huu.",
+    "sizeHa": "Tumia ukubwa wa hekta zaidi ya 0."
+  },
+  "answerErrors": {
+    "required": "Jibu linahitajika.",
+    "type": "Jibu hili haliko katika muundo sahihi.",
+    "min": "Tumia {min} au zaidi.",
+    "max": "Tumia {max} au chini.",
+    "option": "Chagua moja ya machaguo yaliyoorodheshwa.",
+    "length": "Jibu ni refu mno."
+  },
+  "signIn": {
+    "tagline": "Kazi za shambani kwa wakulima, mtandaoni au bila mtandao.",
+    "title": "Ingia",
+    "email": "Barua pepe",
+    "password": "Nenosiri",
+    "submit": "Ingia",
+    "help": "Tumia akaunti uliyofunguliwa na msimamizi wako. Unahitaji intaneti mara ya kwanza unapoingia.",
+    "errors": {
+      "invalid": "Barua pepe au nenosiri si sahihi.",
+      "offline": "Hakuna mtandao. Unganisha mara moja ili kuingia; baada ya hapo programu inafanya kazi bila mtandao.",
+      "inactive": "Akaunti hii haitumiki. Wasiliana na msimamizi wako."
+    }
+  },
+  "tabs": {
+    "assignments": "Kazi",
+    "farmers": "Wakulima",
+    "sync": "Usawazishaji",
+    "more": "Zaidi"
+  },
+  "sync": {
+    "title": "Usawazishaji",
+    "status": {
+      "syncing": "Inasawazisha",
+      "offline": "Nje ya mtandao",
+      "attention": "Inahitaji uangalizi",
+      "pending": "Inasubiri kusawazishwa",
+      "online": "Yote yamesawazishwa"
+    },
+    "waiting": {
+      "one": "Badiliko 1 linasubiri",
+      "other": "Mabadiliko {count} yanasubiri"
+    },
+    "needsAttention": {
+      "one": "1 linahitaji uangalizi",
+      "other": "{count} yanahitaji uangalizi"
+    },
+    "waitingShort": "Bado halijasawazishwa",
+    "syncNow": "Sawazisha sasa",
+    "lastSync": "Ilisawazishwa mwisho",
+    "never": "Bado haijasawazishwa",
+    "pendingChanges": "Mabadiliko yanayosubiri",
+    "pendingPhotos": "Picha zinazosubiri",
+    "offlineText": "Uko nje ya mtandao. Kazi yako imehifadhiwa kwenye simu hii na itatumwa utakapounganishwa.",
+    "errors": {
+      "offline": "Hakuna mtandao.",
+      "auth": "Muda wa kuingia umekwisha. Ingia tena.",
+      "server": "Seva haikupatikana. Programu itajaribu tena.",
+      "config": "Anwani ya seva haipo kwenye toleo hili."
+    },
+    "attentionTitle": "Inahitaji uangalizi",
+    "nothingRejected": "Hakuna kinachohitaji uangalizi.",
+    "noticesTitle": "Taarifa",
+    "conflictNotice": "Rekodi ya {what} uliyobadilisha ilibadilishwa pia na mtu mwingine. Toleo lako limehifadhiwa; muulize msimamizi wako kama kuna kitu kisicho sahihi.",
+    "tables": {
+      "farmers": "mkulima",
+      "farm_plots": "shamba",
+      "farm_photos": "picha ya shamba",
+      "survey_responses": "jibu la dodoso",
+      "survey_assignments": "kazi"
+    },
+    "ops": {
+      "insert": "mpya",
+      "update": "badiliko",
+      "status": "hali"
+    },
+    "rejectCodes": {
+      "validation": "Seva haikukubali baadhi ya taarifa. Hariri rekodi kisha ujaribu tena.",
+      "forbidden": "Huruhusiwi kufanya badiliko hili.",
+      "not_found": "Rekodi haipo tena au haijakabidhiwa kwako.",
+      "parent_pending": "Inasubiri rekodi inayohusiana nayo.",
+      "parent_rejected": "Rekodi inayohusiana nayo haikukubaliwa. Rekebisha hiyo kwanza.",
+      "locked": "Rekodi hii imefungwa, kwa mfano kwa sababu imeshaidhinishwa au dodoso limefungwa.",
+      "server_error": "Seva ilipata tatizo. Jaribu tena baadaye."
+    },
+    "retry": "Jaribu tena",
+    "discard": "Tupa",
+    "discardTitle": "Tupa badiliko hili?",
+    "discardText": "Badiliko litaondolewa kwenye simu hii na halitatumwa.",
+    "discardInsertText": "Rekodi hii haikuwahi kutumwa. Itaondolewa kwenye simu hii pamoja na chochote kilichoongezwa kwake."
+  },
+  "assignments": {
+    "greeting": "Habari, {name}",
+    "open": "Zinazoendelea",
+    "completed": "Zilizokamilika",
+    "emptyTitle": "Hakuna kazi zinazoendelea",
+    "emptyCompleted": "Bado hakuna kazi zilizokamilika",
+    "emptyText": "Kazi mpya kutoka kwa msimamizi wako zitaonekana hapa baada ya kusawazisha.",
+    "notSynced": "Sawazisha mara moja ukiwa mtandaoni ili kupakua kazi zako.",
+    "correctionsTitle": "Majibu ya kusahihisha",
+    "correctionsText": "Majibu yaliyorudishwa kwa marekebisho: {count}. Fungua kazi husika kuyasahihisha.",
+    "visit": "Ziara ya shamba",
+    "surveyMissing": "Dodoso halijapakuliwa",
+    "surveyMissingText": "Sawazisha ukiwa mtandaoni ili kupakua dodoso hili.",
+    "surveyClosed": "Dodoso hili limefungwa. Majibu mapya hayawezi kuongezwa.",
+    "status": {
+      "pending": "Haijaanza",
+      "in_progress": "Inaendelea",
+      "completed": "Imekamilika",
+      "cancelled": "Imesitishwa"
+    },
+    "due": "Mwisho {date}",
+    "overdue": "Imechelewa tangu {date}",
+    "progress": "{done} kati ya {target} yamekamilika",
+    "responses": "Majibu: {count}",
+    "detailTitle": "Kazi",
+    "notFound": "Kazi hii haipo tena kwenye simu hii.",
+    "farmer": "Mkulima",
+    "dueOn": "Tarehe ya mwisho",
+    "target": "Maendeleo",
+    "notes": "Maelezo kutoka kwa msimamizi",
+    "openFarmer": "Fungua mkulima",
+    "myResponses": "Majibu yangu",
+    "noResponses": "Bado hakuna majibu.",
+    "newResponse": "Jibu jipya",
+    "markVisited": "Weka kuwa imetembelewa",
+    "markVisitedTitle": "Weka ziara hii kuwa imekamilika?",
+    "markVisitedText": "Msimamizi wako ataona ziara kuwa imekamilika."
+  },
+  "responses": {
+    "status": {
+      "pending": "Inasubiri kukaguliwa",
+      "valid": "Imeidhinishwa",
+      "needs_correction": "Inahitaji marekebisho"
+    },
+    "reviewNote": "Mkaguzi: {note}"
+  },
+  "farmers": {
+    "search": "Tafuta jina, namba au simu",
+    "count": {
+      "one": "Mkulima 1 kwenye simu hii",
+      "other": "Wakulima {count} kwenye simu hii"
+    },
+    "emptyTitle": "Bado hakuna wakulima",
+    "emptyText": "Sajili mkulima, au sawazisha ili kupakua wakulima uliokabidhiwa.",
+    "register": "Sajili mkulima",
+    "notSynced": "Bado halijasawazishwa",
+    "detailTitle": "Mkulima",
+    "formTitle": "Sajili mkulima",
+    "editTitle": "Hariri mkulima",
+    "notFound": "Mkulima huyu hayupo tena kwenye simu hii.",
+    "offlineNote": "Inafanya kazi bila mtandao. Mkulima atapata namba baada ya rekodi kusawazishwa.",
+    "fullName": "Jina kamili",
+    "phone": "Simu",
+    "gender": "Jinsia",
+    "genders": {
+      "female": "Mwanamke",
+      "male": "Mwanaume"
+    },
+    "birthYear": "Mwaka wa kuzaliwa",
+    "region": "Mkoa",
+    "district": "Wilaya",
+    "ward": "Kata",
+    "village": "Kijiji",
+    "noWards": "Kata za wilaya hii bado hazipo kwenye simu.",
+    "location": "Mahali",
+    "crops": "Mazao",
+    "language": "Lugha anayopendelea",
+    "photo": "Picha",
+    "photoHint": "Muombe mkulima ruhusa kabla ya kupiga picha.",
+    "openAssignments": "Kazi zinazoendelea",
+    "responses": "Majibu ya dodoso",
+    "noResponses": "Hakuna majibu ya mkulima huyu kwenye simu hii."
+  },
+  "farms": {
+    "title": "Mashamba",
+    "add": "Ongeza shamba",
+    "empty": "Hakuna mashamba yaliyorekodiwa.",
+    "unnamed": "Shamba",
+    "mapped": "Limepimwa",
+    "notMapped": "Halijapimwa",
+    "formTitle": "Shamba jipya",
+    "editTitle": "Hariri shamba",
+    "save": "Hifadhi shamba",
+    "name": "Jina la shamba",
+    "namePlaceholder": "Kwa mfano: Shamba la mto",
+    "crop": "Zao kuu",
+    "size": "Ukubwa (hekta)",
+    "sizeHint": "Kama alivyotaja mkulima, au tumia eneo lililopimwa.",
+    "ownership": "Umiliki",
+    "ownershipTypes": {
+      "owned": "Anamiliki",
+      "leased": "Amekodi",
+      "family": "Ardhi ya familia",
+      "communal": "Ardhi ya jamii",
+      "other": "Nyingine"
+    },
+    "location": "Mahali",
+    "gpsPoint": "Alama ya GPS",
+    "gpsHint": "Simama shambani kisha chukua mahali lilipo.",
+    "outsideTanzania": "Mahali hapa ni nje ya Tanzania. Chukua tena ukiwa shambani.",
+    "boundary": "Mpaka",
+    "boundaryHint": "Tembea kuzunguka ukingo wa shamba programu ikiwa wazi, au ongeza alama kila kona.",
+    "points": "Alama: {count}",
+    "mappedArea": "Eneo: {area}",
+    "startWalking": "Anza kutembea mpakani",
+    "continueWalking": "Endelea kutembea",
+    "stopWalking": "Acha kutembea",
+    "addCorner": "Ongeza kona",
+    "undoPoint": "Rudisha",
+    "useMappedArea": "Tumia eneo lililopimwa kama ukubwa",
+    "clearTitle": "Futa mpaka?",
+    "clearText": "Alama zote za mpaka zilizorekodiwa zitaondolewa.",
+    "photos": "Picha",
+    "noPhotos": "Hakuna picha zilizopigwa kwenye simu hii.",
+    "addPhoto": "Piga picha",
+    "photosAfterSave": "Hifadhi shamba kwanza, kisha ongeza picha."
+  },
+  "location": {
+    "permission": "Ruhusa ya mahali inahitajika. Iruhusu kwenye mipangilio ya simu.",
+    "unavailable": "Hakuna mawimbi ya GPS. Nenda sehemu ya wazi kisha ujaribu tena."
+  },
+  "question": {
+    "range": "Kiwango kinachoruhusiwa: {min} hadi {max}",
+    "pickDate": "Chagua tarehe",
+    "accuracy": "takriban mita {m}",
+    "captureGps": "Chukua mahali",
+    "recaptureGps": "Chukua tena",
+    "takePhoto": "Piga picha",
+    "retakePhoto": "Piga tena",
+    "photoOnServer": "Picha imeshatumwa.",
+    "cameraPermission": "Ruhusa ya kamera inahitajika. Iruhusu kwenye mipangilio ya simu.",
+    "sign": "Weka sahihi",
+    "signAgain": "Weka sahihi tena",
+    "signatureOnServer": "Sahihi imeshatumwa."
+  },
+  "signature": {
+    "clear": "Futa"
+  },
+  "fill": {
+    "title": "Dodoso",
+    "step": "Sehemu {step} kati ya {total}",
+    "gpsRecorded": "Mahali pamerekodiwa",
+    "farmer": "Mkulima",
+    "farmerHint": "Chagua mkulima anayehusika na jibu hili, kama yupo.",
+    "fixErrors": "Majibu ya kuangalia katika sehemu hii: {count}",
+    "back": "Rudi",
+    "next": "Endelea",
+    "submit": "Wasilisha",
+    "submitTitle": "Wasilisha jibu hili?",
+    "submitText": "Limehifadhiwa kwenye simu hii na litatumwa kwa ukaguzi utakapounganishwa.",
+    "leaveTitle": "Toka bila kuhifadhi?",
+    "leaveText": "Majibu uliyoweka yatapotea.",
+    "leave": "Toka",
+    "correctionTitle": "Limerudishwa kwa marekebisho",
+    "unavailable": "Dodoso hili halipatikani",
+    "unavailableText": "Sawazisha ukiwa mtandaoni ili kulipakua.",
+    "alreadyValid": "Jibu hili limeidhinishwa na haliwezi kubadilishwa tena."
+  },
+  "more": {
+    "email": "Barua pepe",
+    "language": "Lugha",
+    "support": "Msaada",
+    "call": "Piga simu",
+    "supportAfterSync": "Mawasiliano ya msaada yataonekana baada ya kusawazisha mara ya kwanza.",
+    "account": "Akaunti",
+    "unsyncedTitle": "Bado hayajatumwa: {count}",
+    "unsyncedText": "Unganisha intaneti na usawazishe kabla ya kutoka.",
+    "signOut": "Toka",
+    "signOutTitle": "Toka?",
+    "signOutText": "Kazi yako iliyohifadhiwa inabaki kwenye simu hii na itatumwa utakapoingia tena.",
+    "signOutWipe": "Toka na uondoe taarifa",
+    "wipeTitle": "Ondoa taarifa zote kwenye simu hii?",
+    "wipeText": "Tumia hii kabla ya kumpa mtu mwingine simu. Kila kitu tayari kipo kwenye seva.",
+    "wipeUnsynced": "Bado hayajatumwa: {count}. Kazi hii itapotea kabisa ukiendelea.",
+    "version": "Hyalotech {version}"
+  }
+}

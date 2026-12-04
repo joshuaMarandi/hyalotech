@@ -1,0 +1,302 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "close": "Close",
+    "edit": "Edit",
+    "save": "Save",
+    "search": "Search",
+    "select": "Select",
+    "noResults": "Nothing matches your search.",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "config": {
+    "title": "This app is not set up yet",
+    "text": "The server address is missing from this build. Ask your Hyalotech administrator for an updated app."
+  },
+  "validation": {
+    "required": "This field is required",
+    "email": "Enter a valid email address",
+    "password": "Enter your password",
+    "phone": "Enter a valid phone number, for example +255 754 000 111",
+    "minLength": "Use at least {min} characters",
+    "maxLength": "Use at most {max} characters",
+    "birthYear": "Use a four digit year between 1900 and this year.",
+    "sizeHa": "Use a size in hectares greater than 0."
+  },
+  "answerErrors": {
+    "required": "An answer is required.",
+    "type": "This answer is not in the right format.",
+    "min": "Use {min} or more.",
+    "max": "Use {max} or less.",
+    "option": "Choose one of the listed options.",
+    "length": "The answer is too long."
+  },
+  "signIn": {
+    "tagline": "Field work for farmers, online or offline.",
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "help": "Use the account your supervisor created for you. You need internet the first time you sign in.",
+    "errors": {
+      "invalid": "Email or password is not correct.",
+      "offline": "No internet connection. Connect once to sign in; after that the app works offline.",
+      "inactive": "This account is not active. Contact your supervisor."
+    }
+  },
+  "tabs": {
+    "assignments": "Assignments",
+    "farmers": "Farmers",
+    "sync": "Sync",
+    "more": "More"
+  },
+  "sync": {
+    "title": "Sync",
+    "status": {
+      "syncing": "Syncing",
+      "offline": "Offline",
+      "attention": "Needs attention",
+      "pending": "Waiting to sync",
+      "online": "All synced"
+    },
+    "waiting": {
+      "one": "1 change waiting",
+      "other": "{count} changes waiting"
+    },
+    "needsAttention": {
+      "one": "1 needs attention",
+      "other": "{count} need attention"
+    },
+    "waitingShort": "Not synced yet",
+    "syncNow": "Sync now",
+    "lastSync": "Last synced",
+    "never": "Not synced yet",
+    "pendingChanges": "Changes waiting",
+    "pendingPhotos": "Photos waiting",
+    "offlineText": "You are offline. Your work is saved on this phone and will be sent when you are connected.",
+    "errors": {
+      "offline": "No internet connection.",
+      "auth": "Your session has ended. Sign in again.",
+      "server": "The server could not be reached. The app will try again.",
+      "config": "The server address is missing from this build."
+    },
+    "attentionTitle": "Needs attention",
+    "nothingRejected": "Nothing needs attention.",
+    "noticesTitle": "Notices",
+    "conflictNotice": "A {what} you changed was also changed by someone else. Your version was saved; ask your supervisor if something looks wrong.",
+    "tables": {
+      "farmers": "farmer",
+      "farm_plots": "farm",
+      "farm_photos": "farm photo",
+      "survey_responses": "survey response",
+      "survey_assignments": "assignment"
+    },
+    "ops": {
+      "insert": "new",
+      "update": "change",
+      "status": "status"
+    },
+    "rejectCodes": {
+      "validation": "The server did not accept some values. Edit the record and try again.",
+      "forbidden": "You are not allowed to make this change.",
+      "not_found": "The record no longer exists or is not assigned to you.",
+      "parent_pending": "Waiting for the record it belongs to.",
+      "parent_rejected": "The record it belongs to was not accepted. Fix that first.",
+      "locked": "This record is locked, for example because it was already approved or the survey is closed.",
+      "server_error": "The server had a problem. Try again later."
+    },
+    "retry": "Try again",
+    "discard": "Discard",
+    "discardTitle": "Discard this change?",
+    "discardText": "The change will be removed from this phone and not sent.",
+    "discardInsertText": "This record was never sent. It will be removed from this phone, together with anything added to it."
+  },
+  "assignments": {
+    "greeting": "Hello, {name}",
+    "open": "Open",
+    "completed": "Completed",
+    "emptyTitle": "No open assignments",
+    "emptyCompleted": "No completed assignments yet",
+    "emptyText": "New assignments from your supervisor appear here after syncing.",
+    "notSynced": "Sync once while connected to download your assignments.",
+    "correctionsTitle": "Responses to correct",
+    "correctionsText": "Responses sent back for correction: {count}. Open the assignment to fix them.",
+    "visit": "Farm visit",
+    "surveyMissing": "Survey not downloaded",
+    "surveyMissingText": "Sync while connected to download this survey.",
+    "surveyClosed": "This survey is closed. No new responses can be added.",
+    "status": {
+      "pending": "Not started",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "due": "Due {date}",
+    "overdue": "Overdue since {date}",
+    "progress": "{done} of {target} done",
+    "responses": "Responses: {count}",
+    "detailTitle": "Assignment",
+    "notFound": "This assignment is no longer on this phone.",
+    "farmer": "Farmer",
+    "dueOn": "Due date",
+    "target": "Progress",
+    "notes": "Notes from supervisor",
+    "openFarmer": "Open farmer",
+    "myResponses": "My responses",
+    "noResponses": "No responses yet.",
+    "newResponse": "New response",
+    "markVisited": "Mark as visited",
+    "markVisitedTitle": "Mark this visit as done?",
+    "markVisitedText": "Your supervisor will see the visit as completed."
+  },
+  "responses": {
+    "status": {
+      "pending": "Waiting for review",
+      "valid": "Approved",
+      "needs_correction": "Needs correction"
+    },
+    "reviewNote": "Reviewer: {note}"
+  },
+  "farmers": {
+    "search": "Search name, code or phone",
+    "count": {
+      "one": "1 farmer on this phone",
+      "other": "{count} farmers on this phone"
+    },
+    "emptyTitle": "No farmers yet",
+    "emptyText": "Register a farmer, or sync to download the farmers assigned to you.",
+    "register": "Register farmer",
+    "notSynced": "Not synced yet",
+    "detailTitle": "Farmer",
+    "formTitle": "Register farmer",
+    "editTitle": "Edit farmer",
+    "notFound": "This farmer is no longer on this phone.",
+    "offlineNote": "Works offline. The farmer gets a code once the record is synced.",
+    "fullName": "Full name",
+    "phone": "Phone",
+    "gender": "Gender",
+    "genders": {
+      "female": "Female",
+      "male": "Male"
+    },
+    "birthYear": "Year of birth",
+    "region": "Region",
+    "district": "District",
+    "ward": "Ward",
+    "village": "Village",
+    "noWards": "Wards for this district are not on the phone yet.",
+    "location": "Location",
+    "crops": "Crops",
+    "language": "Preferred language",
+    "photo": "Photo",
+    "photoHint": "Ask the farmer for permission before taking a photo.",
+    "openAssignments": "Open assignments",
+    "responses": "Survey responses",
+    "noResponses": "No responses for this farmer on this phone."
+  },
+  "farms": {
+    "title": "Farms",
+    "add": "Add farm",
+    "empty": "No farms recorded.",
+    "unnamed": "Farm",
+    "mapped": "Mapped",
+    "notMapped": "Not mapped",
+    "formTitle": "New farm",
+    "editTitle": "Edit farm",
+    "save": "Save farm",
+    "name": "Farm name",
+    "namePlaceholder": "For example: Shamba la mto",
+    "crop": "Main crop",
+    "size": "Size (hectares)",
+    "sizeHint": "As stated by the farmer, or use the mapped area.",
+    "ownership": "Ownership",
+    "ownershipTypes": {
+      "owned": "Owned",
+      "leased": "Leased",
+      "family": "Family land",
+      "communal": "Communal",
+      "other": "Other"
+    },
+    "location": "Location",
+    "gpsPoint": "GPS point",
+    "gpsHint": "Stand at the farm and capture its location.",
+    "outsideTanzania": "This location is outside Tanzania. Capture it again at the farm.",
+    "boundary": "Boundary",
+    "boundaryHint": "Walk around the edge of the farm with the app open, or add a point at each corner.",
+    "points": "Points: {count}",
+    "mappedArea": "Area: {area}",
+    "startWalking": "Start walking the boundary",
+    "continueWalking": "Continue walking",
+    "stopWalking": "Stop walking",
+    "addCorner": "Add corner",
+    "undoPoint": "Undo",
+    "useMappedArea": "Use the mapped area as size",
+    "clearTitle": "Clear the boundary?",
+    "clearText": "All recorded boundary points will be removed.",
+    "photos": "Photos",
+    "noPhotos": "No photos taken on this phone.",
+    "addPhoto": "Take photo",
+    "photosAfterSave": "Save the farm first, then add photos."
+  },
+  "location": {
+    "permission": "Location permission is needed. Allow it in the phone settings.",
+    "unavailable": "No GPS signal. Move to an open place and try again."
+  },
+  "question": {
+    "range": "Allowed range: {min} to {max}",
+    "pickDate": "Choose a date",
+    "accuracy": "about {m} m",
+    "captureGps": "Capture location",
+    "recaptureGps": "Capture again",
+    "takePhoto": "Take photo",
+    "retakePhoto": "Take again",
+    "photoOnServer": "A photo was already sent.",
+    "cameraPermission": "Camera permission is needed. Allow it in the phone settings.",
+    "sign": "Sign",
+    "signAgain": "Sign again",
+    "signatureOnServer": "A signature was already sent."
+  },
+  "signature": {
+    "clear": "Clear"
+  },
+  "fill": {
+    "title": "Survey",
+    "step": "Section {step} of {total}",
+    "gpsRecorded": "Location recorded",
+    "farmer": "Farmer",
+    "farmerHint": "Choose the farmer this response is about, if any.",
+    "fixErrors": "Answers to check in this section: {count}",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Submit",
+    "submitTitle": "Submit this response?",
+    "submitText": "It is saved on this phone and sent for review when you are connected.",
+    "leaveTitle": "Leave without saving?",
+    "leaveText": "The answers you entered will be lost.",
+    "leave": "Leave",
+    "correctionTitle": "Sent back for correction",
+    "unavailable": "This survey is not available",
+    "unavailableText": "Sync while connected to download it.",
+    "alreadyValid": "This response was approved and can no longer be changed."
+  },
+  "more": {
+    "email": "Email",
+    "language": "Language",
+    "support": "Help and support",
+    "call": "Call",
+    "supportAfterSync": "Support contacts appear after the first sync.",
+    "account": "Account",
+    "unsyncedTitle": "Not yet sent: {count}",
+    "unsyncedText": "Connect to the internet and sync before signing out.",
+    "signOut": "Sign out",
+    "signOutTitle": "Sign out?",
+    "signOutText": "Your saved work stays on this phone and is sent after you sign in again.",
+    "signOutWipe": "Sign out and remove data",
+    "wipeTitle": "Remove all data from this phone?",
+    "wipeText": "Use this before giving the phone to someone else. Everything is already on the server.",
+    "wipeUnsynced": "Not yet sent: {count}. This work will be lost for good if you continue.",
+    "version": "Hyalotech {version}"
+  }
+}

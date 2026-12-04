@@ -25,4 +25,4 @@ npm-debug.log*
 # supabase local
 supabase/.temp/
 supabase/.branches/
-supabase/tests/.data/
+supabase/tests/.data*/

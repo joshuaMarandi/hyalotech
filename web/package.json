@@ -9,8 +9,9 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "check:rules": "node ../scripts/check-rules.mjs",
-    "check": "npm run lint && npm run typecheck && npm run check:rules",
-    "create-admin": "node scripts/create-admin.mjs"
+    "check": "npm run lint && npm run typecheck && npm run check:rules && npm test",
+    "create-admin": "node scripts/create-admin.mjs",
+    "test": "node --experimental-strip-types --no-warnings --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",

@@ -30,10 +30,11 @@ Two surfaces, both behind the same Supabase Auth JWT:
 |---|---|---|
 | `GET /api/v1/health` | Liveness and version | 1 |
 | `GET /api/v1/me` | Profile, role and effective permissions | 2 |
-| `POST /api/v1/users` | Invite user with role (admin API, server side) | 2 |
-| `PATCH /api/v1/users/:id/role` | Change role (Super Admin / allowed Admin) | 2 |
-| `POST /api/v1/import/farmers` | Excel/CSV import, returns row-level errors | 2 |
-| `GET /api/v1/export/:dataset?format=csv\|xlsx\|pdf` | Exports for any list | 2 |
+| `POST /api/v1/users` | Create user with role and initial password (D-017) | 2 |
+| `PATCH /api/v1/users/:id` | Change name, phone, role, region, status, password | 2 |
+| `POST /api/v1/import/:dataset` | Excel/CSV import of farmers or farms, mode=validate or commit, row-level errors (D-020) | 2 |
+| `GET /api/v1/import/:dataset/template` | Excel import template with an Instructions sheet | 2 |
+| `GET /api/v1/export/:dataset?format=csv\|xlsx` | Exports for any list with its current filters (PDF in Phase 6) | 2 |
 | `POST /api/v1/sync/push` | Mobile outbox batch: `[{client_uuid, table, op, payload, client_ts}]` returns per-item `{status, server_id, code, conflict}` | 3 |
 | `GET /api/v1/sync/pull?since=<ts>` | Changed assigned records and reference data since timestamp | 3 |
 | `POST /api/v1/surveys/:id/publish` | Freeze a version and publish | 3 |

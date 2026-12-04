@@ -86,3 +86,54 @@ is never the only signal: the label is always present.
 `node scripts/check-rules.mjs` (also `npm run check:rules` in `web/`) fails on
 emoji, gradients, blur, heavy shadows, browser dialogs and missing i18n keys.
 Run it before every commit; it is part of `npm run check`.
+
+## D-015 Phase 2 started on "PROCEED"
+The client replied "PROCEED" at the Phase 1 checkpoint. That was taken as
+approval of Phase 1 and of the open-question defaults below.
+
+## D-016 Wards and villages in demo data only
+No official ward and village list was supplied. Regions and districts are
+seeded for real (supabase/seed/0001_geography.sql). Wards and villages for
+the demo are made up (`--demo` seed only), and the Settings page lets an
+administrator add and rename real ones. Places are renamed, never deleted,
+because farmers and farms refer to them.
+
+## D-017 Users are created with an initial password
+There is no SMTP yet, so invitation emails cannot be sent. An administrator
+creates the user with an initial password (at least 10 characters with
+letters and numbers) and shares it privately. Once SMTP is configured an
+"invite by email" option can replace it (docs/future.md). Role changes go
+through the audited `admin_update_user()` function as the caller; the
+service key is used only for the Auth admin call, on the server.
+
+## D-018 List views with security_invoker
+Dashboard tables read views (`farmers_list`, `farm_plots_list`, `users_list`,
+`field_officers_list`, `audit_logs_list`) created with
+`security_invoker = true`, so the caller's RLS applies to every base table.
+The browser list and the server export use the same dataset definition
+(`web/src/lib/datasets`), so an export always matches the filtered list.
+Exports are capped at 50,000 rows per file.
+
+## D-019 Roles list is not paged
+There are ten fixed system roles, so the Roles page is a plain table without
+search, paging or export. The work happens in the permission matrix dialog.
+Super Admin opens or locks each module row for Admin (the `admin_editable`
+flag); `save_role_permissions()` enforces the same rules in the database.
+
+## D-020 Imports are all or nothing
+Excel/CSV imports (farmers, farms) validate every row first and report each
+problem by row and column. Nothing is inserted unless every row is valid;
+the insert is one statement under the caller's RLS. Limits: 5 MB and
+5,000 rows per file.
+
+## D-021 Database tests and type generation
+`cd supabase && npm test` runs migrations, seeds and SQL assertions on an
+embedded Postgres with a small Supabase stub (auth, storage, roles), so it
+needs no Docker. `npm run gen-types` writes `web/src/lib/database.types.ts`
+from the same migrations. The two use different ports so they can run
+together.
+
+## D-022 Farm map without a glyph server
+Cluster counts on the farm map are HTML markers, not map text layers, so the
+map needs no font (glyph) server. Boundaries are drawn from zoom 12. One map
+load shows at most 10,000 farms and says so when more match.

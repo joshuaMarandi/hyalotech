@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "Hyalotech",
+    "slug": "hyalotech",
+    "scheme": "hyalotech",
+    "version": "0.3.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "platforms": [
+      "android"
+    ],
+    "android": {
+      "package": "tz.co.hyalosustainers.hyalotech",
+      "adaptiveIcon": {
+        "backgroundColor": "#0C1D4E",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "blockedPermissions": [
+        "RECORD_AUDIO",
+        "ACCESS_BACKGROUND_LOCATION"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Hyalotech records farm locations and boundaries while you use the app."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Hyalotech uses the camera for farmer, farm and survey photos.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-font",
+      "expo-splash-screen",
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

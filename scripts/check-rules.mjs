@@ -52,6 +52,25 @@ for (const [f, s] of Object.entries(sets)) {
   for (const k of s) if (!base.has(k)) problems.push(`web/src/messages/${f} extra key ${k}`);
 }
 
+// Shared modules: the Android copies must match the web source.
+const { SHARED, header } = await import("./sync-shared.mjs");
+for (const [src, dest] of SHARED) {
+  let copy = "";
+  try { copy = readFileSync(join(root, dest), "utf8"); } catch { problems.push(`${dest} missing (run node scripts/sync-shared.mjs)`); continue; }
+  if (copy !== header(src) + readFileSync(join(root, src), "utf8")) problems.push(`${dest} differs from ${src} (run node scripts/sync-shared.mjs)`);
+}
+
+// Android messages must have the same keys in every language.
+const mobileMsgDir = join(root, "mobile/src/i18n");
+try {
+  const mFiles = readdirSync(mobileMsgDir).filter((f) => f.endsWith(".json"));
+  const mSets = Object.fromEntries(mFiles.map((f) => [f, new Set(keys(JSON.parse(readFileSync(join(mobileMsgDir, f), "utf8"))))]));
+  for (const [f, s] of Object.entries(mSets)) {
+    for (const k of mSets["en.json"] ?? []) if (!s.has(k)) problems.push(`mobile/src/i18n/${f} missing key ${k}`);
+    for (const k of s) if (!mSets["en.json"]?.has(k)) problems.push(`mobile/src/i18n/${f} extra key ${k}`);
+  }
+} catch { /* no mobile messages yet */ }
+
 if (problems.length) {
   console.error(`Rule check failed (${problems.length}):\n` + problems.join("\n"));
   process.exit(1);

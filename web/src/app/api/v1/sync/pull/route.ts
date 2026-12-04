@@ -1,0 +1,198 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { apiError, getApiContext } from "@/lib/api/context";
+import {
+  PULL_OVERLAP_MS,
+  SYNC_PROTOCOL_VERSION,
+  type PullAssignment,
+  type PullFarm,
+  type PullFarmer,
+  type PullPayload,
+  type PullReference,
+  type PullResponse,
+  type PullSurvey,
+} from "@/lib/sync/contract";
+
+/** Rows per entity in one pull; more sets `truncated` and the app pulls again. */
+const LIMIT = 5000;
+const ID_LIMIT = 20000;
+
+const FARMER_COLUMNS =
+  "id, client_uuid, farmer_code, full_name, phone, gender, birth_year, region_id, district_id, ward_id, village_id, village_name, crops, language, photo_path, status, updated_at";
+const FARM_COLUMNS = "id, client_uuid, farm_code, farmer_id, name, crop, size_ha, lat, lng, boundary, boundary_area_ha, ownership, updated_at";
+
+/**
+ * GET /api/v1/sync/pull?since=<ISO time from the last pull's next_since>
+ * Everything the signed-in user's phone needs, changed since `since` (all of
+ * it when absent). RLS decides which farmers and farms are included.
+ */
+export async function GET(request: NextRequest) {
+  const ctx = await getApiContext(request);
+  if (!ctx) return apiError(401, "unauthorized", "Sign in required");
+  const db = ctx.supabase;
+
+  const sinceParam = request.nextUrl.searchParams.get("since");
+  const sinceDate = sinceParam ? new Date(sinceParam) : null;
+  if (sinceParam && Number.isNaN(sinceDate!.getTime())) return apiError(422, "validation", "since must be an ISO time");
+  const serverTime = new Date();
+  const since = sinceDate ? new Date(sinceDate.getTime() - PULL_OVERLAP_MS).toISOString() : null;
+  let truncated = false;
+
+  const { data: officer } = await db.from("field_officers").select("id").eq("profile_id", ctx.user.id).eq("is_active", true).maybeSingle();
+
+  // Farmers newly assigned (or unassigned) since the last pull are included
+  // even when the farmer row itself did not change.
+  let reassigned: string[] = [];
+  if (since && officer) {
+    const { data } = await db
+      .from("officer_assignments")
+      .select("farmer_id")
+      .eq("officer_id", officer.id)
+      .or(`created_at.gt.${since},updated_at.gt.${since}`)
+      .limit(LIMIT);
+    reassigned = [...new Set((data ?? []).map((a) => a.farmer_id))];
+  }
+  const changedOr = (column: string) =>
+    reassigned.length ? `updated_at.gt.${since},${column}.in.(${reassigned.join(",")})` : `updated_at.gt.${since}`;
+
+  // Farmers and farms --------------------------------------------------------
+  let farmersQ = db.from("farmers_list").select(FARMER_COLUMNS).is("deleted_at", null).order("updated_at").limit(LIMIT);
+  if (since) farmersQ = farmersQ.or(changedOr("id"));
+  let farmsQ = db.from("farm_plots").select(FARM_COLUMNS).is("deleted_at", null).order("updated_at").limit(LIMIT);
+  if (since) farmsQ = farmsQ.or(changedOr("farmer_id"));
+
+  const [farmers, farms, farmerIds, farmIds] = await Promise.all([
+    farmersQ,
+    farmsQ,
+    db.from("farmers").select("id").is("deleted_at", null).limit(ID_LIMIT),
+    db.from("farm_plots").select("id").is("deleted_at", null).limit(ID_LIMIT),
+  ]);
+  for (const r of [farmers, farms, farmerIds, farmIds]) if (r.error) return apiError(500, "server_error", r.error.message);
+  if ((farmers.data?.length ?? 0) >= LIMIT || (farms.data?.length ?? 0) >= LIMIT) truncated = true;
+
+  // Assignments: always the user's own, including cancelled ones so the phone drops them.
+  let assignments: PullAssignment[] = [];
+  if (officer) {
+    let q = db
+      .from("survey_assignments_list")
+      .select("id, kind, survey_id, farmer_id, due_on, target_count, status, notes, response_count, updated_at")
+      .eq("officer_id", officer.id)
+      .order("updated_at")
+      .limit(LIMIT);
+    if (since) q = q.gt("updated_at", since);
+    const { data, error } = await q;
+    if (error) return apiError(500, "server_error", error.message);
+    assignments = (data ?? []) as PullAssignment[];
+  }
+
+  // The user's own responses: review status and notes reach the phone.
+  let responsesQ = db
+    .from("survey_responses")
+    .select("id, client_uuid, survey_id, version_id, assignment_id, farmer_id, validation_status, review_note, answers, submitted_at, updated_at")
+    .eq("submitted_by", ctx.user.id)
+    .is("deleted_at", null)
+    .order("updated_at")
+    .limit(LIMIT);
+  if (since) responsesQ = responsesQ.gt("updated_at", since);
+  const responses = await responsesQ;
+  if (responses.error) return apiError(500, "server_error", responses.error.message);
+
+  // Surveys: current versions of every open survey, plus older versions that
+  // the user's responses awaiting correction were filled against. Small, so
+  // always sent in full.
+  const surveys: PullSurvey[] = [];
+  const { data: surveyRows, error: surveyError } = await db
+    .from("surveys")
+    .select("id, title, title_sw, status, current_version_id")
+    .in("status", ["published", "closed"])
+    .is("deleted_at", null);
+  if (surveyError) return apiError(500, "server_error", surveyError.message);
+  const versionIds = new Set((surveyRows ?? []).map((s) => s.current_version_id).filter((v): v is string => Boolean(v)));
+  const { data: correcting } = await db
+    .from("survey_responses")
+    .select("version_id")
+    .eq("submitted_by", ctx.user.id)
+    .eq("validation_status", "needs_correction")
+    .is("deleted_at", null);
+  for (const r of correcting ?? []) versionIds.add(r.version_id);
+  if (versionIds.size) {
+    const { data: versions, error } = await db
+      .from("survey_versions")
+      .select("id, survey_id, version, definition")
+      .in("id", [...versionIds]);
+    if (error) return apiError(500, "server_error", error.message);
+    const byId = new Map((surveyRows ?? []).map((s) => [s.id, s]));
+    for (const v of versions ?? []) {
+      const s = byId.get(v.survey_id);
+      if (!s) continue;
+      surveys.push({
+        survey_id: s.id,
+        title: s.title,
+        title_sw: s.title_sw,
+        status: s.status as PullSurvey["status"],
+        version_id: v.id,
+        version: v.version,
+        definition: v.definition,
+      });
+    }
+  }
+
+  // Reference data: in full on the first pull, or when any of it changed.
+  let reference: PullReference | null = null;
+  const refChanged = async () => {
+    if (!since) return true;
+    const checks = await Promise.all(
+      (["crops", "regions", "districts", "wards", "villages", "app_settings"] as const).map((t) =>
+        db.from(t).select("updated_at", { count: "exact", head: true }).gt("updated_at", since),
+      ),
+    );
+    return checks.some((c) => (c.count ?? 0) > 0);
+  };
+  if (await refChanged()) {
+    const { data: me } = await db.from("profiles").select("region_id").eq("id", ctx.user.id).single();
+    const regionId = me?.region_id ?? null;
+    const [crops, regions, districts, support] = await Promise.all([
+      db.from("crops").select("code, name_en, name_sw, sort_order, is_active").order("sort_order"),
+      db.from("regions").select("id, name").order("name"),
+      db.from("districts").select("id, region_id, name").order("name"),
+      db.from("app_settings").select("value").eq("key", "support.contacts").maybeSingle(),
+    ]);
+    // Wards and villages only for the user's region when one is set (smaller download).
+    const districtIds = regionId ? (districts.data ?? []).filter((d) => d.region_id === regionId).map((d) => d.id) : null;
+    let wardsQ = db.from("wards").select("id, district_id, name").order("name").limit(ID_LIMIT);
+    if (districtIds) wardsQ = wardsQ.in("district_id", districtIds.length ? districtIds : [-1]);
+    const wards = await wardsQ;
+    const wardIds = (wards.data ?? []).map((w) => w.id);
+    let villagesQ = db.from("villages").select("id, ward_id, name").order("name").limit(ID_LIMIT * 2);
+    if (districtIds) villagesQ = villagesQ.in("ward_id", wardIds.length ? wardIds : [-1]);
+    const villages = await villagesQ;
+    const contacts = (support.data?.value ?? {}) as Partial<PullReference["support"]>;
+    reference = {
+      crops: (crops.data ?? []) as PullReference["crops"],
+      regions: regions.data ?? [],
+      districts: districts.data ?? [],
+      wards: wards.data ?? [],
+      villages: villages.data ?? [],
+      support: { phone: contacts.phone ?? "", whatsapp: contacts.whatsapp ?? "", email: contacts.email ?? "" },
+    };
+  }
+
+  const body: PullPayload = {
+    protocol: SYNC_PROTOCOL_VERSION,
+    server_time: serverTime.toISOString(),
+    // Truncated pulls continue from the last row returned.
+    next_since: truncated
+      ? (farmers.data?.at(-1)?.updated_at ?? farms.data?.at(-1)?.updated_at ?? serverTime.toISOString())
+      : serverTime.toISOString(),
+    full: !since,
+    truncated,
+    farmers: (farmers.data ?? []) as PullFarmer[],
+    farms: (farms.data ?? []).map((f) => ({ ...f, size_ha: Number(f.size_ha), lat: f.lat === null ? null : Number(f.lat), lng: f.lng === null ? null : Number(f.lng) })) as PullFarm[],
+    farmer_ids: (farmerIds.data ?? []).map((r) => r.id),
+    farm_ids: (farmIds.data ?? []).map((r) => r.id),
+    assignments,
+    surveys,
+    responses: (responses.data ?? []) as PullResponse[],
+    reference,
+  };
+  return NextResponse.json(body);
+}

@@ -1,0 +1,228 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { processPush, type StoreTable, type StoredRow, type SyncStore } from "../src/lib/sync/push.ts";
+import type { PushItem } from "../src/lib/sync/contract.ts";
+
+const VERSION = "00000000-0000-4000-8000-0000000000a1";
+const definition = {
+  sections: [
+    {
+      id: "s",
+      title: "S",
+      questions: [
+        { id: "size", type: "number", label: "Size", required: true, min: 1 },
+        { id: "photo", type: "photo", label: "Photo" },
+      ],
+    },
+  ],
+};
+
+/** In-memory store that behaves like the database for the cases tested. */
+function memoryStore(opts: { forbidUpdates?: boolean } = {}) {
+  const tables: Record<StoreTable, StoredRow[]> = { farmers: [], farm_plots: [], farm_photos: [], survey_responses: [] };
+  let seq = 0;
+  const uuid = () => `00000000-0000-4000-8000-${String(++seq).padStart(12, "0")}`;
+  const statusCalls: string[] = [];
+  const store: SyncStore = {
+    async findByClientUuid(table, c) {
+      return tables[table].find((r) => r.client_uuid === c) ?? null;
+    },
+    async findById(table, id) {
+      return tables[table].find((r) => r.id === id) ?? null;
+    },
+    async insert(table, row) {
+      if (table === "farm_plots" && !tables.farmers.some((f) => f.id === row.farmer_id)) {
+        return { row: null, error: { code: "42501", message: "new row violates row-level security policy" } };
+      }
+      const created: StoredRow = { ...row, id: uuid(), updated_at: "2026-12-05T08:00:00.000Z" };
+      if (table === "farmers") created.code = `HF-F-${String(tables.farmers.length + 1).padStart(6, "0")}`;
+      if (table === "survey_responses") created.validation_status = "pending";
+      tables[table].push(created);
+      return { row: created, error: null };
+    },
+    async update(table, id, patch) {
+      if (opts.forbidUpdates) return { row: null, error: null };
+      const row = tables[table].find((r) => r.id === id);
+      if (!row) return { row: null, error: null };
+      Object.assign(row, patch, { updated_at: "2026-12-05T09:00:00.000Z" });
+      return { row, error: null };
+    },
+    async surveyVersion(id) {
+      return id === VERSION ? { definition, published: true } : null;
+    },
+    async setAssignmentStatus(id, status) {
+      statusCalls.push(`${id}:${status}`);
+      return null;
+    },
+  };
+  return { store, tables, statusCalls };
+}
+
+const ts = "2026-12-05T07:00:00.000Z";
+const F1 = "11111111-1111-4111-8111-111111111111";
+const P1 = "22222222-2222-4222-8222-222222222222";
+const R1 = "33333333-3333-4333-8333-333333333333";
+
+const farmer = (item_id = "i1"): PushItem => ({
+  item_id,
+  client_ts: ts,
+  table: "farmers",
+  op: "insert",
+  client_uuid: F1,
+  payload: { full_name: "Rehema Mwakyusa", phone: "+255 754 000 111", district_id: 12, crops: ["maize"], has_photo: true },
+});
+
+test("an offline farmer and its farm sync in one batch, parent resolved by client_uuid", async () => {
+  const { store, tables } = memoryStore();
+  const { results } = await processPush(store, [
+    farmer(),
+    { item_id: "i2", client_ts: ts, table: "farm_plots", op: "insert", client_uuid: P1, payload: { farmer: { client_uuid: F1 }, size_ha: 0.8, crop: "maize" } },
+  ]);
+  assert.deepEqual(
+    results.map((r) => r.status),
+    ["applied", "applied"],
+  );
+  assert.equal(results[0].code, "HF-F-000001");
+  assert.equal(tables.farm_plots[0].farmer_id, tables.farmers[0].id);
+});
+
+test("the farmer photo gets an upload path under the server id", async () => {
+  const { store, tables } = memoryStore();
+  const { results } = await processPush(store, [farmer()]);
+  assert.deepEqual(results[0].upload, { bucket: "farmer-photos", path: `${tables.farmers[0].id}/${F1}.jpg` });
+  assert.equal(tables.farmers[0].photo_path, `${tables.farmers[0].id}/${F1}.jpg`);
+});
+
+test("pushing the same insert twice does not create a duplicate", async () => {
+  const { store, tables } = memoryStore();
+  await processPush(store, [farmer("a")]);
+  const { results } = await processPush(store, [farmer("b")]);
+  assert.equal(results[0].status, "duplicate");
+  assert.equal(results[0].server_id, tables.farmers[0].id);
+  assert.equal(tables.farmers.length, 1);
+});
+
+test("a child whose parent has not synced is rejected as parent_pending", async () => {
+  const { store } = memoryStore();
+  const { results } = await processPush(store, [
+    { item_id: "x", client_ts: ts, table: "farm_plots", op: "insert", client_uuid: P1, payload: { farmer: { client_uuid: F1 }, size_ha: 1 } },
+  ]);
+  assert.equal(results[0].status, "rejected");
+  assert.equal(results[0].reject?.code, "parent_pending");
+});
+
+test("invalid payloads are rejected with field codes, the rest of the batch continues", async () => {
+  const { store } = memoryStore();
+  const { results } = await processPush(store, [
+    { item_id: "bad", client_ts: ts, table: "farmers", op: "insert", client_uuid: F1, payload: { full_name: "X", phone: "12" } },
+    { ...farmer("good"), client_uuid: "44444444-4444-4444-8444-444444444444" } as PushItem,
+  ]);
+  assert.equal(results[0].status, "rejected");
+  assert.deepEqual(Object.keys(results[0].reject?.fields ?? {}).sort(), ["full_name", "phone"]);
+  assert.equal(results[1].status, "applied");
+});
+
+test("RLS refusals become forbidden rejections", async () => {
+  const { store } = memoryStore();
+  const { results } = await processPush(store, [
+    { item_id: "f", client_ts: ts, table: "farm_plots", op: "insert", client_uuid: P1, payload: { farmer: { id: "99999999-9999-4999-8999-999999999999" }, size_ha: 1 } },
+  ]);
+  assert.equal(results[0].reject?.code, "forbidden");
+});
+
+test("an edit of a record changed on the server is applied and reported as a conflict", async () => {
+  const { store, tables } = memoryStore();
+  await processPush(store, [{ ...farmer(), payload: { full_name: "Rehema Mwakyusa" } } as PushItem]);
+  const { results, events } = await processPush(store, [
+    {
+      item_id: "u",
+      client_ts: ts,
+      table: "farmers",
+      op: "update",
+      target: { client_uuid: F1 },
+      base_updated_at: "2026-12-05T07:30:00.000Z",
+      payload: { phone: "+255 765 222 333" },
+    },
+  ]);
+  assert.equal(results[0].status, "conflict");
+  assert.equal(results[0].server_updated_at, "2026-12-05T08:00:00.000Z");
+  assert.equal(tables.farmers[0].phone, "+255 765 222 333");
+  assert.equal(events[0].result, "conflict");
+});
+
+test("an edit based on the latest version is applied without conflict", async () => {
+  const { store } = memoryStore();
+  await processPush(store, [{ ...farmer(), payload: { full_name: "Rehema Mwakyusa" } } as PushItem]);
+  const { results } = await processPush(store, [
+    { item_id: "u", client_ts: ts, table: "farmers", op: "update", target: { client_uuid: F1 }, base_updated_at: "2026-12-05T08:00:00.000Z", payload: { language: "en" } },
+  ]);
+  assert.equal(results[0].status, "applied");
+});
+
+test("an update hidden by RLS is rejected, not silently dropped", async () => {
+  const { store } = memoryStore({ forbidUpdates: true });
+  await processPush(store, [{ ...farmer(), payload: { full_name: "Rehema Mwakyusa" } } as PushItem]);
+  const { results } = await processPush(store, [
+    { item_id: "u", client_ts: ts, table: "farmers", op: "update", target: { client_uuid: F1 }, payload: { language: "en" } },
+  ]);
+  assert.equal(results[0].reject?.code, "forbidden");
+});
+
+test("survey answers are validated against the published version", async () => {
+  const { store, tables } = memoryStore();
+  const bad = await processPush(store, [
+    { item_id: "r", client_ts: ts, table: "survey_responses", op: "insert", client_uuid: R1, payload: { version_id: VERSION, answers: { size: 0 } } },
+  ]);
+  assert.equal(bad.results[0].reject?.code, "validation");
+  assert.deepEqual(bad.results[0].reject?.fields, { size: "min" });
+
+  const good = await processPush(store, [
+    {
+      item_id: "r2",
+      client_ts: ts,
+      table: "survey_responses",
+      op: "insert",
+      client_uuid: R1,
+      payload: { version_id: VERSION, answers: { size: 4, photo: `${R1}/photo.jpg`, junk: 1 } },
+    },
+  ]);
+  assert.equal(good.results[0].status, "applied");
+  assert.deepEqual(tables.survey_responses[0].answers, { size: 4, photo: `${R1}/photo.jpg` });
+});
+
+test("media answers must point into the response's own folder", async () => {
+  const { store } = memoryStore();
+  const { results } = await processPush(store, [
+    {
+      item_id: "r",
+      client_ts: ts,
+      table: "survey_responses",
+      op: "insert",
+      client_uuid: R1,
+      payload: { version_id: VERSION, answers: { size: 4, photo: "someone-else/photo.jpg" } },
+    },
+  ]);
+  assert.deepEqual(results[0].reject?.fields, { photo: "type" });
+});
+
+test("a validated response cannot be changed from the phone", async () => {
+  const { store, tables } = memoryStore();
+  await processPush(store, [
+    { item_id: "r", client_ts: ts, table: "survey_responses", op: "insert", client_uuid: R1, payload: { version_id: VERSION, answers: { size: 4 } } },
+  ]);
+  tables.survey_responses[0].validation_status = "valid";
+  const { results } = await processPush(store, [
+    { item_id: "u", client_ts: ts, table: "survey_responses", op: "update", target: { client_uuid: R1 }, payload: { answers: { size: 5 } } },
+  ]);
+  assert.equal(results[0].reject?.code, "locked");
+});
+
+test("assignment status changes go through the status action", async () => {
+  const { store, statusCalls } = memoryStore();
+  const A = "55555555-5555-4555-8555-555555555555";
+  const { results } = await processPush(store, [
+    { item_id: "s", client_ts: ts, table: "survey_assignments", op: "status", target: { id: A }, status: "completed" },
+  ]);
+  assert.equal(results[0].status, "applied");
+  assert.deepEqual(statusCalls, [`${A}:completed`]);
+});

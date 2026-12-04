@@ -23,6 +23,9 @@ import { visibleNavigation } from "@/lib/navigation";
 import { useSession } from "@/components/providers/session-provider";
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+// Among siblings the longest matching href wins (/surveys vs /surveys/assignments).
+const isActiveChild = (pathname: string, href: string, siblings: { href: string }[]) =>
+  isActive(pathname, href) && !siblings.some((s) => s.href.length > href.length && isActive(pathname, s.href));
 
 // Active item: solid brand accent fill (#1D4ED8). Hover: one step lighter than the sidebar.
 const activeClass = "data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground";
@@ -76,7 +79,7 @@ export function AppSidebar() {
                         <SidebarMenuSub>
                           {item.children.map((child) => (
                             <SidebarMenuSubItem key={child.href}>
-                              <SidebarMenuSubButton asChild isActive={isActive(pathname, child.href)} className={activeClass}>
+                              <SidebarMenuSubButton asChild isActive={isActiveChild(pathname, child.href, item.children!)} className={activeClass}>
                                 <Link href={child.href}>
                                   <span>{t(child.title)}</span>
                                 </Link>

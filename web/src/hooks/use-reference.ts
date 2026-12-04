@@ -107,3 +107,37 @@ export function useRoles() {
     },
   });
 }
+
+/** Active field officers with their region, for assignment pickers. */
+export function useOfficersWithRegion(enabled = true) {
+  return useQuery({
+    queryKey: ["ref", "officers-region"],
+    enabled,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await createClient()
+        .from("field_officers_list")
+        .select("id, full_name, email, region_id, region_name")
+        .eq("is_active", true)
+        .order("full_name");
+      if (error) throw error;
+      return data.map((o) => ({ id: o.id ?? "", name: o.full_name || o.email || "", regionId: o.region_id, regionName: o.region_name }));
+    },
+  });
+}
+
+/** Surveys for filters and pickers; publishedOnly for assigning. */
+export function useSurveyOptions(publishedOnly = false) {
+  const locale = useLocale();
+  return useQuery({
+    queryKey: ["ref", "surveys", publishedOnly, locale],
+    staleTime: 30_000,
+    queryFn: async () => {
+      let q = createClient().from("surveys").select("id, title, title_sw, status").is("deleted_at", null).order("title");
+      if (publishedOnly) q = q.eq("status", "published");
+      const { data, error } = await q;
+      if (error) throw error;
+      return data.map((s) => ({ value: s.id, label: locale === "sw" && s.title_sw ? s.title_sw : s.title, status: s.status }));
+    },
+  });
+}

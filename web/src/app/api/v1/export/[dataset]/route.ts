@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { apiError, requireApiPermission } from "@/lib/api/context";
 import { fileResponse, toCsv, toXlsx, type Cell } from "@/lib/api/spreadsheet";
 import { exportableDatasets, type ExportableDataset } from "@/lib/datasets";
@@ -33,8 +33,11 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/api/v
 
   const t = await getTranslations();
   // Header keys are declared per dataset; next-intl typing cannot see dynamic keys.
-  const headers = def.exportColumns.map((c) => t(c.header as never));
-  const body: Cell[][] = rows.map((r) => def.exportColumns.map((c) => c.value(r)));
+  const translate = (key: string) => t(key as never);
+  const extra = def.extraExportColumns ? await def.extraExportColumns(db, state, { locale: await getLocale(), translate }) : [];
+  const columns = [...def.exportColumns, ...extra];
+  const headers = columns.map((c) => (c.rawHeader ? c.header : t(c.header as never)));
+  const body: Cell[][] = rows.map((r) => columns.map((c) => c.value(r)));
   const stamp = new Date().toISOString().slice(0, 10);
   const filename = `hyalotech-${def.exportName}-${stamp}.${format}`;
 

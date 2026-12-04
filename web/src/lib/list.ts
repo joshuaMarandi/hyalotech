@@ -4,6 +4,8 @@
  * sorting map onto a PostgREST query; RLS limits the rows in both places.
  */
 
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 export type SortState = { id: string; desc: boolean };
 
 export type ListState = {
@@ -40,10 +42,13 @@ export interface ListQuery<Self> {
 export type FilterFn = <Q extends ListQuery<Q>>(query: Q, value: string) => Q;
 
 export type ExportColumn<Row> = {
-  /** i18n key, resolved by the export route */
+  /** i18n key, resolved by the export route (or literal text when rawHeader is set) */
   header: string;
+  rawHeader?: boolean;
   value: (row: Row) => string | number | null | undefined;
 };
+
+export type ExportContext = { locale: string; translate: (key: string) => string };
 
 export type DatasetDef<Row> = {
   /** Permission module used for view and export checks */
@@ -60,6 +65,12 @@ export type DatasetDef<Row> = {
   exportColumns: ExportColumn<Row>[];
   /** File name stem for exports */
   exportName: string;
+  /**
+   * Extra columns that depend on the filters (for example one column per
+   * question when responses are filtered to one survey). Runs on the server
+   * with the caller's client, so RLS applies.
+   */
+  extraExportColumns?: (db: SupabaseClient, state: Pick<ListState, "q" | "sort" | "filters">, ctx: ExportContext) => Promise<ExportColumn<Row>[]>;
 };
 
 /** Escapes a search term for a PostgREST or() filter value. */

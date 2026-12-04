@@ -192,3 +192,115 @@ export type CropInput = z.infer<typeof cropSchema>;
 export const placeNameSchema = z.object({ name: requiredText(80) });
 
 export type PlaceNameInput = z.infer<typeof placeNameSchema>;
+
+// Surveys
+export const surveySchema = z.object({
+  title: requiredText(160).refine((v) => v.length >= 2, msg("minLength", { min: 2 })),
+  title_sw: z.string().trim().max(160, msg("maxLength", { max: 160 })),
+  description: z.string().trim().max(2000, msg("maxLength", { max: 2000 })),
+});
+
+export type SurveyInput = z.infer<typeof surveySchema>;
+
+export const sectionSchema = z.object({
+  title: requiredText(120),
+  title_sw: z.string().trim().max(120, msg("maxLength", { max: 120 })),
+});
+
+export type SectionInput = z.infer<typeof sectionSchema>;
+
+const optionalNumberText = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || Number.isFinite(Number(v)), msg("number"));
+
+export const questionSchema = z
+  .object({
+    type: z.enum(["text", "number", "single_choice", "multiple_choice", "date", "gps", "photo", "signature", "yes_no", "rating"]),
+    label: requiredText(500),
+    label_sw: z.string().trim().max(500, msg("maxLength", { max: 500 })),
+    help: z.string().trim().max(500, msg("maxLength", { max: 500 })),
+    help_sw: z.string().trim().max(500, msg("maxLength", { max: 500 })),
+    required: z.boolean(),
+    options: z.array(
+      z.object({
+        value: z.string().trim().max(60, msg("maxLength", { max: 60 })),
+        label: z.string().trim().max(200, msg("maxLength", { max: 200 })),
+        label_sw: z.string().trim().max(200, msg("maxLength", { max: 200 })),
+      }),
+    ),
+    min: optionalNumberText,
+    max: optionalNumberText,
+    show_if_question: z.string(),
+    show_if_op: z.enum(["equals", "not_equals", "includes", "answered", "not_answered", "gt", "lt"]),
+    show_if_value: z.string(),
+  })
+  .superRefine((d, ctx) => {
+    if (d.type === "single_choice" || d.type === "multiple_choice") {
+      if (d.options.length < 2) ctx.addIssue({ code: "custom", path: ["options"], message: msg("optionsMin") });
+      const values = d.options.map((o) => o.value);
+      d.options.forEach((o, i) => {
+        if (!o.label) ctx.addIssue({ code: "custom", path: ["options", i, "label"], message: msg("required") });
+        if (!o.value || values.indexOf(o.value) !== i)
+          ctx.addIssue({ code: "custom", path: ["options", i, "value"], message: msg("optionValues") });
+      });
+    }
+    if (d.min !== "" && d.max !== "" && Number(d.min) > Number(d.max)) {
+      ctx.addIssue({ code: "custom", path: ["max"], message: msg("range") });
+    }
+    if (d.type === "rating" && d.max !== "" && (!Number.isInteger(Number(d.max)) || Number(d.max) < 2 || Number(d.max) > 10)) {
+      ctx.addIssue({ code: "custom", path: ["max"], message: msg("ratingScale") });
+    }
+    if (d.type === "text" && d.max !== "" && (!Number.isInteger(Number(d.max)) || Number(d.max) < 1)) {
+      ctx.addIssue({ code: "custom", path: ["max"], message: msg("wholeNumber") });
+    }
+  });
+
+export type QuestionInput = z.infer<typeof questionSchema>;
+
+const dateText = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v))), msg("date"));
+
+const wholeText = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || (/^\d{1,6}$/.test(v) && Number(v) > 0), msg("wholeNumber"));
+
+export const assignmentSchema = z
+  .object({
+    kind: z.enum(["survey", "visit"]),
+    survey_id: z.string(),
+    region_id: z.number().int().positive().nullable(),
+    officer_ids: z.array(z.string()),
+    farmer_id: z.string(),
+    due_on: dateText,
+    target_count: wholeText,
+    notes: z.string().trim().max(1000, msg("maxLength", { max: 1000 })),
+  })
+  .superRefine((d, ctx) => {
+    if (d.kind === "survey" && !d.survey_id) ctx.addIssue({ code: "custom", path: ["survey_id"], message: msg("required") });
+    if (d.kind === "visit" && !d.farmer_id) ctx.addIssue({ code: "custom", path: ["farmer_id"], message: msg("required") });
+    if (d.officer_ids.length === 0) ctx.addIssue({ code: "custom", path: ["officer_ids"], message: msg("selectOne") });
+  });
+
+export type AssignmentInput = z.infer<typeof assignmentSchema>;
+
+export const assignmentEditSchema = z.object({
+  due_on: dateText,
+  target_count: wholeText,
+  notes: z.string().trim().max(1000, msg("maxLength", { max: 1000 })),
+  status: z.enum(["pending", "in_progress", "completed", "cancelled"]),
+});
+
+export type AssignmentEditInput = z.infer<typeof assignmentEditSchema>;
+
+export const reviewSchema = z
+  .object({
+    status: z.enum(["valid", "needs_correction", "pending"]),
+    note: z.string().trim().max(1000, msg("maxLength", { max: 1000 })),
+  })
+  .refine((d) => d.status !== "needs_correction" || d.note.length > 0, { path: ["note"], message: msg("noteRequired") });
+
+export type ReviewInput = z.infer<typeof reviewSchema>;

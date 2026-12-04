@@ -75,7 +75,7 @@ export const navigation: NavGroup[] = [
         module: "surveys",
         phase: 3,
         children: [
-          { title: "surveyBuilder", href: "/surveys/builder", module: "surveys", phase: 3 },
+          { title: "surveyBuilder", href: "/surveys", module: "surveys", phase: 3 },
           { title: "surveyAssignments", href: "/surveys/assignments", module: "survey_assignments", phase: 3 },
           { title: "surveyResponses", href: "/surveys/responses", module: "survey_responses", phase: 3 },
         ],

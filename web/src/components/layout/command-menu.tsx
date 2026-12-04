@@ -15,14 +15,14 @@ import {
 } from "@/components/ui/command";
 import { Kbd } from "@/components/ui/kbd";
 import { visibleNavigation } from "@/lib/navigation";
-import type { RoleKey } from "@/lib/database.types";
+import { useSession } from "@/components/providers/session-provider";
 
 /** Global search (Ctrl K). Phase 1 searches pages; records are added per module. */
-export function CommandMenu({ role }: { role: RoleKey }) {
+export function CommandMenu() {
   const t = useTranslations();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const groups = visibleNavigation(role);
+  const groups = visibleNavigation(useSession().permissions);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

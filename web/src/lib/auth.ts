@@ -2,7 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { ProfileRow, RoleKey } from "@/lib/database.types";
+import { can, toPermissionMap } from "@/lib/permissions";
+import type { Action, PermissionMap, ProfileRow, RoleKey } from "@/lib/types";
 
 export type SessionUser = {
   id: string;
@@ -11,22 +12,26 @@ export type SessionUser = {
   role: { key: RoleKey; name: string };
   regionName: string | null;
   avatarUrl: string | null;
+  permissions: PermissionMap;
 };
 
 /**
- * The signed-in user with profile and role, or null. Cached per request so
- * layout and page share one lookup.
+ * The signed-in user with profile, role and effective permissions, or null.
+ * Cached per request so layout and page share one lookup.
  */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return null;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*, role:roles(key, name), region:regions(name)")
-    .eq("id", auth.user.id)
-    .maybeSingle<ProfileRow & { role: { key: RoleKey; name: string } | null; region: { name: string } | null }>();
+  const [{ data: profile }, { data: perms }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("*, role:roles(key, name), region:regions(name)")
+      .eq("id", auth.user.id)
+      .maybeSingle(),
+    supabase.rpc("my_permissions"),
+  ]);
 
   if (!profile || !profile.role || !profile.is_active || profile.deleted_at) return null;
 
@@ -37,12 +42,31 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   }
 
   const { role, region, ...row } = profile;
-  return { id: auth.user.id, email: auth.user.email ?? null, profile: row, role, regionName: region?.name ?? null, avatarUrl };
+  return {
+    id: auth.user.id,
+    email: auth.user.email ?? null,
+    // Json columns are narrowed to their app types here, once.
+    profile: row as unknown as ProfileRow,
+    role: { key: role.key as RoleKey, name: role.name },
+    regionName: region?.name ?? null,
+    avatarUrl,
+    permissions: toPermissionMap(perms ?? []),
+  };
 });
 
 /** Use in pages and layouts that need a signed-in, active user. */
 export async function requireUser(): Promise<SessionUser> {
   const user = await getSessionUser();
   if (!user) redirect("/auth/signout?reason=inactive");
+  return user;
+}
+
+/** Page guard: 404 when the role cannot use the module (RLS also blocks the data). */
+export async function requirePermission(module: string, action: Action = "view"): Promise<SessionUser> {
+  const user = await requireUser();
+  if (!can(user.permissions, module, action)) {
+    const { notFound } = await import("next/navigation");
+    notFound();
+  }
   return user;
 }

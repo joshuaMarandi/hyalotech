@@ -18,7 +18,7 @@ import { initials } from "@/components/layout/user-menu";
 import { setAvatarPath, updateProfileDetails } from "@/lib/actions/profile";
 import { createClient } from "@/lib/supabase/client";
 import { profileDetailsSchema, type ProfileDetailsInput } from "@/lib/validation";
-import type { RoleKey } from "@/lib/database.types";
+import type { RoleKey } from "@/lib/types";
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 const AVATAR_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };

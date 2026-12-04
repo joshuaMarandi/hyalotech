@@ -116,7 +116,7 @@ export function SessionsTab() {
               const agent = describeAgent(s.user_agent);
               const Icon = agent.mobile ? Smartphone : Monitor;
               return (
-                <TableRow key={s.id}>
+                <TableRow key={s.id ?? s.created_at}>
                   <TableCell>
                     <span className="flex items-center gap-2">
                       <Icon className="size-4 text-muted-foreground" aria-hidden />
@@ -124,7 +124,7 @@ export function SessionsTab() {
                     </span>
                   </TableCell>
                   <TableCell className="font-mono text-xs">{s.ip ?? t("common.notAvailable")}</TableCell>
-                  <TableCell>{format.dateTime(new Date(s.created_at), { dateStyle: "medium", timeStyle: "short" })}</TableCell>
+                  <TableCell>{s.created_at ? format.dateTime(new Date(s.created_at), { dateStyle: "medium", timeStyle: "short" }) : t("common.notAvailable")}</TableCell>
                   <TableCell>
                     {s.updated_at ? format.relativeTime(new Date(s.updated_at)) : t("common.notAvailable")}
                   </TableCell>

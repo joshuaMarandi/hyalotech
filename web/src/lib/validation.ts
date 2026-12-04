@@ -66,3 +66,129 @@ export type SignInInput = z.infer<typeof signInSchema>;
 export type ProfileDetailsInput = z.infer<typeof profileDetailsSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type PreferencesInput = z.infer<typeof preferencesSchema>;
+
+// Users (admin)
+const roleKey = z.enum([
+  "super_admin",
+  "admin",
+  "agronomist",
+  "lab_technician",
+  "field_officer",
+  "farmer",
+  "agro_dealer",
+  "service_provider",
+  "financial_provider",
+  "management_viewer",
+]);
+
+export const createUserSchema = z.object({
+  full_name: requiredText(120),
+  email: emailSchema,
+  phone: optionalPhone,
+  role_key: roleKey,
+  region_id: z.number().int().positive().nullable(),
+  password: passwordSchema,
+});
+
+export const updateUserSchema = z.object({
+  full_name: requiredText(120),
+  phone: optionalPhone,
+  role_key: roleKey,
+  region_id: z.number().int().positive().nullable(),
+  is_active: z.boolean(),
+  password: z.union([z.literal(""), passwordSchema]),
+});
+
+export type CreateUserInput = z.infer<typeof createUserSchema>;
+export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+
+// Farmers and farms
+const requiredId = z
+  .number()
+  .int()
+  .positive()
+  .nullable()
+  // Return type widened on purpose so the form value type stays nullable.
+  .refine((v): boolean => v !== null, msg("required"));
+
+export const farmerSchema = z.object({
+  full_name: requiredText(120).refine((v) => v.length >= 2, msg("minLength", { min: 2 })),
+  phone: optionalPhone,
+  gender: z.enum(["female", "male"]).nullable(),
+  birth_year: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || (/^\d{4}$/.test(v) && Number(v) >= 1900 && Number(v) <= new Date().getFullYear()), msg("birthYear")),
+  region_id: requiredId,
+  district_id: requiredId,
+  ward_id: z.number().int().positive().nullable(),
+  village_id: z.number().int().positive().nullable(),
+  crops: z.array(z.string()),
+  language: z.enum(["sw", "en"]),
+  status: z.enum(["active", "inactive"]),
+});
+
+export type FarmerInput = z.infer<typeof farmerSchema>;
+
+const latSchema = z.number().min(-12.5, msg("latitude")).max(-0.5, msg("latitude"));
+const lngSchema = z.number().min(29, msg("longitude")).max(41, msg("longitude"));
+
+export const farmSchema = z
+  .object({
+    farmer_id: z.string().uuid(msg("required")),
+    name: z.string().trim().max(120, msg("maxLength", { max: 120 })),
+    crop: z.string().min(1, msg("required")),
+    size_ha: z
+      .string()
+      .trim()
+      .min(1, msg("required"))
+      .refine((v) => Number.isFinite(Number(v)) && Number(v) > 0 && Number(v) < 100000, msg("sizeHa")),
+    lat: latSchema.nullable(),
+    lng: lngSchema.nullable(),
+    boundary: z
+      .object({ type: z.literal("Polygon"), coordinates: z.array(z.array(z.array(z.number()))) })
+      .nullable(),
+    ownership: z.enum(["owned", "leased", "family", "communal", "other"]),
+    ownership_notes: z.string().trim().max(500, msg("maxLength", { max: 500 })),
+  })
+  .refine((d) => (d.lat === null) === (d.lng === null), { path: ["lat"], message: msg("gpsPair") });
+
+export type FarmInput = z.infer<typeof farmSchema>;
+
+// Field officers
+export const officerSchema = z.object({
+  employee_no: z.string().trim().max(40, msg("maxLength", { max: 40 })),
+  region_id: z.number().int().positive().nullable(),
+  district_id: z.number().int().positive().nullable(),
+  is_active: z.boolean(),
+});
+
+export type OfficerInput = z.infer<typeof officerSchema>;
+
+// Settings
+export const supportContactsSchema = z.object({
+  phone: optionalPhone,
+  whatsapp: optionalPhone,
+  email: z.union([z.literal(""), emailSchema]),
+});
+
+export type SupportContactsInput = z.infer<typeof supportContactsSchema>;
+
+export const cropSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(1, msg("required"))
+    .max(40, msg("maxLength", { max: 40 }))
+    .regex(/^[a-z_]+$/, msg("cropCode")),
+  name_en: requiredText(80),
+  name_sw: requiredText(80),
+  sort_order: z.string().trim().refine((v) => v === "" || (/^\d{1,4}$/.test(v)), msg("wholeNumber")),
+  is_active: z.boolean(),
+});
+
+export type CropInput = z.infer<typeof cropSchema>;
+
+export const placeNameSchema = z.object({ name: requiredText(80) });
+
+export type PlaceNameInput = z.infer<typeof placeNameSchema>;

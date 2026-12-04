@@ -31,7 +31,8 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import type { RoleKey } from "@/lib/database.types";
+import { can } from "@/lib/permissions";
+import type { PermissionMap } from "@/lib/types";
 import type en from "@/messages/en.json";
 
 type NavKey = Exclude<keyof (typeof en)["nav"], "groups">;
@@ -153,22 +154,18 @@ export const navigation: NavGroup[] = [
   },
 ];
 
-/**
- * Phase 1 visibility rule (docs/decisions.md D-008). Phase 2 replaces this
- * with the permission matrix from the database.
- */
-export function canViewModule(role: RoleKey, module: string): boolean {
-  if (role === "super_admin" || role === "admin") return true;
-  return module === "dashboard";
+/** A module is shown when the role has its view permission (docs/decisions.md D-008). */
+export function canViewModule(perms: PermissionMap, module: string): boolean {
+  return can(perms, module, "view");
 }
 
-export function visibleNavigation(role: RoleKey): NavGroup[] {
+export function visibleNavigation(perms: PermissionMap): NavGroup[] {
   return navigation
     .map((group) => ({
       ...group,
       items: group.items
-        .filter((item) => canViewModule(role, item.module))
-        .map((item) => ({ ...item, children: item.children?.filter((c) => canViewModule(role, c.module)) })),
+        .map((item) => ({ ...item, children: item.children?.filter((c) => canViewModule(perms, c.module)) }))
+        .filter((item) => canViewModule(perms, item.module) || (item.children?.length ?? 0) > 0),
     }))
     .filter((group) => group.items.length > 0);
 }
@@ -188,4 +185,20 @@ export function flatNavigation(groups: NavGroup[] = navigation): FlatNav[] {
 export function findNav(pathname: string): FlatNav | undefined {
   const all = flatNavigation();
   return all.filter((n) => pathname === n.href || pathname.startsWith(`${n.href}/`)).sort((a, b) => b.href.length - a.href.length)[0];
+}
+
+export type ModuleEntry = { module: string; title: NavKey; group: GroupKey };
+
+/** Permission modules in navigation order, labelled by their page title, for the permissions matrix. */
+export function permissionModules(): ModuleEntry[] {
+  const seen = new Set<string>();
+  const out: ModuleEntry[] = [];
+  for (const g of navigation)
+    for (const item of g.items)
+      for (const entry of [item, ...(item.children ?? [])]) {
+        if (seen.has(entry.module)) continue;
+        seen.add(entry.module);
+        out.push({ module: entry.module, title: entry.title, group: g.title });
+      }
+  return out;
 }

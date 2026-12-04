@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/lib/actions/auth";
-import type { RoleKey } from "@/lib/database.types";
+import type { RoleKey } from "@/lib/types";
 
 export function initials(name: string, fallback: string) {
   const parts = (name || fallback).trim().split(/\s+/).filter(Boolean);

@@ -20,18 +20,18 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { visibleNavigation } from "@/lib/navigation";
-import type { RoleKey } from "@/lib/database.types";
+import { useSession } from "@/components/providers/session-provider";
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 // Active item: solid brand accent fill (#1D4ED8). Hover: one step lighter than the sidebar.
 const activeClass = "data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground";
 
-export function AppSidebar({ role }: { role: RoleKey }) {
+export function AppSidebar() {
   const t = useTranslations("nav");
   const tc = useTranslations("common");
   const pathname = usePathname();
-  const groups = visibleNavigation(role);
+  const groups = visibleNavigation(useSession().permissions);
 
   return (
     <Sidebar collapsible="icon">

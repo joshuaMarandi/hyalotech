@@ -20,7 +20,7 @@ export default async function ModulePlaceholder({ params }: PageProps<"/[...slug
   const moduleKey = navigation
     .flatMap((g) => g.items.flatMap((i) => [i, ...(i.children ?? [])]))
     .find((i) => i.href === href)?.module;
-  if (!moduleKey || !canViewModule(user.role.key, moduleKey)) notFound();
+  if (!moduleKey || !canViewModule(user.permissions, moduleKey)) notFound();
 
   const t = await getTranslations();
   return (

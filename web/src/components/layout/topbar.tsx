@@ -16,7 +16,7 @@ export function Topbar({ user }: { user: SessionUser }) {
         <Breadcrumbs />
       </div>
       <div className="hidden sm:block">
-        <CommandMenu role={user.role.key} />
+        <CommandMenu />
       </div>
       <LanguageSwitcher />
       <NotificationsBell />

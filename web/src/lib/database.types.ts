@@ -27,6 +27,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      application_calendar: {
+        Row: {
+          id: string;
+          recommendation_id: string;
+          item_id: string | null;
+          due_on: string;
+          activity: string;
+          done_at: string | null;
+          reminded_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          recommendation_id: string;
+          item_id?: string | null;
+          due_on: string;
+          activity: string;
+          done_at?: string | null;
+          reminded_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          recommendation_id?: string;
+          item_id?: string | null;
+          due_on?: string;
+          activity?: string;
+          done_at?: string | null;
+          reminded_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "application_calendar_item_id_fkey"; columns: ["item_id"]; isOneToOne: false; referencedRelation: "recommendation_items"; referencedColumns: ["id"] },
+          { foreignKeyName: "application_calendar_recommendation_id_fkey"; columns: ["recommendation_id"]; isOneToOne: false; referencedRelation: "recommendations"; referencedColumns: ["id"] },
+        ];
+      };
       audit_logs: {
         Row: {
           id: number;
@@ -59,6 +92,65 @@ export type Database = {
           created_at?: string;
         };
         Relationships: [];
+      };
+      crop_requirements: {
+        Row: {
+          id: string;
+          crop: string;
+          parameter: string;
+          unit: string;
+          deficient_below: number | null;
+          optimal_min: number;
+          optimal_max: number;
+          apply_nutrient: string | null;
+          apply_deficient: number;
+          apply_low: number;
+          apply_optimal: number;
+          apply_high: number;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          crop: string;
+          parameter: string;
+          unit: string;
+          deficient_below?: number | null;
+          optimal_min: number;
+          optimal_max: number;
+          apply_nutrient?: string | null;
+          apply_deficient?: number;
+          apply_low?: number;
+          apply_optimal?: number;
+          apply_high?: number;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          crop?: string;
+          parameter?: string;
+          unit?: string;
+          deficient_below?: number | null;
+          optimal_min?: number;
+          optimal_max?: number;
+          apply_nutrient?: string | null;
+          apply_deficient?: number;
+          apply_low?: number;
+          apply_optimal?: number;
+          apply_high?: number;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "crop_requirements_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
+        ];
       };
       crops: {
         Row: {
@@ -357,6 +449,71 @@ export type Database = {
           { foreignKeyName: "field_officers_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
         ];
       };
+      lab_members: {
+        Row: {
+          lab_id: number;
+          profile_id: string;
+          created_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          lab_id: number;
+          profile_id: string;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          lab_id?: number;
+          profile_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "lab_members_lab_id_fkey"; columns: ["lab_id"]; isOneToOne: false; referencedRelation: "labs"; referencedColumns: ["id"] },
+          { foreignKeyName: "lab_members_profile_id_fkey"; columns: ["profile_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      labs: {
+        Row: {
+          id: number;
+          name: string;
+          region_id: number | null;
+          phone: string | null;
+          email: string | null;
+          address: string | null;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: number;
+          name: string;
+          region_id?: number | null;
+          phone?: string | null;
+          email?: string | null;
+          address?: string | null;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: number;
+          name?: string;
+          region_id?: number | null;
+          phone?: string | null;
+          email?: string | null;
+          address?: string | null;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "labs_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
+        ];
+      };
       officer_assignments: {
         Row: {
           id: string;
@@ -420,6 +577,63 @@ export type Database = {
         };
         Relationships: [];
       };
+      products: {
+        Row: {
+          id: string;
+          name: string;
+          brand: string | null;
+          kind: string;
+          stage: string;
+          composition: Json;
+          unit: string;
+          pack_size: number | null;
+          foliar_rate_per_ha: number | null;
+          is_preferred: boolean;
+          is_active: boolean;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          brand?: string | null;
+          kind: string;
+          stage: string;
+          composition?: Json;
+          unit?: string;
+          pack_size?: number | null;
+          foliar_rate_per_ha?: number | null;
+          is_preferred?: boolean;
+          is_active?: boolean;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          brand?: string | null;
+          kind?: string;
+          stage?: string;
+          composition?: Json;
+          unit?: string;
+          pack_size?: number | null;
+          foliar_rate_per_ha?: number | null;
+          is_preferred?: boolean;
+          is_active?: boolean;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           id: string;
@@ -475,6 +689,167 @@ export type Database = {
         Relationships: [
           { foreignKeyName: "profiles_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
           { foreignKeyName: "profiles_role_id_fkey"; columns: ["role_id"]; isOneToOne: false; referencedRelation: "roles"; referencedColumns: ["id"] },
+        ];
+      };
+      recommendation_items: {
+        Row: {
+          id: string;
+          recommendation_id: string;
+          product_id: string | null;
+          product_name: string;
+          stage: string;
+          day_offset: number;
+          rate_per_ha: number;
+          unit: string;
+          total_quantity: number;
+          supplies: Json;
+          method: string | null;
+          position: number;
+        };
+        Insert: {
+          id?: string;
+          recommendation_id: string;
+          product_id?: string | null;
+          product_name: string;
+          stage: string;
+          day_offset?: number;
+          rate_per_ha: number;
+          unit?: string;
+          total_quantity: number;
+          supplies?: Json;
+          method?: string | null;
+          position?: number;
+        };
+        Update: {
+          id?: string;
+          recommendation_id?: string;
+          product_id?: string | null;
+          product_name?: string;
+          stage?: string;
+          day_offset?: number;
+          rate_per_ha?: number;
+          unit?: string;
+          total_quantity?: number;
+          supplies?: Json;
+          method?: string | null;
+          position?: number;
+        };
+        Relationships: [
+          { foreignKeyName: "recommendation_items_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
+          { foreignKeyName: "recommendation_items_recommendation_id_fkey"; columns: ["recommendation_id"]; isOneToOne: false; referencedRelation: "recommendations"; referencedColumns: ["id"] },
+        ];
+      };
+      recommendation_reviews: {
+        Row: {
+          id: number;
+          recommendation_id: string;
+          action: string;
+          note: string | null;
+          changes: Json | null;
+          reviewer_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          recommendation_id: string;
+          action: string;
+          note?: string | null;
+          changes?: Json | null;
+          reviewer_id?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          recommendation_id?: string;
+          action?: string;
+          note?: string | null;
+          changes?: Json | null;
+          reviewer_id?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "recommendation_reviews_recommendation_id_fkey"; columns: ["recommendation_id"]; isOneToOne: false; referencedRelation: "recommendations"; referencedColumns: ["id"] },
+        ];
+      };
+      recommendations: {
+        Row: {
+          id: string;
+          rec_code: string;
+          farm_id: string;
+          farmer_id: string;
+          sample_id: string;
+          region_id: number | null;
+          crop: string;
+          area_ha: number;
+          planting_date: string;
+          language: string;
+          engine: Json;
+          ai_status: string;
+          ai_draft: string | null;
+          explanation: string;
+          status: string;
+          decision_note: string | null;
+          approved_by: string | null;
+          approved_at: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          rec_code: string;
+          farm_id: string;
+          farmer_id: string;
+          sample_id: string;
+          region_id?: number | null;
+          crop: string;
+          area_ha: number;
+          planting_date: string;
+          language?: string;
+          engine: Json;
+          ai_status?: string;
+          ai_draft?: string | null;
+          explanation?: string;
+          status?: string;
+          decision_note?: string | null;
+          approved_by?: string | null;
+          approved_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          rec_code?: string;
+          farm_id?: string;
+          farmer_id?: string;
+          sample_id?: string;
+          region_id?: number | null;
+          crop?: string;
+          area_ha?: number;
+          planting_date?: string;
+          language?: string;
+          engine?: Json;
+          ai_status?: string;
+          ai_draft?: string | null;
+          explanation?: string;
+          status?: string;
+          decision_note?: string | null;
+          approved_by?: string | null;
+          approved_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "recommendations_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
+          { foreignKeyName: "recommendations_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
+          { foreignKeyName: "recommendations_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "recommendations_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
+          { foreignKeyName: "recommendations_sample_id_fkey"; columns: ["sample_id"]; isOneToOne: false; referencedRelation: "soil_samples"; referencedColumns: ["id"] },
         ];
       };
       regions: {
@@ -563,6 +938,187 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      sample_status_history: {
+        Row: {
+          id: number;
+          sample_id: string;
+          from_status: string | null;
+          to_status: string;
+          lab_id: number | null;
+          note: string | null;
+          changed_by: string | null;
+          changed_at: string;
+        };
+        Insert: {
+          id?: number;
+          sample_id: string;
+          from_status?: string | null;
+          to_status: string;
+          lab_id?: number | null;
+          note?: string | null;
+          changed_by?: string | null;
+          changed_at?: string;
+        };
+        Update: {
+          id?: number;
+          sample_id?: string;
+          from_status?: string | null;
+          to_status?: string;
+          lab_id?: number | null;
+          note?: string | null;
+          changed_by?: string | null;
+          changed_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "sample_status_history_lab_id_fkey"; columns: ["lab_id"]; isOneToOne: false; referencedRelation: "labs"; referencedColumns: ["id"] },
+          { foreignKeyName: "sample_status_history_sample_id_fkey"; columns: ["sample_id"]; isOneToOne: false; referencedRelation: "soil_samples"; referencedColumns: ["id"] },
+        ];
+      };
+      soil_results: {
+        Row: {
+          id: string;
+          sample_id: string;
+          ph: number | null;
+          organic_matter_pct: number | null;
+          nitrogen_pct: number | null;
+          phosphorus_mgkg: number | null;
+          potassium_cmolkg: number | null;
+          calcium_cmolkg: number | null;
+          magnesium_cmolkg: number | null;
+          cec_cmolkg: number | null;
+          ec_dsm: number | null;
+          micronutrients: Json;
+          texture: string | null;
+          analysed_on: string | null;
+          lab_reference: string | null;
+          method_notes: string | null;
+          entered_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          sample_id: string;
+          ph?: number | null;
+          organic_matter_pct?: number | null;
+          nitrogen_pct?: number | null;
+          phosphorus_mgkg?: number | null;
+          potassium_cmolkg?: number | null;
+          calcium_cmolkg?: number | null;
+          magnesium_cmolkg?: number | null;
+          cec_cmolkg?: number | null;
+          ec_dsm?: number | null;
+          micronutrients?: Json;
+          texture?: string | null;
+          analysed_on?: string | null;
+          lab_reference?: string | null;
+          method_notes?: string | null;
+          entered_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          sample_id?: string;
+          ph?: number | null;
+          organic_matter_pct?: number | null;
+          nitrogen_pct?: number | null;
+          phosphorus_mgkg?: number | null;
+          potassium_cmolkg?: number | null;
+          calcium_cmolkg?: number | null;
+          magnesium_cmolkg?: number | null;
+          cec_cmolkg?: number | null;
+          ec_dsm?: number | null;
+          micronutrients?: Json;
+          texture?: string | null;
+          analysed_on?: string | null;
+          lab_reference?: string | null;
+          method_notes?: string | null;
+          entered_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "soil_results_sample_id_fkey"; columns: ["sample_id"]; isOneToOne: true; referencedRelation: "soil_samples"; referencedColumns: ["id"] },
+        ];
+      };
+      soil_samples: {
+        Row: {
+          id: string;
+          sample_code: string;
+          client_uuid: string;
+          farm_id: string;
+          farmer_id: string;
+          region_id: number | null;
+          sampled_on: string;
+          depth_cm: number;
+          lat: number | null;
+          lng: number | null;
+          gps_accuracy_m: number | null;
+          photo_path: string | null;
+          notes: string | null;
+          status: string;
+          lab_id: number | null;
+          status_changed_at: string;
+          collected_by: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          sample_code: string;
+          client_uuid?: string;
+          farm_id: string;
+          farmer_id: string;
+          region_id?: number | null;
+          sampled_on?: string;
+          depth_cm?: number;
+          lat?: number | null;
+          lng?: number | null;
+          gps_accuracy_m?: number | null;
+          photo_path?: string | null;
+          notes?: string | null;
+          status?: string;
+          lab_id?: number | null;
+          status_changed_at?: string;
+          collected_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          sample_code?: string;
+          client_uuid?: string;
+          farm_id?: string;
+          farmer_id?: string;
+          region_id?: number | null;
+          sampled_on?: string;
+          depth_cm?: number;
+          lat?: number | null;
+          lng?: number | null;
+          gps_accuracy_m?: number | null;
+          photo_path?: string | null;
+          notes?: string | null;
+          status?: string;
+          lab_id?: number | null;
+          status_changed_at?: string;
+          collected_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "soil_samples_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
+          { foreignKeyName: "soil_samples_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "soil_samples_lab_id_fkey"; columns: ["lab_id"]; isOneToOne: false; referencedRelation: "labs"; referencedColumns: ["id"] },
+          { foreignKeyName: "soil_samples_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
+        ];
       };
       survey_assignments: {
         Row: {
@@ -983,6 +1539,78 @@ export type Database = {
         };
         Relationships: [];
       };
+      recommendations_list: {
+        Row: {
+          id: string | null;
+          rec_code: string | null;
+          farm_id: string | null;
+          farmer_id: string | null;
+          sample_id: string | null;
+          region_id: number | null;
+          crop: string | null;
+          area_ha: number | null;
+          planting_date: string | null;
+          language: string | null;
+          ai_status: string | null;
+          status: string | null;
+          decision_note: string | null;
+          approved_by: string | null;
+          approved_at: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          farm_code: string | null;
+          farm_name: string | null;
+          farmer_code: string | null;
+          farmer_name: string | null;
+          sample_code: string | null;
+          region_name: string | null;
+          approved_by_name: string | null;
+          created_by_name: string | null;
+          item_count: number | null;
+        };
+        Relationships: [];
+      };
+      soil_samples_list: {
+        Row: {
+          id: string | null;
+          sample_code: string | null;
+          client_uuid: string | null;
+          farm_id: string | null;
+          farmer_id: string | null;
+          region_id: number | null;
+          sampled_on: string | null;
+          depth_cm: number | null;
+          lat: number | null;
+          lng: number | null;
+          photo_path: string | null;
+          notes: string | null;
+          status: string | null;
+          lab_id: number | null;
+          status_changed_at: string | null;
+          collected_by: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          deleted_at: string | null;
+          farm_code: string | null;
+          farm_name: string | null;
+          crop: string | null;
+          farmer_code: string | null;
+          farmer_name: string | null;
+          region_name: string | null;
+          lab_name: string | null;
+          collected_by_name: string | null;
+          result_id: string | null;
+          ph: number | null;
+          organic_matter_pct: number | null;
+          nitrogen_pct: number | null;
+          phosphorus_mgkg: number | null;
+          potassium_cmolkg: number | null;
+          analysed_on: string | null;
+        };
+        Relationships: [];
+      };
       survey_assignments_list: {
         Row: {
           id: string | null;
@@ -1094,27 +1722,35 @@ export type Database = {
       audit_decision: { Args: { p_table: string | null; p_record_id: string | null; p_action: string | null; p_details?: Json | null }; Returns: undefined };
       can_access_farm: { Args: { p_farm_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_farmer: { Args: { p_farmer_id: string | null; p_action: string | null; p_module?: string | null }; Returns: boolean };
+      can_access_recommendation: { Args: { p_rec_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_response_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
+      can_access_sample: { Args: { p_sample_id: string | null; p_module: string | null; p_action: string | null }; Returns: boolean };
+      can_access_sample_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
       current_officer_id: { Args: Record<PropertyKey, never>; Returns: string };
       current_region_id: { Args: Record<PropertyKey, never>; Returns: number };
       current_role_id: { Args: Record<PropertyKey, never>; Returns: number };
       current_role_key: { Args: Record<PropertyKey, never>; Returns: string };
       dashboard_summary: { Args: Record<PropertyKey, never>; Returns: Json };
+      decide_recommendation: { Args: { p_rec_id: string | null; p_decision: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["recommendations"]["Row"] };
       farmer_insert_allowed: { Args: { p_region_id: number | null; p_profile_id: string | null }; Returns: boolean };
       geojson_area_ha: { Args: { p_geom: Json | null }; Returns: number };
       has_permission: { Args: { p_module: string | null; p_action: string | null; p_submodule?: string | null }; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_lab_member: { Args: { p_lab_id: number | null }; Returns: boolean };
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      move_sample: { Args: { p_sample_id: string | null; p_to: string | null; p_note?: string | null; p_lab_id?: number | null }; Returns: Database["public"]["Tables"]["soil_samples"]["Row"] };
       my_permissions: { Args: Record<PropertyKey, never>; Returns: { module: string | null; submodule: string | null; action: string | null; scope: string | null }[] };
       my_sessions: { Args: Record<PropertyKey, never>; Returns: { id: string | null; created_at: string | null; updated_at: string | null; user_agent: string | null; ip: string | null }[] };
       permission_scope: { Args: { p_module: string | null; p_action: string | null; p_submodule?: string | null }; Returns: string };
       publish_survey: { Args: { p_survey_id: string | null }; Returns: Database["public"]["Tables"]["survey_versions"]["Row"] };
+      recommendation_visible: { Args: { p_farmer_id: string | null; p_status: string | null; p_action: string | null }; Returns: boolean };
       review_response: { Args: { p_response_id: string | null; p_status: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["survey_responses"]["Row"] };
       safe_uuid: { Args: { p: string | null }; Returns: string };
       save_role_permissions: { Args: { p_role_id: number | null; p_items: Json | null }; Returns: undefined };
       scope_allows_assignment: { Args: { p_scope: string | null; p_officer_id: string | null; p_region_id: number | null }; Returns: boolean };
       scope_allows_farmer: { Args: { p_scope: string | null; p_farmer_id: string | null; p_region_id: number | null; p_profile_id: string | null; p_created_by?: string | null }; Returns: boolean };
       scope_allows_response: { Args: { p_scope: string | null; p_farmer_id: string | null; p_region_id: number | null; p_submitted_by: string | null }; Returns: boolean };
+      scope_allows_sample: { Args: { p_scope: string | null; p_farmer_id: string | null; p_lab_id: number | null; p_status: string | null; p_collected_by: string | null }; Returns: boolean };
       scope_rank: { Args: { p_scope: string | null }; Returns: number };
       set_assignment_status: { Args: { p_assignment_id: string | null; p_status: string | null }; Returns: Database["public"]["Tables"]["survey_assignments"]["Row"] };
       survey_definition_errors: { Args: { p_definition: Json | null }; Returns: string[] };

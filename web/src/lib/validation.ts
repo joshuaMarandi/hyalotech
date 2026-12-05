@@ -304,3 +304,174 @@ export const reviewSchema = z
   .refine((d) => d.status !== "needs_correction" || d.note.length > 0, { path: ["note"], message: msg("noteRequired") });
 
 export type ReviewInput = z.infer<typeof reviewSchema>;
+
+// Soil, recommendations and crop protection (Phase 4)
+
+/** Optional number typed into a text input, within bounds. */
+const boundedNumber = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .refine((v) => v === "" || Number.isFinite(Number(v.replace(",", "."))), msg("number"))
+    .refine((v) => v === "" || (Number(v.replace(",", ".")) >= min && Number(v.replace(",", ".")) <= max), msg("between", { min, max }));
+
+const requiredNumber = (min: number, max: number) =>
+  boundedNumber(min, max).refine((v) => v !== "", msg("required"));
+
+export const toNumber = (v: string): number | null => (v.trim() === "" ? null : Number(v.trim().replace(",", ".")));
+
+export const sampleSchema = z
+  .object({
+    farm_id: z.string().uuid(msg("required")),
+    sampled_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, msg("date")),
+    depth_cm: requiredNumber(5, 100),
+    lat: boundedNumber(-12.5, -0.5),
+    lng: boundedNumber(29, 41),
+    notes: z.string().trim().max(1000, msg("maxLength", { max: 1000 })),
+  })
+  .refine((d) => (d.lat === "") === (d.lng === ""), { path: ["lat"], message: msg("gpsPair") });
+
+export type SampleInput = z.infer<typeof sampleSchema>;
+
+export const MICRONUTRIENTS = ["s", "zn", "b", "cu", "fe", "mn"] as const;
+export const TEXTURES = [
+  "sand", "loamy_sand", "sandy_loam", "loam", "silt_loam", "silt",
+  "sandy_clay_loam", "clay_loam", "silty_clay_loam", "sandy_clay", "silty_clay", "clay",
+] as const;
+
+export const soilResultSchema = z
+  .object({
+    ph: requiredNumber(2, 11),
+    organic_matter_pct: boundedNumber(0, 100),
+    nitrogen_pct: boundedNumber(0, 5),
+    phosphorus_mgkg: boundedNumber(0, 2000),
+    potassium_cmolkg: boundedNumber(0, 50),
+    calcium_cmolkg: boundedNumber(0, 200),
+    magnesium_cmolkg: boundedNumber(0, 100),
+    cec_cmolkg: boundedNumber(0, 300),
+    ec_dsm: boundedNumber(0, 100),
+    s: boundedNumber(0, 1000),
+    zn: boundedNumber(0, 1000),
+    b: boundedNumber(0, 1000),
+    cu: boundedNumber(0, 1000),
+    fe: boundedNumber(0, 5000),
+    mn: boundedNumber(0, 5000),
+    texture: z.union([z.literal(""), z.enum(TEXTURES)]),
+    analysed_on: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, msg("date"))]),
+    lab_reference: z.string().trim().max(60, msg("maxLength", { max: 60 })),
+    method_notes: z.string().trim().max(1000, msg("maxLength", { max: 1000 })),
+  });
+
+export type SoilResultInput = z.infer<typeof soilResultSchema>;
+
+export const SOIL_PARAMETER_KEYS = [
+  "ph", "organic_matter", "nitrogen", "phosphorus", "potassium", "calcium", "magnesium", "sulphur", "zinc", "boron", "ec",
+] as const;
+export const NUTRIENT_KEYS = ["n", "p2o5", "k2o", "ca", "mg", "s", "zn", "b", "lime"] as const;
+
+export const cropRequirementSchema = z
+  .object({
+    crop: z.string().min(1, msg("required")),
+    parameter: z.enum(SOIL_PARAMETER_KEYS, msg("required")),
+    unit: requiredText(20),
+    deficient_below: boundedNumber(-1000, 100000),
+    optimal_min: requiredNumber(-1000, 100000),
+    optimal_max: requiredNumber(-1000, 100000),
+    apply_nutrient: z.union([z.literal(""), z.enum(NUTRIENT_KEYS)]),
+    apply_deficient: requiredNumber(0, 100000),
+    apply_low: requiredNumber(0, 100000),
+    apply_optimal: requiredNumber(0, 100000),
+    apply_high: requiredNumber(0, 100000),
+    notes: z.string().trim().max(500, msg("maxLength", { max: 500 })),
+  })
+  .refine((d) => d.optimal_min === "" || d.optimal_max === "" || Number(d.optimal_min) <= Number(d.optimal_max), {
+    path: ["optimal_max"],
+    message: msg("range"),
+  })
+  .refine((d) => d.deficient_below === "" || d.optimal_min === "" || Number(d.deficient_below) <= Number(d.optimal_min), {
+    path: ["deficient_below"],
+    message: msg("thresholdOrder"),
+  });
+
+export type CropRequirementInput = z.infer<typeof cropRequirementSchema>;
+
+export const PRODUCT_KINDS = ["fertilizer", "foliar", "lime", "organic"] as const;
+export const PRODUCT_STAGES = ["pre_planting", "planting", "top_dressing", "foliar"] as const;
+export const COMPOSITION_KEYS = ["n", "p2o5", "k2o", "ca", "mg", "s", "zn", "b", "caco3"] as const;
+
+export const productSchema = z
+  .object({
+    name: requiredText(120),
+    brand: z.string().trim().max(60, msg("maxLength", { max: 60 })),
+    kind: z.enum(PRODUCT_KINDS),
+    stage: z.enum(PRODUCT_STAGES),
+    unit: z.enum(["kg", "l"]),
+    pack_size: boundedNumber(0.01, 10000),
+    foliar_rate_per_ha: boundedNumber(0.01, 1000),
+    composition: z.object(Object.fromEntries(COMPOSITION_KEYS.map((k) => [k, boundedNumber(0, 100)])) as Record<(typeof COMPOSITION_KEYS)[number], ReturnType<typeof boundedNumber>>),
+    is_preferred: z.boolean(),
+    is_active: z.boolean(),
+    notes: z.string().trim().max(500, msg("maxLength", { max: 500 })),
+  })
+  .refine((d) => Object.values(d.composition).some((v) => v !== "" && Number(v) > 0), { path: ["composition"], message: msg("compositionRequired") })
+  .refine((d) => d.stage !== "foliar" || d.foliar_rate_per_ha !== "", { path: ["foliar_rate_per_ha"], message: msg("required") });
+
+export type ProductInput = z.infer<typeof productSchema>;
+
+export const generateRecommendationSchema = z.object({
+  sample_id: z.string().uuid(msg("required")),
+  crop: z.string().min(1, msg("required")),
+  area_ha: requiredNumber(0.01, 100000),
+  planting_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, msg("date")),
+  language: z.enum(["sw", "en"]),
+});
+
+export type GenerateRecommendationInput = z.infer<typeof generateRecommendationSchema>;
+
+export const decisionNoteSchema = z.object({ note: requiredText(1000) });
+export const optionalNoteSchema = z.object({ note: z.string().trim().max(1000, msg("maxLength", { max: 1000 })) });
+
+export const pestLibrarySchema = z.object({
+  code: z.string().trim().regex(/^[a-z0-9_]{2,60}$/, msg("codeSlug")),
+  kind: z.enum(["pest", "disease", "deficiency"]),
+  name_en: requiredText(120),
+  name_sw: requiredText(120),
+  scientific_name: z.string().trim().max(120, msg("maxLength", { max: 120 })),
+  crops: z.array(z.string()),
+  symptoms_en: z.string().trim().max(2000, msg("maxLength", { max: 2000 })),
+  symptoms_sw: z.string().trim().max(2000, msg("maxLength", { max: 2000 })),
+  prevention_en: z.string().trim().max(2000, msg("maxLength", { max: 2000 })),
+  prevention_sw: z.string().trim().max(2000, msg("maxLength", { max: 2000 })),
+  control_en: z.string().trim().max(2000, msg("maxLength", { max: 2000 })),
+  control_sw: z.string().trim().max(2000, msg("maxLength", { max: 2000 })),
+  is_active: z.boolean(),
+});
+
+export type PestLibraryInput = z.infer<typeof pestLibrarySchema>;
+
+export const pesticideSchema = z.object({
+  name: requiredText(120),
+  active_ingredient: requiredText(200),
+  formulation: z.string().trim().max(40, msg("maxLength", { max: 40 })),
+  registration_no: z.string().trim().max(60, msg("maxLength", { max: 60 })),
+  rate: z.string().trim().max(120, msg("maxLength", { max: 120 })),
+  phi_days: boundedNumber(0, 365).refine((v) => v === "" || Number.isInteger(Number(v)), msg("wholeNumber")),
+  rei_hours: boundedNumber(0, 720).refine((v) => v === "" || Number.isInteger(Number(v)), msg("wholeNumber")),
+  who_class: z.union([z.literal(""), z.enum(["Ia", "Ib", "II", "III", "U"])]),
+  targets: z.array(z.string()),
+  is_active: z.boolean(),
+  notes: z.string().trim().max(1000, msg("maxLength", { max: 1000 })),
+});
+
+export type PesticideInput = z.infer<typeof pesticideSchema>;
+
+export const labSchema = z.object({
+  name: requiredText(120),
+  region_id: z.string(),
+  phone: optionalPhone,
+  email: z.union([z.literal(""), z.email(msg("email"))]),
+  address: z.string().trim().max(300, msg("maxLength", { max: 300 })),
+  is_active: z.boolean(),
+});
+
+export type LabInput = z.infer<typeof labSchema>;

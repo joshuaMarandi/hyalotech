@@ -1,7 +1,8 @@
 import { farmersImport } from "./farmers";
 import { farmsImport } from "./farms";
+import { soilResultsImport } from "./soil-results";
 
-export const importDefs = { farmers: farmersImport, farms: farmsImport } as const;
+export const importDefs = { farmers: farmersImport, farms: farmsImport, "soil-results": soilResultsImport } as const;
 export type ImportDataset = keyof typeof importDefs;
 export { MAX_IMPORT_ROWS } from "./types";
 export type { ImportIssue } from "./types";

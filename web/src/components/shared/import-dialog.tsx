@@ -18,7 +18,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { ImportResult } from "@/lib/import";
+import type { ImportDataset, ImportResult } from "@/lib/import";
 
 type Phase = "pick" | "validating" | "review" | "importing" | "done";
 
@@ -29,7 +29,7 @@ export function ImportDialog({
   open,
   onOpenChange,
 }: {
-  dataset: "farmers" | "farms";
+  dataset: ImportDataset;
   title: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;

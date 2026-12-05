@@ -1,0 +1,263 @@
+import type { Tables } from "@/lib/database.types";
+import type { DatasetDef } from "@/lib/list";
+
+export type SampleListRow = Tables<"soil_samples_list">;
+export type RecommendationListRow = Tables<"recommendations_list">;
+export type ScanListRow = Tables<"pest_scans_list">;
+export type CropRequirementRow = Tables<"crop_requirements">;
+export type FertilizerProductRow = Tables<"fertilizer_products">;
+export type PestLibraryRow = Tables<"pest_library">;
+export type PesticideRow = Tables<"pesticides"> & { pesticide_targets: { library_id: string }[] };
+
+const date = (v: string | null) => (v ? v.slice(0, 10) : "");
+
+export const SAMPLE_STATUSES = ["collected", "dispatched", "received", "in_analysis", "results_uploaded", "verified", "approved"] as const;
+export type SampleStatus = (typeof SAMPLE_STATUSES)[number];
+
+/** Stages shown on the lab results screen. */
+export const LAB_STAGES = ["dispatched", "received", "in_analysis", "results_uploaded", "verified"] as const;
+
+export const samplesDataset: DatasetDef<SampleListRow> = {
+  module: "soil_samples",
+  table: "soil_samples_list",
+  select: "*",
+  search: ["sample_code", "farmer_name", "farmer_code", "farm_code", "lab_name"],
+  filters: {
+    status: (q, v) => q.eq("status", v),
+    // Comma list of statuses, used by the lab and report screens.
+    stage: (q, v) => q.or(v.split(",").map((s) => `status.eq.${s}`).join(",")),
+    lab: (q, v) => q.eq("lab_id", Number(v)),
+    region: (q, v) => q.eq("region_id", Number(v)),
+    crop: (q, v) => q.eq("crop", v),
+    farm: (q, v) => q.eq("farm_id", v),
+    farmer: (q, v) => q.eq("farmer_id", v),
+    from: (q, v) => q.gte("sampled_on", v),
+    to: (q, v) => q.lte("sampled_on", v),
+  },
+  sortable: {
+    sample_code: "sample_code",
+    sampled_on: "sampled_on",
+    farmer_name: "farmer_name",
+    region_name: "region_name",
+    lab_name: "lab_name",
+    status: "status",
+    status_changed_at: "status_changed_at",
+    ph: "ph",
+  },
+  defaultSort: { id: "sampled_on", desc: true },
+  softDelete: true,
+  exportName: "soil-samples",
+  exportColumns: [
+    { header: "soil.fields.sampleId", value: (r) => r.sample_code },
+    { header: "soil.fields.sampledOn", value: (r) => r.sampled_on },
+    { header: "farmers.fields.farmerId", value: (r) => r.farmer_code },
+    { header: "soil.fields.farmer", value: (r) => r.farmer_name },
+    { header: "farms.fields.farmId", value: (r) => r.farm_code },
+    { header: "soil.fields.crop", value: (r) => r.crop },
+    { header: "geo.region", value: (r) => r.region_name },
+    { header: "soil.fields.depthCm", value: (r) => r.depth_cm },
+    { header: "farms.fields.lat", value: (r) => r.lat },
+    { header: "farms.fields.lng", value: (r) => r.lng },
+    { header: "soil.fields.lab", value: (r) => r.lab_name },
+    { header: "soil.fields.status", value: (r) => r.status },
+    { header: "soil.fields.collectedBy", value: (r) => r.collected_by_name },
+    { header: "soil.params.ph", value: (r) => r.ph },
+    { header: "soil.params.organic_matter", value: (r) => r.organic_matter_pct },
+    { header: "soil.params.nitrogen", value: (r) => r.nitrogen_pct },
+    { header: "soil.params.phosphorus", value: (r) => r.phosphorus_mgkg },
+    { header: "soil.params.potassium", value: (r) => r.potassium_cmolkg },
+    { header: "soil.fields.analysedOn", value: (r) => r.analysed_on },
+  ],
+};
+
+export const recommendationsDataset: DatasetDef<RecommendationListRow> = {
+  module: "recommendations",
+  table: "recommendations_list",
+  select: "*",
+  search: ["rec_code", "farmer_name", "farmer_code", "farm_code", "sample_code"],
+  filters: {
+    status: (q, v) => q.eq("status", v),
+    crop: (q, v) => q.eq("crop", v),
+    region: (q, v) => q.eq("region_id", Number(v)),
+    farmer: (q, v) => q.eq("farmer_id", v),
+    sample: (q, v) => q.eq("sample_id", v),
+  },
+  sortable: {
+    rec_code: "rec_code",
+    created_at: "created_at",
+    farmer_name: "farmer_name",
+    crop: "crop",
+    planting_date: "planting_date",
+    status: "status",
+  },
+  defaultSort: { id: "created_at", desc: true },
+  softDelete: true,
+  exportName: "recommendations",
+  exportColumns: [
+    { header: "recs.fields.recId", value: (r) => r.rec_code },
+    { header: "farmers.fields.farmerId", value: (r) => r.farmer_code },
+    { header: "soil.fields.farmer", value: (r) => r.farmer_name },
+    { header: "farms.fields.farmId", value: (r) => r.farm_code },
+    { header: "soil.fields.sampleId", value: (r) => r.sample_code },
+    { header: "soil.fields.crop", value: (r) => r.crop },
+    { header: "recs.fields.areaHa", value: (r) => r.area_ha },
+    { header: "recs.fields.plantingDate", value: (r) => r.planting_date },
+    { header: "recs.fields.language", value: (r) => r.language },
+    { header: "recs.fields.items", value: (r) => r.item_count },
+    { header: "recs.fields.status", value: (r) => r.status },
+    { header: "recs.fields.approvedBy", value: (r) => r.approved_by_name },
+    { header: "recs.fields.approvedAt", value: (r) => date(r.approved_at) },
+    { header: "common.createdAt", value: (r) => date(r.created_at) },
+  ],
+};
+
+export const SCAN_STATUSES = ["pending", "diagnosed", "needs_review", "confirmed", "corrected"] as const;
+export type ScanStatus = (typeof SCAN_STATUSES)[number];
+
+export const scansDataset: DatasetDef<ScanListRow> = {
+  module: "pest_scans",
+  table: "pest_scans_list",
+  select: "*",
+  search: ["scan_code", "farmer_name", "farmer_code", "top_name_en", "top_name_sw", "final_name_en", "final_name_sw"],
+  filters: {
+    status: (q, v) => q.eq("status", v),
+    crop: (q, v) => q.eq("crop", v),
+    region: (q, v) => q.eq("region_id", Number(v)),
+    farmer: (q, v) => q.eq("farmer_id", v),
+  },
+  sortable: {
+    scan_code: "scan_code",
+    created_at: "created_at",
+    farmer_name: "farmer_name",
+    confidence: "confidence",
+    status: "status",
+  },
+  defaultSort: { id: "created_at", desc: true },
+  softDelete: true,
+  exportName: "pest-scans",
+  exportColumns: [
+    { header: "scans.fields.scanId", value: (r) => r.scan_code },
+    { header: "common.createdAt", value: (r) => date(r.created_at) },
+    { header: "farmers.fields.farmerId", value: (r) => r.farmer_code },
+    { header: "soil.fields.farmer", value: (r) => r.farmer_name },
+    { header: "soil.fields.crop", value: (r) => r.crop },
+    { header: "geo.region", value: (r) => r.region_name },
+    { header: "scans.fields.aiResult", value: (r) => r.top_name_en },
+    { header: "scans.fields.confidence", value: (r) => r.confidence },
+    { header: "scans.fields.finalDiagnosis", value: (r) => r.final_name_en },
+    { header: "scans.fields.status", value: (r) => r.status },
+    { header: "scans.fields.reviewedBy", value: (r) => r.reviewed_by_name },
+    { header: "scans.fields.reviewNote", value: (r) => r.review_note },
+  ],
+};
+
+export const cropRequirementsDataset: DatasetDef<CropRequirementRow> = {
+  module: "crop_requirements",
+  table: "crop_requirements",
+  select: "*",
+  search: ["crop", "parameter", "notes"],
+  filters: {
+    crop: (q, v) => q.eq("crop", v),
+    parameter: (q, v) => q.eq("parameter", v),
+  },
+  sortable: { crop: "crop", parameter: "parameter", updated_at: "updated_at" },
+  defaultSort: { id: "crop", desc: false },
+  exportName: "crop-requirements",
+  exportColumns: [
+    { header: "soil.fields.crop", value: (r) => r.crop },
+    { header: "reqs.fields.parameter", value: (r) => r.parameter },
+    { header: "reqs.fields.unit", value: (r) => r.unit },
+    { header: "reqs.fields.deficientBelow", value: (r) => r.deficient_below },
+    { header: "reqs.fields.optimalMin", value: (r) => r.optimal_min },
+    { header: "reqs.fields.optimalMax", value: (r) => r.optimal_max },
+    { header: "reqs.fields.applyNutrient", value: (r) => r.apply_nutrient },
+    { header: "soil.class.deficient", value: (r) => r.apply_deficient },
+    { header: "soil.class.low", value: (r) => r.apply_low },
+    { header: "soil.class.optimal", value: (r) => r.apply_optimal },
+    { header: "soil.class.high", value: (r) => r.apply_high },
+    { header: "reqs.fields.notes", value: (r) => r.notes },
+  ],
+};
+
+export const productsDataset: DatasetDef<FertilizerProductRow> = {
+  module: "crop_requirements",
+  table: "fertilizer_products",
+  select: "*",
+  search: ["name", "brand", "notes"],
+  filters: {
+    kind: (q, v) => q.eq("kind", v),
+    stage: (q, v) => q.eq("stage", v),
+    active: (q, v) => q.eq("is_active", v === "yes"),
+  },
+  sortable: { name: "name", brand: "brand", kind: "kind", stage: "stage" },
+  defaultSort: { id: "name", desc: false },
+  softDelete: true,
+  exportName: "fertilizer-products",
+  exportColumns: [
+    { header: "products.fields.name", value: (r) => r.name },
+    { header: "products.fields.brand", value: (r) => r.brand },
+    { header: "products.fields.kind", value: (r) => r.kind },
+    { header: "products.fields.stage", value: (r) => r.stage },
+    { header: "products.fields.composition", value: (r) => Object.entries((r.composition ?? {}) as Record<string, number>).map(([k, v]) => `${k} ${v}%`).join(", ") },
+    { header: "products.fields.unit", value: (r) => r.unit },
+    { header: "products.fields.packSize", value: (r) => r.pack_size },
+    { header: "products.fields.foliarRate", value: (r) => r.foliar_rate_per_ha },
+    { header: "products.fields.preferred", value: (r) => (r.is_preferred ? "yes" : "no") },
+    { header: "products.fields.active", value: (r) => (r.is_active ? "yes" : "no") },
+  ],
+};
+
+export const pestLibraryDataset: DatasetDef<PestLibraryRow> = {
+  module: "pest_library",
+  table: "pest_library",
+  select: "*",
+  search: ["code", "name_en", "name_sw", "scientific_name"],
+  filters: {
+    kind: (q, v) => q.eq("kind", v),
+    crop: (q, v) => q.contains("crops", [v]),
+    active: (q, v) => q.eq("is_active", v === "yes"),
+  },
+  sortable: { name_en: "name_en", name_sw: "name_sw", kind: "kind", updated_at: "updated_at" },
+  defaultSort: { id: "name_en", desc: false },
+  exportName: "pest-library",
+  exportColumns: [
+    { header: "library.fields.code", value: (r) => r.code },
+    { header: "library.fields.kind", value: (r) => r.kind },
+    { header: "library.fields.nameEn", value: (r) => r.name_en },
+    { header: "library.fields.nameSw", value: (r) => r.name_sw },
+    { header: "library.fields.scientificName", value: (r) => r.scientific_name },
+    { header: "library.fields.crops", value: (r) => (r.crops ?? []).join(", ") },
+    { header: "library.fields.symptomsEn", value: (r) => r.symptoms_en },
+    { header: "library.fields.symptomsSw", value: (r) => r.symptoms_sw },
+    { header: "library.fields.preventionEn", value: (r) => r.prevention_en },
+    { header: "library.fields.preventionSw", value: (r) => r.prevention_sw },
+    { header: "library.fields.controlEn", value: (r) => r.control_en },
+    { header: "library.fields.controlSw", value: (r) => r.control_sw },
+  ],
+};
+
+export const pesticidesDataset: DatasetDef<PesticideRow> = {
+  module: "pesticides",
+  table: "pesticides",
+  select: "*, pesticide_targets(library_id)",
+  search: ["name", "active_ingredient", "registration_no"],
+  filters: {
+    who: (q, v) => q.eq("who_class", v),
+    active: (q, v) => q.eq("is_active", v === "yes"),
+  },
+  sortable: { name: "name", active_ingredient: "active_ingredient", phi_days: "phi_days", who_class: "who_class" },
+  defaultSort: { id: "name", desc: false },
+  exportName: "pesticides",
+  exportColumns: [
+    { header: "pesticides.fields.name", value: (r) => r.name },
+    { header: "pesticides.fields.activeIngredient", value: (r) => r.active_ingredient },
+    { header: "pesticides.fields.formulation", value: (r) => r.formulation },
+    { header: "pesticides.fields.registrationNo", value: (r) => r.registration_no },
+    { header: "pesticides.fields.rate", value: (r) => r.rate },
+    { header: "pesticides.fields.phiDays", value: (r) => r.phi_days },
+    { header: "pesticides.fields.reiHours", value: (r) => r.rei_hours },
+    { header: "pesticides.fields.whoClass", value: (r) => r.who_class },
+    { header: "pesticides.fields.targets", value: (r) => r.pesticide_targets?.length ?? 0 },
+    { header: "pesticides.fields.active", value: (r) => (r.is_active ? "yes" : "no") },
+  ],
+};

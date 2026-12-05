@@ -1,5 +1,14 @@
 import type { Tables } from "@/lib/database.types";
 import type { DatasetDef, ExportColumn } from "@/lib/list";
+import {
+  cropRequirementsDataset,
+  pesticidesDataset,
+  pestLibraryDataset,
+  productsDataset,
+  recommendationsDataset,
+  samplesDataset,
+  scansDataset,
+} from "./soil";
 import { allQuestions, answerText, localized, parseDefinition, type Answers } from "@/lib/survey/logic";
 
 // Row types come from the list views (generated types).
@@ -302,6 +311,8 @@ export const responsesDataset: DatasetDef<ResponseListRow> = {
   },
 };
 
+export * from "./soil";
+
 /** Datasets reachable through /api/v1/export/:dataset */
 export const exportableDatasets = {
   farmers: farmersDataset,
@@ -312,6 +323,13 @@ export const exportableDatasets = {
   surveys: surveysDataset,
   "survey-assignments": assignmentsDataset,
   "survey-responses": responsesDataset,
+  "soil-samples": samplesDataset,
+  recommendations: recommendationsDataset,
+  "pest-scans": scansDataset,
+  "crop-requirements": cropRequirementsDataset,
+  "fertilizer-products": productsDataset,
+  "pest-library": pestLibraryDataset,
+  pesticides: pesticidesDataset,
 } as const satisfies Record<string, DatasetDef<never>>;
 
 export type ExportableDataset = keyof typeof exportableDatasets;

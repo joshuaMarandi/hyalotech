@@ -177,3 +177,16 @@ select tests.ok((select count(*) = 1 from public.recommendation_reviews where re
 select tests.login(tests.get('sfo'));
 select tests.throws($$select public.create_recommendation(jsonb_build_object('farm_id', tests.get('sp1'), 'sample_id', tests.get('ss1'),
   'crop', 'maize', 'area_ha', 1, 'planting_date', current_date, 'engine', '{}'))$$, 'a field officer cannot create recommendations');
+
+-- Calendar ticks from the phone.
+select tests.login(tests.get('sfm'));
+select tests.ok((select (public.set_calendar_done(c.id, true)).done_at is not null
+                 from public.application_calendar c where c.recommendation_id = tests.get('sr1') limit 1),
+  'the farmer can tick off a task of an approved plan');
+select tests.ok((select count(*) = 1 from public.application_calendar where recommendation_id = tests.get('sr1') and done_at is not null),
+  'the tick is saved');
+select tests.throws($$select public.set_calendar_done((select id from public.application_calendar where recommendation_id = tests.get('sr2') limit 1), true)$$,
+  'tasks of a plan still in review cannot be ticked');
+select tests.ok((select (public.set_calendar_done(c.id, false)).done_at is null
+                 from public.application_calendar c where c.recommendation_id = tests.get('sr1') limit 1),
+  'a tick can be undone');

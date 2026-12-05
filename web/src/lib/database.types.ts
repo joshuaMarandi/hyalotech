@@ -2061,6 +2061,7 @@ export type Database = {
       scope_allows_sample: { Args: { p_scope: string | null; p_farmer_id: string | null; p_lab_id: number | null; p_status: string | null; p_collected_by: string | null }; Returns: boolean };
       scope_rank: { Args: { p_scope: string | null }; Returns: number };
       set_assignment_status: { Args: { p_assignment_id: string | null; p_status: string | null }; Returns: Database["public"]["Tables"]["survey_assignments"]["Row"] };
+      set_calendar_done: { Args: { p_entry_id: string | null; p_done: boolean | null; p_at?: string | null }; Returns: Database["public"]["Tables"]["application_calendar"]["Row"] };
       survey_definition_errors: { Args: { p_definition: Json | null }; Returns: string[] };
       survey_draft: { Args: { p_survey_id: string | null }; Returns: Database["public"]["Tables"]["survey_versions"]["Row"] };
       user_sign_in_info: { Args: { p_ids: string[] | null }; Returns: { id: string | null; last_sign_in_at: string | null; email_confirmed_at: string | null; banned_until: string | null }[] };

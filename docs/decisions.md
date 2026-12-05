@@ -207,3 +207,10 @@ Photos are resized to at most 1600 px and saved as JPEG at 70% quality
 before they are stored on the phone. Signatures are PNG. Files stay in app
 storage until uploaded to private buckets (`survey-media`, `farm-photos`)
 and are shown on the dashboard through signed URLs only.
+
+## D-031 Public landing page
+`/` is a public page that presents the platform; everything else still
+requires sign-in. It shows built features, and lists later-phase modules
+under "Coming in the next releases" so it claims nothing that is not there.
+Its dashboard and phone pictures are HTML mock-ups with example figures and
+no farmer data. Signed-in visitors see "Open dashboard" instead of "Sign in".

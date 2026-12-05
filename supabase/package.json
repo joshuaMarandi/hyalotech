@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "test": "node tests/run.mjs",
-    "gen-types": "node tests/gen-types.mjs"
+    "gen-types": "node tests/gen-types.mjs",
+    "migrate": "node scripts/db.mjs migrate",
+    "seed": "node scripts/db.mjs seed"
   },
   "devDependencies": {
     "embedded-postgres": "^17.12.0-beta.19",

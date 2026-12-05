@@ -16,6 +16,18 @@ bash ../scripts/db-seed.sh             # loads seed/ (idempotent)
 `scripts/db-migrate.sh` keeps a `public.schema_migrations` table, so running it
 again only applies new files.
 
+Without `psql`, use the Node version (same table, same behaviour):
+
+```bash
+cd supabase
+npm install
+npm run migrate                # applies new migrations
+npm run seed                   # loads seed/ (idempotent)
+npm run seed -- --demo         # also loads demo data (never in production)
+```
+
+If the server requires SSL, add `?sslmode=require` to `DATABASE_URL`.
+
 ## Create the first Super Admin
 
 From Git Bash, in `web/` (uses the URL and service key in `web/.env.local`):

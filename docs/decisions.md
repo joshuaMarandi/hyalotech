@@ -177,7 +177,8 @@ be lost. Only public values (`EXPO_PUBLIC_*`: Supabase URL, anon key, API
 URL) are built into the app; service keys never leave the server.
 
 ## D-026 Android package and icons
-The Android package id is `tz.co.hyalosustainers.hyalotech`. It cannot be
+The Android package id is `com.hyalosustainers.hyalotech` (confirmed by the
+client on 6 Dec 2026). It cannot be
 changed after the first Play Store upload. The app uses Expo's placeholder
 icon and splash until the client supplies the logo. Location is requested in
 the foreground only; boundary walking needs the app open. The microphone and

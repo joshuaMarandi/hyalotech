@@ -11,7 +11,7 @@
       "android"
     ],
     "android": {
-      "package": "tz.co.hyalosustainers.hyalotech",
+      "package": "com.hyalosustainers.hyalotech",
       "adaptiveIcon": {
         "backgroundColor": "#0C1D4E",
         "foregroundImage": "./assets/android-icon-foreground.png",

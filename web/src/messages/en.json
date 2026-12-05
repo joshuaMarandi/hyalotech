@@ -101,7 +101,8 @@
     "tooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
     "accountInactive": "This account is not active. Contact your administrator.",
     "signOut": "Sign out",
-    "brandTagline": "Digital agriculture and farm intelligence"
+    "brandTagline": "Digital agriculture and farm intelligence",
+    "backToHome": "Back to home"
   },
   "topbar": {
     "searchPlaceholder": "Search...",
@@ -995,6 +996,158 @@
       "pending": "Pending review",
       "valid": "Valid",
       "needs_correction": "Needs correction"
+    }
+  },
+  "landing": {
+    "nav": {
+      "features": "Features",
+      "how": "How it works",
+      "mobile": "Mobile app",
+      "roles": "Who it is for"
+    },
+    "openDashboard": "Open dashboard",
+    "hero": {
+      "title": "Every farmer, farm and field visit in one place",
+      "text": "Hyalotech connects field officers, agronomists and managers. Register farmers and map farms in the field, even without internet, then review the data and act on it from one dashboard.",
+      "secondary": "See features"
+    },
+    "highlights": {
+      "offline": "Works offline in the field",
+      "languages": "English and Kiswahili",
+      "roles": "Access matched to each role",
+      "secure": "Private, secure farmer data"
+    },
+    "preview": {
+      "label": "Example of the dashboard",
+      "farmers": "Farmers",
+      "farms": "Farms mapped",
+      "responses": "Responses this week",
+      "byRegion": "Responses by region",
+      "recent": "Recent responses",
+      "survey": "Baseline household survey",
+      "visit": "Farm visit",
+      "approved": "Approved",
+      "waiting": "Waiting for review",
+      "correction": "Needs correction"
+    },
+    "phone": {
+      "label": "Example of the Android app",
+      "title": "Assignments",
+      "synced": "All synced",
+      "survey": "Baseline household survey",
+      "visit": "Farm visit",
+      "due": "Due 14 Dec",
+      "progress": "12 of 20 done",
+      "sync": "Sent for review"
+    },
+    "features": {
+      "eyebrow": "Features",
+      "title": "Built for agricultural field work",
+      "text": "From the first farmer registration to the reviewed survey, every step is recorded, checked and ready to report.",
+      "farmers": {
+        "title": "Farmer registry",
+        "text": "Register farmers with location, crops, contacts and photo. Each farmer gets a unique code, and duplicates are flagged."
+      },
+      "farms": {
+        "title": "Farm mapping",
+        "text": "Capture each farm's GPS point and walk its boundary to measure the area. See every farm on the map."
+      },
+      "surveys": {
+        "title": "Survey builder",
+        "text": "Design surveys with sections, ten question types and conditional questions. Publish a version and it stays fixed."
+      },
+      "assignments": {
+        "title": "Assignments",
+        "text": "Assign surveys and farm visits to field officers with targets and due dates, and follow progress as it happens."
+      },
+      "review": {
+        "title": "Data review",
+        "text": "Agronomists approve responses or send them back with a note. Officers correct them on their phones."
+      },
+      "exports": {
+        "title": "Search, filter and export",
+        "text": "Every list can be searched, filtered and sorted, and exported to Excel or CSV for further analysis."
+      }
+    },
+    "roadmap": {
+      "title": "Coming in the next releases",
+      "badge": "Coming soon",
+      "soil": {
+        "title": "Soil health and fertilizer",
+        "text": "Lab results, soil reports and fertilizer recommendations reviewed by agronomists."
+      },
+      "pests": {
+        "title": "Pest and disease scans",
+        "text": "Photo diagnosis of crop problems with treatment advice."
+      },
+      "finance": {
+        "title": "Farm records and finance",
+        "text": "Activities, costs and yields for each farm and season."
+      },
+      "marketplace": {
+        "title": "Marketplace",
+        "text": "Agro-dealers, inputs and orders close to each farm."
+      },
+      "knowledge": {
+        "title": "Knowledge library",
+        "text": "Guides and training material in Kiswahili and English."
+      },
+      "reports": {
+        "title": "Reports and dashboards",
+        "text": "Management dashboards and a report builder for programme results."
+      }
+    },
+    "how": {
+      "title": "How it works",
+      "text": "Three steps from the field to a decision.",
+      "step1": {
+        "title": "Collect in the field",
+        "text": "Field officers register farmers, map farms and fill surveys on the Android app, with or without internet."
+      },
+      "step2": {
+        "title": "Sync when connected",
+        "text": "Work is sent automatically once there is a connection. Nothing is lost and nothing is sent twice."
+      },
+      "step3": {
+        "title": "Review and decide",
+        "text": "Agronomists and managers check the data on the dashboard, follow progress and export results."
+      }
+    },
+    "mobile": {
+      "eyebrow": "Android app",
+      "title": "The field office in a pocket",
+      "text": "Designed for long days in the field: large buttons, clear text in bright sun and a status that always shows what has reached the server.",
+      "point1": "Full use without internet after the first sign-in",
+      "point2": "GPS points, boundary walking and photos",
+      "point3": "Step-by-step surveys with checks on every answer",
+      "point4": "Kiswahili or English, chosen by each officer"
+    },
+    "roles": {
+      "title": "One platform, every team",
+      "text": "Each person sees and does only what their role allows.",
+      "officers": {
+        "title": "Field officers",
+        "text": "Register farmers, map farms and complete assignments in the field."
+      },
+      "agronomists": {
+        "title": "Agronomists",
+        "text": "Review survey data and, soon, soil results and recommendations."
+      },
+      "managers": {
+        "title": "Managers",
+        "text": "Follow progress by region, assign work and export results."
+      },
+      "admins": {
+        "title": "Administrators",
+        "text": "Manage users, roles, permissions and reference data."
+      }
+    },
+    "cta": {
+      "title": "Ready to get to work?",
+      "text": "Sign in with the account your administrator created for you."
+    },
+    "footer": {
+      "rights": "All rights reserved."
     }
   }
 }

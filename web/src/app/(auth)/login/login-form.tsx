@@ -83,7 +83,7 @@ export function LoginForm({ next, initialError }: { next: string; initialError?:
           <FormFieldError id="password-error" error={errors.password} />
         </Field>
 
-        <Button type="submit" className="w-full" disabled={pending}>
+        <Button type="submit" className="h-10 w-full text-sm" disabled={pending}>
           {pending ? <Spinner /> : null}
           {pending ? t("signingIn") : t("signIn")}
         </Button>

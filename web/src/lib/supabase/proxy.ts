@@ -5,6 +5,8 @@ import { publicEnv } from "@/lib/env";
 const PUBLIC_PATHS = ["/login", "/auth", "/api/v1/health"];
 
 function isPublic(pathname: string) {
+  // "/" is the public landing page.
+  if (pathname === "/") return true;
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
@@ -38,7 +40,7 @@ export async function updateSession(request: NextRequest) {
     }
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname)}`;
+    url.search = `?next=${encodeURIComponent(pathname)}`;
     return NextResponse.redirect(url);
   }
 

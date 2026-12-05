@@ -457,6 +457,63 @@ export type Database = {
           { foreignKeyName: "farmers_ward_id_fkey"; columns: ["ward_id"]; isOneToOne: false; referencedRelation: "wards"; referencedColumns: ["id"] },
         ];
       };
+      fertilizer_products: {
+        Row: {
+          id: string;
+          name: string;
+          brand: string | null;
+          kind: string;
+          stage: string;
+          composition: Json;
+          unit: string;
+          pack_size: number | null;
+          foliar_rate_per_ha: number | null;
+          is_preferred: boolean;
+          is_active: boolean;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          brand?: string | null;
+          kind: string;
+          stage: string;
+          composition?: Json;
+          unit?: string;
+          pack_size?: number | null;
+          foliar_rate_per_ha?: number | null;
+          is_preferred?: boolean;
+          is_active?: boolean;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          brand?: string | null;
+          kind?: string;
+          stage?: string;
+          composition?: Json;
+          unit?: string;
+          pack_size?: number | null;
+          foliar_rate_per_ha?: number | null;
+          is_preferred?: boolean;
+          is_active?: boolean;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
       field_officers: {
         Row: {
           id: string;
@@ -842,63 +899,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      products: {
-        Row: {
-          id: string;
-          name: string;
-          brand: string | null;
-          kind: string;
-          stage: string;
-          composition: Json;
-          unit: string;
-          pack_size: number | null;
-          foliar_rate_per_ha: number | null;
-          is_preferred: boolean;
-          is_active: boolean;
-          notes: string | null;
-          created_at: string;
-          updated_at: string;
-          created_by: string | null;
-          deleted_at: string | null;
-        };
-        Insert: {
-          id?: string;
-          name: string;
-          brand?: string | null;
-          kind: string;
-          stage: string;
-          composition?: Json;
-          unit?: string;
-          pack_size?: number | null;
-          foliar_rate_per_ha?: number | null;
-          is_preferred?: boolean;
-          is_active?: boolean;
-          notes?: string | null;
-          created_at?: string;
-          updated_at?: string;
-          created_by?: string | null;
-          deleted_at?: string | null;
-        };
-        Update: {
-          id?: string;
-          name?: string;
-          brand?: string | null;
-          kind?: string;
-          stage?: string;
-          composition?: Json;
-          unit?: string;
-          pack_size?: number | null;
-          foliar_rate_per_ha?: number | null;
-          is_preferred?: boolean;
-          is_active?: boolean;
-          notes?: string | null;
-          created_at?: string;
-          updated_at?: string;
-          created_by?: string | null;
-          deleted_at?: string | null;
-        };
-        Relationships: [];
-      };
       profiles: {
         Row: {
           id: string;
@@ -1000,7 +1000,7 @@ export type Database = {
           position?: number;
         };
         Relationships: [
-          { foreignKeyName: "recommendation_items_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
+          { foreignKeyName: "recommendation_items_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "fertilizer_products"; referencedColumns: ["id"] },
           { foreignKeyName: "recommendation_items_recommendation_id_fkey"; columns: ["recommendation_id"]; isOneToOne: false; referencedRelation: "recommendations"; referencedColumns: ["id"] },
         ];
       };

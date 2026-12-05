@@ -62,7 +62,7 @@ on conflict (crop, parameter) do nothing;
 
 -- Generic products sold across Tanzania. Brand products (Hyalofert) are added
 -- by the client in the app; see the demo seed for examples.
-insert into public.products (name, kind, stage, composition, unit, pack_size, notes) values
+insert into public.fertilizer_products (name, kind, stage, composition, unit, pack_size, notes) values
   ('Agricultural lime',         'lime',       'pre_planting', '{"caco3": 80, "ca": 32}',            'kg', 50, 'Broadcast and work into the soil 3 to 4 weeks before planting'),
   ('Dolomitic lime',            'lime',       'pre_planting', '{"caco3": 90, "ca": 21, "mg": 12}',  'kg', 50, 'Use where magnesium is also low'),
   ('DAP (18-46-0)',             'fertilizer', 'planting',     '{"n": 18, "p2o5": 46}',              'kg', 50, null),

@@ -156,5 +156,5 @@ select tests.throws($$insert into public.recommendations (farm_id, sample_id, cr
 
 select tests.ok((select count(distinct crop) = 18 and count(*) = 18 * 11 from public.crop_requirements where notes like 'Starting value%'),
   'every crop has starting requirements for all 11 parameters');
-select tests.ok((select count(*) >= 9 from public.products where kind in ('fertilizer', 'lime') and brand is null),
+select tests.ok((select count(*) >= 9 from public.fertilizer_products where kind in ('fertilizer', 'lime') and brand is null),
   'generic fertilizer and lime products are seeded');

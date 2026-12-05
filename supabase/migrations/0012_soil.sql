@@ -444,7 +444,7 @@ create policy crop_requirements_delete on public.crop_requirements for delete to
 ------------------------------------------------------------------------------
 -- Fertilizer, foliar and lime products used by the calculator
 ------------------------------------------------------------------------------
-create table public.products (
+create table public.fertilizer_products (
   id                 uuid primary key default gen_random_uuid(),
   name               text not null unique check (length(trim(name)) between 2 and 120),
   brand              text check (brand is null or length(brand) <= 60),
@@ -465,15 +465,15 @@ create table public.products (
   deleted_at         timestamptz
 );
 
-create trigger products_set_updated_at before update on public.products
+create trigger fertilizer_products_set_updated_at before update on public.fertilizer_products
   for each row execute function public.set_updated_at();
 
-alter table public.products enable row level security;
-create policy products_select on public.products for select to authenticated
+alter table public.fertilizer_products enable row level security;
+create policy fertilizer_products_select on public.fertilizer_products for select to authenticated
   using (deleted_at is null or public.has_permission('crop_requirements', 'delete'));
-create policy products_insert on public.products for insert to authenticated
+create policy fertilizer_products_insert on public.fertilizer_products for insert to authenticated
   with check (public.has_permission('crop_requirements', 'create'));
-create policy products_update on public.products for update to authenticated
+create policy fertilizer_products_update on public.fertilizer_products for update to authenticated
   using (public.has_permission('crop_requirements', 'edit')) with check (public.has_permission('crop_requirements', 'edit'));
 
 ------------------------------------------------------------------------------
@@ -514,7 +514,7 @@ create index recommendations_status_idx on public.recommendations (status) where
 create table public.recommendation_items (
   id                uuid primary key default gen_random_uuid(),
   recommendation_id uuid not null references public.recommendations (id) on delete cascade,
-  product_id        uuid references public.products (id),
+  product_id        uuid references public.fertilizer_products (id),
   product_name      text not null,
   stage             text not null check (stage in ('pre_planting', 'planting', 'top_dressing', 'foliar')),
   day_offset        integer not null default 0 check (day_offset between -120 and 365),
@@ -832,7 +832,7 @@ grant select on public.soil_samples_list, public.recommendations_list to authent
 do $$
 declare t text;
 begin
-  foreach t in array array['labs', 'lab_members', 'soil_samples', 'soil_results', 'crop_requirements', 'products',
+  foreach t in array array['labs', 'lab_members', 'soil_samples', 'soil_results', 'crop_requirements', 'fertilizer_products',
                            'recommendations', 'recommendation_items', 'application_calendar'] loop
     execute format(
       'create trigger %1$s_audit after insert or update or delete on public.%1$s

@@ -10,7 +10,7 @@ insert into public.labs (name, region_id, phone, address) values
   ('Northern Zone Agri Lab (demo)',           (select id from public.regions where name = 'Arusha'),   '+255 27 250 0000', 'Arusha City')
 on conflict (name) do nothing;
 
-insert into public.products (name, brand, kind, stage, composition, unit, pack_size, foliar_rate_per_ha, is_preferred, notes) values
+insert into public.fertilizer_products (name, brand, kind, stage, composition, unit, pack_size, foliar_rate_per_ha, is_preferred, notes) values
   ('Hyalofert Planting (example)', 'Hyalofert', 'fertilizer', 'planting',     '{"n": 10, "p2o5": 26, "k2o": 10, "s": 5, "zn": 0.5}', 'kg', 50, null, true,
    'Example composition only; replace with the real product sheet'),
   ('Hyalofert Top (example)',      'Hyalofert', 'fertilizer', 'top_dressing', '{"n": 27, "s": 4, "ca": 4}',                         'kg', 50, null, true,

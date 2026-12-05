@@ -3,7 +3,7 @@
     "name": "Hyalotech",
     "slug": "hyalotech",
     "scheme": "hyalotech",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -21,7 +21,8 @@
       "permissions": [
         "CAMERA",
         "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION"
+        "ACCESS_COARSE_LOCATION",
+        "POST_NOTIFICATIONS"
       ],
       "blockedPermissions": [
         "RECORD_AUDIO",
@@ -47,7 +48,13 @@
       ],
       "expo-font",
       "expo-splash-screen",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-notifications",
+        {
+          "color": "#0C1D4E"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

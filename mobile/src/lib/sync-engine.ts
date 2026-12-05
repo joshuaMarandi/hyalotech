@@ -67,6 +67,8 @@ export function interpret(row: OutboxRow, result: PushResult | undefined, reject
 export function parentKey(item: PushItem): string | null {
   if (item.table === "farm_plots" && item.op === "insert") return item.payload.farmer?.client_uuid ?? null;
   if (item.table === "farm_photos") return item.payload.farm.client_uuid ?? null;
+  if (item.table === "soil_samples") return item.payload.farm.client_uuid ?? null;
+  if (item.table === "pest_scans") return item.payload.farmer.client_uuid ?? item.payload.farm?.client_uuid ?? null;
   if (item.table === "survey_responses" && item.op === "insert") return item.payload.farmer?.client_uuid ?? item.payload.farm?.client_uuid ?? null;
   return null;
 }

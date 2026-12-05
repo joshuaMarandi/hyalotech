@@ -3,6 +3,8 @@ import { db, getMeta, parse, setMeta } from "./db";
 import { env } from "./env";
 import { translate, storedLocale } from "../i18n";
 import { emitChange, markSynced, newId } from "./repo";
+import { markDiagnosed, scansToDiagnose } from "./repo-soil";
+import { rescheduleReminders } from "./reminders";
 import { supabase } from "./supabase";
 import { interpret, keysToRemove, planBatch, shouldPullAgain, type OutboxRow } from "./sync-engine";
 import { SYNC_PROTOCOL_VERSION, type PullPayload, type PushItem, type PushResponse } from "./shared/sync-contract";
@@ -72,6 +74,15 @@ const LOCAL_TABLE: Partial<Record<PushItem["table"], { table: string; keyCol: st
   farmers: { table: "farmers", keyCol: "key" },
   farm_plots: { table: "farms", keyCol: "key" },
   survey_responses: { table: "responses", keyCol: "client_uuid" },
+  soil_samples: { table: "samples", keyCol: "key" },
+  pest_scans: { table: "scans", keyCol: "client_uuid" },
+};
+
+const CODE_FIELD: Partial<Record<PushItem["table"], string>> = {
+  farmers: "farmer_code",
+  farm_plots: "farm_code",
+  soil_samples: "sample_code",
+  pest_scans: "scan_code",
 };
 
 /** Records the server id and human code on the local record after an insert. */
@@ -82,8 +93,8 @@ function adoptServerId(row: OutboxRow, serverId: string | undefined, code: strin
   if (!current) return;
   const data = parse<Record<string, unknown>>(current.data, {});
   data.id = serverId;
-  if (code && row.table_name === "farmers") data.farmer_code = code;
-  if (code && row.table_name === "farm_plots") data.farm_code = code;
+  const codeField = CODE_FIELD[row.table_name];
+  if (code && codeField) data[codeField] = code;
   db.runSync(`update ${t.table} set server_id = ?, data = ? where ${t.keyCol} = ?`, serverId, JSON.stringify(data), row.record_key);
   // Children queued with a client_uuid reference keep working: the server resolves it.
 }
@@ -278,6 +289,83 @@ function mergePull(p: PullPayload) {
       );
     }
 
+    const farmerKeyOf = (id: string) => db.getFirstSync<{ key: string }>("select key from farmers where server_id = ?", id)?.key ?? id;
+    const farmKeyOf = (id: string) => db.getFirstSync<{ key: string }>("select key from farms where server_id = ?", id)?.key ?? id;
+
+    for (const sm of p.samples ?? []) {
+      const local = db.getFirstSync<{ key: string; pending: number; data: string }>(
+        "select key, pending, data from samples where server_id = ? or (client_uuid is not null and client_uuid = ?)",
+        sm.id,
+        sm.client_uuid ?? "",
+      );
+      if (local?.pending) continue;
+      const keep = parse<{ photo_local?: string | null; notes?: string | null }>(local?.data, {});
+      const key = local?.key ?? sm.id;
+      const farmKey = farmKeyOf(sm.farm_id);
+      const farmerKey = farmerKeyOf(sm.farmer_id);
+      db.runSync(
+        `insert into samples (key, server_id, client_uuid, farm_key, farmer_key, status, data, updated_at, pending) values (?, ?, ?, ?, ?, ?, ?, ?, 0)
+         on conflict (key) do update set server_id = excluded.server_id, farm_key = excluded.farm_key, farmer_key = excluded.farmer_key,
+           status = excluded.status, data = excluded.data, updated_at = excluded.updated_at`,
+        key,
+        sm.id,
+        sm.client_uuid,
+        farmKey,
+        farmerKey,
+        sm.status,
+        JSON.stringify({ ...sm, key, farm_key: farmKey, farmer_key: farmerKey, photo_local: keep.photo_local ?? null, notes: keep.notes ?? null }),
+        sm.updated_at,
+      );
+    }
+
+    // Plans: replace changed ones, drop those no longer approved or visible.
+    // Calendar ticks still waiting in the outbox are kept over the server copy.
+    const pendingTicks = new Map(
+      db
+        .getAllSync<{ body: string }>("select body from outbox where table_name = 'application_calendar'")
+        .map((r) => JSON.parse(r.body) as Extract<PushItem, { table: "application_calendar" }>)
+        .map((it) => [it.target.id, it.done ? (it.done_at ?? new Date().toISOString()) : null] as const),
+    );
+    for (const plan of p.recommendations ?? []) {
+      const calendar = plan.calendar.map((c) => (pendingTicks.has(c.id) ? { ...c, done_at: pendingTicks.get(c.id) ?? null } : c));
+      db.runSync(
+        "insert into plans (id, farmer_id, data, updated_at) values (?, ?, ?, ?) on conflict (id) do update set farmer_id = excluded.farmer_id, data = excluded.data, updated_at = excluded.updated_at",
+        plan.id,
+        plan.farmer_id,
+        JSON.stringify({ ...plan, calendar }),
+        plan.updated_at,
+      );
+    }
+    if (p.recommendation_ids) {
+      const visible = new Set(p.recommendation_ids);
+      for (const r of db.getAllSync<{ id: string }>("select id from plans")) if (!visible.has(r.id)) db.runSync("delete from plans where id = ?", r.id);
+    }
+
+    for (const sc of p.scans ?? []) {
+      const local = db.getFirstSync<{ pending: number; data: string; diagnose: string }>("select pending, data, diagnose from scans where client_uuid = ?", sc.client_uuid);
+      if (local?.pending) continue;
+      const keep = parse<{ photo_local?: string | null; photo_item_id?: string | null; notes?: string | null }>(local?.data, {});
+      // A scan the server has diagnosed or reviewed needs no request from the phone.
+      const diagnose = local?.diagnose === "done" || sc.ai_status !== "pending" ? "done" : "waiting";
+      db.runSync(
+        `insert into scans (client_uuid, server_id, farmer_key, status, diagnose, data, updated_at, pending) values (?, ?, ?, ?, ?, ?, ?, 0)
+         on conflict (client_uuid) do update set server_id = excluded.server_id, farmer_key = excluded.farmer_key, status = excluded.status,
+           diagnose = excluded.diagnose, data = excluded.data, updated_at = excluded.updated_at`,
+        sc.client_uuid,
+        sc.id,
+        farmerKeyOf(sc.farmer_id),
+        sc.status,
+        diagnose,
+        JSON.stringify({ ...sc, photo_local: keep.photo_local ?? null, photo_item_id: keep.photo_item_id ?? null, notes: keep.notes ?? null }),
+        sc.updated_at,
+      );
+    }
+
+    if (p.library) {
+      db.runSync("delete from library");
+      for (const l of p.library) db.runSync("insert into library (code, data) values (?, ?)", l.code, JSON.stringify(l));
+    }
+
     if (p.reference) {
       for (const [name, value] of Object.entries(p.reference)) {
         db.runSync("insert into reference (name, data) values (?, ?) on conflict (name) do update set data = excluded.data", name, JSON.stringify(value));
@@ -299,6 +387,28 @@ async function pullAll() {
   }
 }
 
+// Diagnosis -------------------------------------------------------------------
+type DiagnoseResult = { data: { status: string; ai_status: string; confidence: number | null; candidates: { code: string }[] } };
+
+/** Asks the server to diagnose scans whose photo has been uploaded. */
+async function requestDiagnoses(): Promise<void> {
+  for (const s of scansToDiagnose().slice(0, 10)) {
+    try {
+      const r = await api<DiagnoseResult>(`/api/v1/pest-scans/${s.server_id}/diagnose`, { method: "POST", body: "{}" });
+      markDiagnosed(s.client_uuid, {
+        status: r.data.status,
+        ai_status: r.data.ai_status,
+        confidence: r.data.confidence,
+        top_code: r.data.candidates[0]?.code ?? null,
+      });
+    } catch (e) {
+      if (e instanceof SyncError && (e.kind === "offline" || e.kind === "auth")) throw e;
+      // Reviewed already, or the photo is missing: nothing more the phone can do.
+      markDiagnosed(s.client_uuid, {});
+    }
+  }
+}
+
 // Runner ---------------------------------------------------------------------
 export type SyncReport = { pushed: number; uploaded: number; at: string };
 
@@ -315,7 +425,9 @@ export function runSync(): Promise<SyncReport> {
       if (!sent || !progressed) break;
     }
     const uploaded = await uploadReady();
+    await requestDiagnoses();
     await pullAll();
+    await rescheduleReminders().catch(() => undefined);
     const at = new Date().toISOString();
     setMeta("last_sync_at", at);
     emitChange();

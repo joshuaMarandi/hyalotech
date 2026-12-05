@@ -83,6 +83,33 @@ const MIGRATIONS: string[] = [
     created_at text not null
   );
   `,
+  // Phase 4: soil samples, pest scans, approved plans and the pest library.
+  `
+  create table if not exists samples (
+    key text primary key,
+    server_id text unique,
+    client_uuid text unique,
+    farm_key text not null,
+    farmer_key text not null,
+    status text not null,
+    data text not null,
+    updated_at text,
+    pending integer not null default 0
+  );
+  create index if not exists samples_farmer on samples (farmer_key);
+  create table if not exists scans (
+    client_uuid text primary key,
+    server_id text unique,
+    farmer_key text not null,
+    status text not null,
+    diagnose text not null default 'waiting',
+    data text not null,
+    updated_at text,
+    pending integer not null default 0
+  );
+  create table if not exists plans (id text primary key, farmer_id text not null, data text not null, updated_at text);
+  create table if not exists library (code text primary key, data text not null);
+  `,
 ];
 
 let migrated = false;
@@ -113,7 +140,7 @@ export function setMeta(key: string, value: string | null) {
 /** Removes every local record, e.g. when a different user signs in. */
 export function wipeLocalData() {
   db.withTransactionSync(() => {
-    for (const t of ["farmers", "farms", "assignments", "survey_versions", "responses", "reference", "outbox", "uploads", "notices", "meta"]) {
+    for (const t of ["farmers", "farms", "assignments", "survey_versions", "responses", "reference", "outbox", "uploads", "notices", "meta", "samples", "scans", "plans", "library"]) {
       db.runSync(`delete from ${t}`);
     }
   });

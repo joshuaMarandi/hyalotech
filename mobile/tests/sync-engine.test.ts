@@ -2,7 +2,7 @@
 // Run with: npm test (from mobile/)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { foldIntoInsert, interpret, keysToRemove, planBatch, shouldPullAgain, statusKey, type OutboxRow } from "../src/lib/sync-engine.ts";
+import { foldIntoInsert, interpret, keysToRemove, parentKey, planBatch, shouldPullAgain, statusKey, type OutboxRow } from "../src/lib/sync-engine.ts";
 import type { PushItem } from "../src/lib/shared/sync-contract.ts";
 
 const F = "11111111-1111-4111-8111-111111111111";
@@ -87,4 +87,17 @@ test("header status: syncing, offline, attention, pending, online", () => {
   assert.equal(statusKey({ online: true, syncing: false, pending: 0, rejected: 1 }), "attention");
   assert.equal(statusKey({ online: true, syncing: false, pending: 2, rejected: 0 }), "pending");
   assert.equal(statusKey({ online: true, syncing: false, pending: 0, rejected: 0 }), "online");
+});
+
+test("samples wait for their farm and scans for their farmer when created offline", () => {
+  const ts = "2026-12-05T07:00:00.000Z";
+  assert.equal(
+    parentKey({ item_id: "a", client_ts: ts, table: "soil_samples", op: "insert", client_uuid: "s1", payload: { farm: { client_uuid: "farm-1" }, sampled_on: "2026-12-04" } }),
+    "farm-1",
+  );
+  assert.equal(
+    parentKey({ item_id: "b", client_ts: ts, table: "pest_scans", op: "insert", client_uuid: "p1", payload: { farmer: { client_uuid: "farmer-1" }, has_photo: true } }),
+    "farmer-1",
+  );
+  assert.equal(parentKey({ item_id: "c", client_ts: ts, table: "pest_scans", op: "insert", client_uuid: "p2", payload: { farmer: { id: "f" }, has_photo: true } }), null);
 });

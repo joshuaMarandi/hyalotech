@@ -128,6 +128,8 @@ export function discardItem(seq: number) {
       if (r.table_name === "farmers") db.runSync("delete from farmers where key = ? and server_id is null", r.record_key);
       if (r.table_name === "farm_plots") db.runSync("delete from farms where key = ? and server_id is null", r.record_key);
       if (r.table_name === "survey_responses") db.runSync("delete from responses where client_uuid = ? and server_id is null", r.record_key);
+      if (r.table_name === "soil_samples") db.runSync("delete from samples where key = ? and server_id is null", r.record_key);
+      if (r.table_name === "pest_scans") db.runSync("delete from scans where client_uuid = ? and server_id is null", r.record_key);
     }
     if (r.record_key) markSynced(r.table_name, r.record_key);
   });
@@ -141,6 +143,8 @@ export function markSynced(table: string, key: string) {
   if (table === "farmers") db.runSync("update farmers set pending = 0 where key = ?", key);
   if (table === "farm_plots") db.runSync("update farms set pending = 0 where key = ?", key);
   if (table === "survey_responses") db.runSync("update responses set pending = 0 where client_uuid = ?", key);
+  if (table === "soil_samples") db.runSync("update samples set pending = 0 where key = ?", key);
+  if (table === "pest_scans") db.runSync("update scans set pending = 0 where client_uuid = ?", key);
 }
 
 export function notices(): { id: number; message: string; created_at: string }[] {
@@ -274,7 +278,7 @@ export function getFarm(key: string): LocalFarm | null {
   return r ? toFarm(r) : null;
 }
 
-const refTo = (rec: { id?: string | null; client_uuid?: string | null; key: string }) =>
+export const refTo = (rec: { id?: string | null; client_uuid?: string | null; key: string }) =>
   rec.id ? { id: rec.id } : { client_uuid: rec.client_uuid ?? rec.key };
 
 export function saveFarm(input: Omit<FarmPayload, "farmer">, opts: { farmerKey: string; key?: string }): string {

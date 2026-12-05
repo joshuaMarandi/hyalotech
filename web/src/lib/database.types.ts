@@ -6,6 +6,54 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      ai_calls: {
+        Row: {
+          id: number;
+          kind: string;
+          provider: string;
+          model: string | null;
+          outcome: string;
+          latency_ms: number | null;
+          input_tokens: number | null;
+          output_tokens: number | null;
+          error: string | null;
+          subject_table: string | null;
+          subject_id: string | null;
+          user_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          kind: string;
+          provider: string;
+          model?: string | null;
+          outcome: string;
+          latency_ms?: number | null;
+          input_tokens?: number | null;
+          output_tokens?: number | null;
+          error?: string | null;
+          subject_table?: string | null;
+          subject_id?: string | null;
+          user_id?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          kind?: string;
+          provider?: string;
+          model?: string | null;
+          outcome?: string;
+          latency_ms?: number | null;
+          input_tokens?: number | null;
+          output_tokens?: number | null;
+          error?: string | null;
+          subject_table?: string | null;
+          subject_id?: string | null;
+          user_id?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       app_settings: {
         Row: {
           key: string;
@@ -574,6 +622,223 @@ export type Database = {
           action?: string;
           description?: string | null;
           created_at?: string;
+        };
+        Relationships: [];
+      };
+      pest_library: {
+        Row: {
+          id: string;
+          code: string;
+          kind: string;
+          name_en: string;
+          name_sw: string;
+          scientific_name: string | null;
+          crops: string[];
+          symptoms_en: string;
+          symptoms_sw: string;
+          prevention_en: string;
+          prevention_sw: string;
+          control_en: string;
+          control_sw: string;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          code: string;
+          kind: string;
+          name_en: string;
+          name_sw: string;
+          scientific_name?: string | null;
+          crops?: string[];
+          symptoms_en?: string;
+          symptoms_sw?: string;
+          prevention_en?: string;
+          prevention_sw?: string;
+          control_en?: string;
+          control_sw?: string;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          code?: string;
+          kind?: string;
+          name_en?: string;
+          name_sw?: string;
+          scientific_name?: string | null;
+          crops?: string[];
+          symptoms_en?: string;
+          symptoms_sw?: string;
+          prevention_en?: string;
+          prevention_sw?: string;
+          control_en?: string;
+          control_sw?: string;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [];
+      };
+      pest_scans: {
+        Row: {
+          id: string;
+          scan_code: string;
+          client_uuid: string;
+          farmer_id: string;
+          farm_id: string | null;
+          region_id: number | null;
+          crop: string | null;
+          photo_path: string | null;
+          lat: number | null;
+          lng: number | null;
+          notes: string | null;
+          candidates: Json;
+          top_library_id: string | null;
+          confidence: number | null;
+          ai_status: string;
+          status: string;
+          final_library_id: string | null;
+          review_note: string | null;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          scan_code: string;
+          client_uuid?: string;
+          farmer_id: string;
+          farm_id?: string | null;
+          region_id?: number | null;
+          crop?: string | null;
+          photo_path?: string | null;
+          lat?: number | null;
+          lng?: number | null;
+          notes?: string | null;
+          candidates?: Json;
+          top_library_id?: string | null;
+          confidence?: number | null;
+          ai_status?: string;
+          status?: string;
+          final_library_id?: string | null;
+          review_note?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          scan_code?: string;
+          client_uuid?: string;
+          farmer_id?: string;
+          farm_id?: string | null;
+          region_id?: number | null;
+          crop?: string | null;
+          photo_path?: string | null;
+          lat?: number | null;
+          lng?: number | null;
+          notes?: string | null;
+          candidates?: Json;
+          top_library_id?: string | null;
+          confidence?: number | null;
+          ai_status?: string;
+          status?: string;
+          final_library_id?: string | null;
+          review_note?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "pest_scans_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
+          { foreignKeyName: "pest_scans_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
+          { foreignKeyName: "pest_scans_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "pest_scans_final_library_id_fkey"; columns: ["final_library_id"]; isOneToOne: false; referencedRelation: "pest_library"; referencedColumns: ["id"] },
+          { foreignKeyName: "pest_scans_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
+          { foreignKeyName: "pest_scans_top_library_id_fkey"; columns: ["top_library_id"]; isOneToOne: false; referencedRelation: "pest_library"; referencedColumns: ["id"] },
+        ];
+      };
+      pesticide_targets: {
+        Row: {
+          pesticide_id: string;
+          library_id: string;
+        };
+        Insert: {
+          pesticide_id: string;
+          library_id: string;
+        };
+        Update: {
+          pesticide_id?: string;
+          library_id?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "pesticide_targets_library_id_fkey"; columns: ["library_id"]; isOneToOne: false; referencedRelation: "pest_library"; referencedColumns: ["id"] },
+          { foreignKeyName: "pesticide_targets_pesticide_id_fkey"; columns: ["pesticide_id"]; isOneToOne: false; referencedRelation: "pesticides"; referencedColumns: ["id"] },
+        ];
+      };
+      pesticides: {
+        Row: {
+          id: string;
+          name: string;
+          active_ingredient: string;
+          formulation: string | null;
+          registration_no: string | null;
+          rate: string | null;
+          phi_days: number | null;
+          rei_hours: number | null;
+          who_class: string | null;
+          is_active: boolean;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          active_ingredient: string;
+          formulation?: string | null;
+          registration_no?: string | null;
+          rate?: string | null;
+          phi_days?: number | null;
+          rei_hours?: number | null;
+          who_class?: string | null;
+          is_active?: boolean;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          active_ingredient?: string;
+          formulation?: string | null;
+          registration_no?: string | null;
+          rate?: string | null;
+          phi_days?: number | null;
+          rei_hours?: number | null;
+          who_class?: string | null;
+          is_active?: boolean;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
         };
         Relationships: [];
       };
@@ -1539,6 +1804,45 @@ export type Database = {
         };
         Relationships: [];
       };
+      pest_scans_list: {
+        Row: {
+          id: string | null;
+          scan_code: string | null;
+          client_uuid: string | null;
+          farmer_id: string | null;
+          farm_id: string | null;
+          region_id: number | null;
+          crop: string | null;
+          photo_path: string | null;
+          lat: number | null;
+          lng: number | null;
+          notes: string | null;
+          candidates: Json | null;
+          confidence: number | null;
+          ai_status: string | null;
+          status: string | null;
+          review_note: string | null;
+          reviewed_at: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          farmer_code: string | null;
+          farmer_name: string | null;
+          farm_code: string | null;
+          farm_name: string | null;
+          region_name: string | null;
+          top_code: string | null;
+          top_name_en: string | null;
+          top_name_sw: string | null;
+          final_code: string | null;
+          final_name_en: string | null;
+          final_name_sw: string | null;
+          reviewed_by_name: string | null;
+          created_by_name: string | null;
+        };
+        Relationships: [];
+      };
       recommendations_list: {
         Row: {
           id: string | null;
@@ -1726,6 +2030,7 @@ export type Database = {
       can_access_response_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
       can_access_sample: { Args: { p_sample_id: string | null; p_module: string | null; p_action: string | null }; Returns: boolean };
       can_access_sample_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
+      can_access_scan_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
       current_officer_id: { Args: Record<PropertyKey, never>; Returns: string };
       current_region_id: { Args: Record<PropertyKey, never>; Returns: number };
       current_role_id: { Args: Record<PropertyKey, never>; Returns: number };
@@ -1744,9 +2049,11 @@ export type Database = {
       permission_scope: { Args: { p_module: string | null; p_action: string | null; p_submodule?: string | null }; Returns: string };
       publish_survey: { Args: { p_survey_id: string | null }; Returns: Database["public"]["Tables"]["survey_versions"]["Row"] };
       recommendation_visible: { Args: { p_farmer_id: string | null; p_status: string | null; p_action: string | null }; Returns: boolean };
+      review_pest_scan: { Args: { p_scan_id: string | null; p_library_id: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["pest_scans"]["Row"] };
       review_response: { Args: { p_response_id: string | null; p_status: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["survey_responses"]["Row"] };
       safe_uuid: { Args: { p: string | null }; Returns: string };
       save_role_permissions: { Args: { p_role_id: number | null; p_items: Json | null }; Returns: undefined };
+      scan_visible: { Args: { p_farmer_id: string | null; p_created_by: string | null; p_action: string | null }; Returns: boolean };
       scope_allows_assignment: { Args: { p_scope: string | null; p_officer_id: string | null; p_region_id: number | null }; Returns: boolean };
       scope_allows_farmer: { Args: { p_scope: string | null; p_farmer_id: string | null; p_region_id: number | null; p_profile_id: string | null; p_created_by?: string | null }; Returns: boolean };
       scope_allows_response: { Args: { p_scope: string | null; p_farmer_id: string | null; p_region_id: number | null; p_submitted_by: string | null }; Returns: boolean };

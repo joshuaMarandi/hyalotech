@@ -141,3 +141,23 @@ export function useSurveyOptions(publishedOnly = false) {
     },
   });
 }
+
+export type LibraryOption = { id: string; code: string; name: string; kind: string; crops: string[] };
+
+/** Active pest library entries with names in the current language. */
+export function usePestLibraryOptions() {
+  const locale = useLocale();
+  return useQuery({
+    queryKey: ["ref", "pest-library", locale],
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<LibraryOption[]> => {
+      const { data, error } = await createClient()
+        .from("pest_library")
+        .select("id, code, name_en, name_sw, kind, crops")
+        .eq("is_active", true)
+        .order(locale === "sw" ? "name_sw" : "name_en");
+      if (error) throw error;
+      return data.map((l) => ({ id: l.id, code: l.code, name: locale === "sw" ? l.name_sw : l.name_en, kind: l.kind, crops: l.crops }));
+    },
+  });
+}

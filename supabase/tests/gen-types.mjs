@@ -30,7 +30,13 @@ const out = await withDatabase(async (client) => {
     order by c.table_name, c.ordinal_position`);
 
   // Columns filled by BEFORE INSERT triggers count as having a default.
-  const triggerFilled = { farmers: ["farmer_code"], farm_plots: ["farm_code"] };
+  const triggerFilled = {
+    farmers: ["farmer_code"],
+    farm_plots: ["farm_code"],
+    soil_samples: ["sample_code", "farmer_id"],
+    recommendations: ["rec_code", "farmer_id"],
+    pest_scans: ["scan_code"],
+  };
 
   console.log("columns done");
   const { rows: fks } = await client.query(`

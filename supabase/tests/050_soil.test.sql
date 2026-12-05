@@ -158,3 +158,22 @@ select tests.ok((select count(distinct crop) = 18 and count(*) = 18 * 11 from pu
   'every crop has starting requirements for all 11 parameters');
 select tests.ok((select count(*) >= 9 from public.fertilizer_products where kind in ('fertilizer', 'lime') and brand is null),
   'generic fertilizer and lime products are seeded');
+
+-- One-call creation used by the generate endpoint.
+select tests.login(tests.get('sag'));
+select tests.set('sr2', public.create_recommendation(jsonb_build_object(
+  'farm_id', tests.get('sp1'), 'sample_id', tests.get('ss1'), 'crop', 'maize', 'area_ha', 2,
+  'planting_date', current_date + 10, 'language', 'en', 'engine', '{"version":1}', 'explanation', 'x',
+  'items', jsonb_build_array(
+    jsonb_build_object('product_name', 'DAP', 'stage', 'planting', 'day_offset', 0, 'rate_per_ha', 130, 'unit', 'kg',
+                       'total_quantity', 260, 'method', 'band_at_planting', 'due_on', current_date + 10, 'activity', 'Apply DAP'),
+    jsonb_build_object('product_name', 'Urea', 'stage', 'top_dressing', 'day_offset', 28, 'rate_per_ha', 100, 'unit', 'kg',
+                       'total_quantity', 200, 'method', 'side_dress', 'due_on', current_date + 38, 'activity', 'Apply urea'))))::text);
+select tests.ok((select count(*) = 2 from public.application_calendar c join public.recommendation_items i on i.id = c.item_id
+                 where c.recommendation_id = tests.get('sr2')),
+  'create_recommendation saves items with their calendar entries');
+select tests.ok((select count(*) = 1 from public.recommendation_reviews where recommendation_id = tests.get('sr2') and action = 'generated'),
+  'and records who generated it');
+select tests.login(tests.get('sfo'));
+select tests.throws($$select public.create_recommendation(jsonb_build_object('farm_id', tests.get('sp1'), 'sample_id', tests.get('ss1'),
+  'crop', 'maize', 'area_ha', 1, 'planting_date', current_date, 'engine', '{}'))$$, 'a field officer cannot create recommendations');

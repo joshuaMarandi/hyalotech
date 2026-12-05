@@ -771,7 +771,7 @@ export type Database = {
         };
         Insert: {
           id?: string;
-          scan_code: string;
+          scan_code?: string;
           client_uuid?: string;
           farmer_id: string;
           farm_id?: string | null;
@@ -1063,9 +1063,9 @@ export type Database = {
         };
         Insert: {
           id?: string;
-          rec_code: string;
+          rec_code?: string;
           farm_id: string;
-          farmer_id: string;
+          farmer_id?: string;
           sample_id: string;
           region_id?: number | null;
           crop: string;
@@ -1334,10 +1334,10 @@ export type Database = {
         };
         Insert: {
           id?: string;
-          sample_code: string;
+          sample_code?: string;
           client_uuid?: string;
           farm_id: string;
-          farmer_id: string;
+          farmer_id?: string;
           region_id?: number | null;
           sampled_on?: string;
           depth_cm?: number;
@@ -2031,6 +2031,7 @@ export type Database = {
       can_access_sample: { Args: { p_sample_id: string | null; p_module: string | null; p_action: string | null }; Returns: boolean };
       can_access_sample_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
       can_access_scan_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
+      create_recommendation: { Args: { p: Json | null }; Returns: string };
       current_officer_id: { Args: Record<PropertyKey, never>; Returns: string };
       current_region_id: { Args: Record<PropertyKey, never>; Returns: number };
       current_role_id: { Args: Record<PropertyKey, never>; Returns: number };

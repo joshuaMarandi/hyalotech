@@ -750,6 +750,52 @@ $$;
 revoke all on function public.decide_recommendation(uuid, text, text) from public, anon;
 grant execute on function public.decide_recommendation(uuid, text, text) to authenticated;
 
+-- Saves a generated recommendation with its items and calendar in one
+-- transaction. Runs with the caller's rights, so RLS applies to every insert.
+-- p: {farm_id, sample_id, crop, area_ha, planting_date, language, engine,
+--     ai_status, ai_draft, explanation,
+--     items: [{product_id, product_name, stage, day_offset, rate_per_ha, unit,
+--              total_quantity, supplies, method, due_on, activity}]}
+create or replace function public.create_recommendation(p jsonb)
+returns uuid
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_id uuid;
+  v_item uuid;
+  i jsonb;
+  n integer := 0;
+begin
+  insert into public.recommendations (farm_id, sample_id, crop, area_ha, planting_date, language, engine,
+                                      ai_status, ai_draft, explanation)
+  values ((p ->> 'farm_id')::uuid, (p ->> 'sample_id')::uuid, p ->> 'crop', (p ->> 'area_ha')::numeric,
+          (p ->> 'planting_date')::date, coalesce(p ->> 'language', 'sw'), p -> 'engine',
+          coalesce(p ->> 'ai_status', 'fallback'), p ->> 'ai_draft', coalesce(p ->> 'explanation', ''))
+  returning id into v_id;
+
+  for i in select * from jsonb_array_elements(coalesce(p -> 'items', '[]'::jsonb)) loop
+    insert into public.recommendation_items (recommendation_id, product_id, product_name, stage, day_offset,
+                                             rate_per_ha, unit, total_quantity, supplies, method, position)
+    values (v_id, nullif(i ->> 'product_id', '')::uuid, i ->> 'product_name', i ->> 'stage', (i ->> 'day_offset')::integer,
+            (i ->> 'rate_per_ha')::numeric, coalesce(i ->> 'unit', 'kg'), (i ->> 'total_quantity')::numeric,
+            coalesce(i -> 'supplies', '{}'::jsonb), i ->> 'method', n)
+    returning id into v_item;
+    insert into public.application_calendar (recommendation_id, item_id, due_on, activity)
+    values (v_id, v_item, (i ->> 'due_on')::date, i ->> 'activity');
+    n := n + 1;
+  end loop;
+
+  insert into public.recommendation_reviews (recommendation_id, action, reviewer_id)
+  values (v_id, 'generated', auth.uid());
+  return v_id;
+end;
+$$;
+
+revoke all on function public.create_recommendation(jsonb) from public, anon;
+grant execute on function public.create_recommendation(jsonb) to authenticated;
+
 ------------------------------------------------------------------------------
 -- Private storage: soil-photos/<sample client_uuid>/<file>
 ------------------------------------------------------------------------------

@@ -1,11 +1,12 @@
 import { Image, View } from "react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Icon } from "@/components/icon";
-import { responseTone, surveyTitle } from "@/components/labels";
+import { responseTone, sampleTone, surveyTitle } from "@/components/labels";
 import { Badge, Button, Card, EmptyState, InfoRow, Row, Screen, SectionTitle, T } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formatDateTime, formatHa } from "@/lib/format";
 import { getFarmer, getReference, listAssignments, listFarms, listResponses, useLocal } from "@/lib/repo";
+import { listPlans, listSamples } from "@/lib/repo-soil";
 import { useSession } from "@/lib/session";
 import { colors, radius } from "@/theme";
 
@@ -21,6 +22,8 @@ export default function FarmerDetail() {
     const all = [...listResponses({ farmerKey: farmer.key }), ...(farmer.id && farmer.id !== farmer.key ? listResponses({ farmerKey: farmer.id }) : [])];
     return [...new Map(all.map((r) => [r.client_uuid, r])).values()];
   }, [farmer?.key, farmer?.id]);
+  const samples = useLocal(() => (farmer ? listSamples({ farmerKey: farmer.key }) : []), [farmer?.key]);
+  const plans = useLocal(() => (farmer?.id ? listPlans(farmer.id) : []), [farmer?.id]);
   const visits = useLocal(() => (farmer?.id ? listAssignments().filter((a) => a.farmer_id === farmer.id && a.status !== "completed") : []), [farmer?.id]);
 
   if (!farmer) return <EmptyState icon="users" title={t("farmers.notFound")} />;
@@ -108,6 +111,60 @@ export default function FarmerDetail() {
           </Card>
         ))
       )}
+
+      {plans.length ? (
+        <>
+          <SectionTitle>{t("plans.title")}</SectionTitle>
+          {plans.map((p) => (
+            <Card key={p.id} onPress={() => router.push({ pathname: "/plan/[id]", params: { id: p.id } })}>
+              <Row>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <T variant="label">{t("plans.headline", { crop: cropName(p.crop) })}</T>
+                  <T variant="caption" color={colors.mutedForeground}>
+                    {p.rec_code}
+                  </T>
+                </View>
+                <Icon name="chevronRight" color={colors.mutedForeground} />
+              </Row>
+            </Card>
+          ))}
+        </>
+      ) : null}
+
+      {can("soil_samples", "view") ? (
+        <>
+          <SectionTitle
+            action={
+              can("soil_samples", "create") && farms.length ? (
+                <Button variant="ghost" icon="plus" label={t("samples.add")} onPress={() => router.push({ pathname: "/sample/form", params: { farmer: farmer.key } })} />
+              ) : undefined
+            }
+          >
+            {t("samples.title")}
+          </SectionTitle>
+          {samples.length === 0 ? (
+            <T color={colors.mutedForeground}>{t("samples.empty")}</T>
+          ) : (
+            samples.map((sm) => (
+              <Card key={sm.key} onPress={() => router.push({ pathname: "/sample/[key]", params: { key: sm.key } })}>
+                <Row>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <T variant="label">{sm.sample_code || t("farmers.notSynced")}</T>
+                    <T variant="caption" color={colors.mutedForeground}>
+                      {sm.sampled_on}
+                    </T>
+                  </View>
+                  <Badge label={tx(`samples.status.${sm.status}`)} tone={sm.pending ? "warning" : (sampleTone[sm.status] ?? "neutral")} />
+                </Row>
+              </Card>
+            ))
+          )}
+        </>
+      ) : null}
+
+      {can("pest_scans", "create") ? (
+        <Button variant="outline" icon="camera" label={t("scans.new")} onPress={() => router.push({ pathname: "/scan/form", params: { farmer: farmer.key } })} />
+      ) : null}
 
       <SectionTitle>{t("farmers.responses")}</SectionTitle>
       {responses.length === 0 ? (

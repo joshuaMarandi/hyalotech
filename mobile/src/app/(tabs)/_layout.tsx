@@ -30,6 +30,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: t("tabs.assignments"), tabBarIcon: tabIcon("clipboard") }} />
       <Tabs.Screen name="farmers" options={{ title: t("tabs.farmers"), tabBarIcon: tabIcon("users") }} />
+      <Tabs.Screen name="crops" options={{ title: t("tabs.crops"), tabBarIcon: tabIcon("sprout") }} />
       <Tabs.Screen
         name="sync"
         options={{

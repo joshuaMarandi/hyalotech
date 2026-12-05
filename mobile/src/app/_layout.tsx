@@ -79,6 +79,11 @@ function Navigator() {
         <Stack.Screen name="farmer/form" options={{ title: t("farmers.formTitle") }} />
         <Stack.Screen name="farm/form" options={{ title: t("farms.formTitle") }} />
         <Stack.Screen name="survey/fill" options={{ title: t("fill.title") }} />
+        <Stack.Screen name="sample/form" options={{ title: t("samples.formTitle") }} />
+        <Stack.Screen name="sample/[key]" options={{ title: t("samples.detailTitle") }} />
+        <Stack.Screen name="scan/form" options={{ title: t("scans.formTitle") }} />
+        <Stack.Screen name="scan/[key]" options={{ title: t("scans.detailTitle") }} />
+        <Stack.Screen name="plan/[id]" options={{ title: t("plans.detailTitle") }} />
       </Stack.Protected>
     </Stack>
   );

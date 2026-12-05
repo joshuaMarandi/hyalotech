@@ -371,11 +371,13 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  v_prev text := coalesce(current_setting('hyalotech.sample_move', true), '');
 begin
   if exists (select 1 from public.soil_samples where id = new.sample_id and status in ('received', 'in_analysis')) then
     perform set_config('hyalotech.sample_move', 'on', true);
     update public.soil_samples set status = 'results_uploaded', status_changed_at = now() where id = new.sample_id;
-    perform set_config('hyalotech.sample_move', 'off', true);
+    perform set_config('hyalotech.sample_move', v_prev, true);
   end if;
   return new;
 end;

@@ -37,10 +37,10 @@ try {
       await client.query("begin");
       for (const f of sqlFiles(join(root, "seed", "demo"))) await run(f);
       const { rows } = await client.query(
-        "select (select count(*) from public.farmers)::int as farmers, (select count(*) from public.farm_plots)::int as farms, (select round(avg(abs(boundary_area_ha - size_ha) / size_ha) * 100, 2) from public.farm_plots)::float as area_error_pct",
+        "select (select count(*) from public.farmers)::int as farmers, (select count(*) from public.farm_plots)::int as farms, (select round(avg(abs(boundary_area_ha - size_ha) / size_ha) * 100, 2) from public.farm_plots)::float as area_error_pct, (select count(*) from public.soil_samples)::int as samples, (select count(*) from public.soil_samples where status = 'approved')::int as approved",
       );
       await client.query("rollback");
-      console.log(`PASS demo seed (${rows[0].farmers} farmers, ${rows[0].farms} farms, boundary area within ${rows[0].area_error_pct}% of size)`);
+      console.log(`PASS demo seed (${rows[0].farmers} farmers, ${rows[0].farms} farms, boundary area within ${rows[0].area_error_pct}% of size, ${rows[0].samples} soil samples, ${rows[0].approved} approved)`);
     } catch (e) {
       await client.query("rollback").catch(() => {});
       failed++;

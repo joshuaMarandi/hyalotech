@@ -153,3 +153,8 @@ select tests.set('ss2', id::text) from i;
 select tests.throws($$insert into public.recommendations (farm_id, sample_id, crop, area_ha, planting_date, engine)
   values (tests.get('sp1'), tests.get('ss2'), 'maize', 1, current_date, '{}')$$,
   'recommendations need approved soil results');
+
+select tests.ok((select count(distinct crop) = 18 and count(*) = 18 * 11 from public.crop_requirements where notes like 'Starting value%'),
+  'every crop has starting requirements for all 11 parameters');
+select tests.ok((select count(*) >= 9 from public.products where kind in ('fertilizer', 'lime') and brand is null),
+  'generic fertilizer and lime products are seeded');

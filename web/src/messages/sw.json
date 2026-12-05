@@ -171,8 +171,64 @@
     "title": "Dashibodi",
     "description": "Muhtasari wa kampuni katika mikoa yote",
     "welcome": "Karibu, {name}",
-    "emptyTitle": "Bado hakuna takwimu",
-    "emptyDescription": "Takwimu na chati zitaonekana hapa baada ya wakulima, mashamba na sampuli kusajiliwa."
+    "emptyDescription": "Takwimu na chati zitaonekana hapa baada ya wakulima, mashamba na sampuli kusajiliwa.",
+    "descriptionScoped": "Takwimu za wakulima na kazi unazoweza kuona",
+    "loadError": "Takwimu za dashibodi hazikupakiwa. Onyesha upya ukurasa ili kujaribu tena.",
+    "chartEmpty": "Bado hakuna kilichorekodiwa",
+    "other": "Nyingine",
+    "viewAll": "Ona zote",
+    "count": {
+      "farmers": "{count, plural, one {mkulima #} other {wakulima #}}",
+      "farms": "{count, plural, one {shamba #} other {mashamba #}}",
+      "responses": "{count, plural, one {jibu #} other {majibu #}}"
+    },
+    "tiles": {
+      "farmers": "Wakulima",
+      "farmersNote": "{count} wamesajiliwa siku 30 zilizopita",
+      "farms": "Mashamba",
+      "farmsNote": "{count} yenye mipaka iliyopimwa",
+      "area": "Eneo la mashamba (ha)",
+      "areaNote": "Jumla ya ukubwa wa mashamba yote",
+      "officers": "Maafisa ugani",
+      "officersNote": "Kazi {count} zinazoendelea",
+      "responses": "Majibu ya dodoso",
+      "responsesNote": "{count} katika siku 7 zilizopita",
+      "pending": "Yanasubiri kukaguliwa",
+      "pendingNote": "{count} yamerudishwa kwa marekebisho"
+    },
+    "charts": {
+      "registrations": "Usajili wa wakulima",
+      "registrationsNote": "Wakulima wapya kwa mwezi, miezi 12 iliyopita",
+      "gender": "Wakulima kwa jinsia",
+      "genderNote": "Mgawanyo wa wakulima wote waliosajiliwa",
+      "byRegion": "Wakulima kwa mkoa",
+      "byCrop": "Mashamba kwa zao kuu",
+      "responses": "Majibu ya dodoso",
+      "responsesNote": "Majibu yaliyowasilishwa kwa siku, siku 14 zilizopita",
+      "review": "Hali ya ukaguzi",
+      "reviewNote": "Katika dodoso {count} zilizochapishwa"
+    },
+    "gender": {
+      "female": "Wanawake",
+      "male": "Wanaume",
+      "unknown": "Haijarekodiwa"
+    },
+    "review": {
+      "pending": "Yanasubiri kukaguliwa",
+      "valid": "Yameidhinishwa",
+      "needs_correction": "Yanahitaji marekebisho"
+    },
+    "queue": {
+      "title": "Yanasubiri kukaguliwa",
+      "note": "Majibu ya zamani zaidi kwanza",
+      "empty": "Hakuna majibu yanayosubiri kukaguliwa."
+    },
+    "overdue": {
+      "title": "Kazi zilizochelewa",
+      "note": "{open} zinaendelea, {completed} zimekamilika",
+      "empty": "Hakuna kazi iliyochelewa.",
+      "visit": "Ziara ya shamba: {farmer}"
+    }
   },
   "module": {
     "notBuiltTitle": "Sehemu hii bado haipatikani",

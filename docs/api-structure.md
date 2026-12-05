@@ -48,7 +48,7 @@ Two surfaces, both behind the same Supabase Auth JWT:
 | `GET /api/v1/dealers/nearby?farm_id=` | Dealers by distance | 5 |
 | `POST /api/v1/orders/:id/transition` | Order status change | 5 |
 | `POST /api/v1/reports/run` | Report builder query (dataset, columns, filters, grouping) | 6 |
-| `GET /api/v1/dashboard/summary` | Management dashboard aggregates | 6 |
+| `rpc dashboard_summary()` | Dashboard home figures (counts, by region, crop, month, review status) under the caller's RLS; built in Phase 3, extended with soil and finance figures later (D-032) | 3 |
 
 ## AI adapter
 

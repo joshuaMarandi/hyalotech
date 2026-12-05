@@ -214,3 +214,13 @@ requires sign-in. It shows built features, and lists later-phase modules
 under "Coming in the next releases" so it claims nothing that is not there.
 Its dashboard and phone pictures are HTML mock-ups with example figures and
 no farmer data. Signed-in visitors see "Open dashboard" instead of "Sign in".
+
+## D-032 Dashboard home built early
+The dashboard home was a placeholder until Phase 6. It now shows the data
+that exists after Phase 3: farmers, farms, area, field officers, survey
+responses and review status, registrations by month, farmers by region and
+gender, farms by crop, the review queue and overdue assignments. All figures
+come from one database function, `dashboard_summary()`, which runs with the
+caller's rights, so each role sees only its own scope; cards for modules the
+user cannot view are hidden. Soil, recommendation and finance figures are
+added to the same function in their phases.

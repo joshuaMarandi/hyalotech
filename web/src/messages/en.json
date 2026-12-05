@@ -171,8 +171,64 @@
     "title": "Dashboard",
     "description": "Company overview across all regions",
     "welcome": "Welcome, {name}",
-    "emptyTitle": "No data yet",
-    "emptyDescription": "Statistics and charts appear here once farmers, farms and samples are recorded."
+    "emptyDescription": "Statistics and charts appear here once farmers, farms and samples are recorded.",
+    "descriptionScoped": "Figures for the farmers and work you can see",
+    "loadError": "The dashboard figures could not be loaded. Refresh the page to try again.",
+    "chartEmpty": "Nothing recorded yet",
+    "other": "Other",
+    "viewAll": "View all",
+    "count": {
+      "farmers": "{count, plural, one {# farmer} other {# farmers}}",
+      "farms": "{count, plural, one {# farm} other {# farms}}",
+      "responses": "{count, plural, one {# response} other {# responses}}"
+    },
+    "tiles": {
+      "farmers": "Farmers",
+      "farmersNote": "{count} registered in the last 30 days",
+      "farms": "Farms",
+      "farmsNote": "{count} with a mapped boundary",
+      "area": "Farm area (ha)",
+      "areaNote": "Total size of all farms",
+      "officers": "Field officers",
+      "officersNote": "{count} open assignments",
+      "responses": "Survey responses",
+      "responsesNote": "{count} in the last 7 days",
+      "pending": "Waiting for review",
+      "pendingNote": "{count} sent back for correction"
+    },
+    "charts": {
+      "registrations": "Farmer registrations",
+      "registrationsNote": "New farmers per month, last 12 months",
+      "gender": "Farmers by gender",
+      "genderNote": "Share of all registered farmers",
+      "byRegion": "Farmers by region",
+      "byCrop": "Farms by main crop",
+      "responses": "Survey responses",
+      "responsesNote": "Responses submitted per day, last 14 days",
+      "review": "Review status",
+      "reviewNote": "Across {count} published surveys"
+    },
+    "gender": {
+      "female": "Female",
+      "male": "Male",
+      "unknown": "Not recorded"
+    },
+    "review": {
+      "pending": "Waiting for review",
+      "valid": "Approved",
+      "needs_correction": "Needs correction"
+    },
+    "queue": {
+      "title": "Waiting for review",
+      "note": "Oldest responses first",
+      "empty": "No responses are waiting for review."
+    },
+    "overdue": {
+      "title": "Overdue assignments",
+      "note": "{open} open, {completed} completed",
+      "empty": "No assignments are overdue.",
+      "visit": "Farm visit: {farmer}"
+    }
   },
   "module": {
     "notBuiltTitle": "This module is not available yet",

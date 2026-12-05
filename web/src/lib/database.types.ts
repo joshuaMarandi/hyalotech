@@ -1099,6 +1099,7 @@ export type Database = {
       current_region_id: { Args: Record<PropertyKey, never>; Returns: number };
       current_role_id: { Args: Record<PropertyKey, never>; Returns: number };
       current_role_key: { Args: Record<PropertyKey, never>; Returns: string };
+      dashboard_summary: { Args: Record<PropertyKey, never>; Returns: Json };
       farmer_insert_allowed: { Args: { p_region_id: number | null; p_profile_id: string | null }; Returns: boolean };
       geojson_area_ha: { Args: { p_geom: Json | null }; Returns: number };
       has_permission: { Args: { p_module: string | null; p_action: string | null; p_submodule?: string | null }; Returns: boolean };

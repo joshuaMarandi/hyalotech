@@ -36,7 +36,8 @@
     "yes": "Ndiyo",
     "no": "Hapana",
     "confirm": "Thibitisha",
-    "updatedAt": "Imesasishwa"
+    "updatedAt": "Imesasishwa",
+    "error": "Hitilafu imetokea. Jaribu tena."
   },
   "nav": {
     "groups": {
@@ -309,7 +310,11 @@
     "conditionValue": "Chagua thamani sahihi kwa sharti hili.",
     "date": "Weka tarehe sahihi.",
     "selectOne": "Chagua angalau mmoja.",
-    "noteRequired": "Eleza kinachohitaji kusahihishwa."
+    "noteRequired": "Eleza kinachohitaji kusahihishwa.",
+    "between": "Tumia thamani kati ya {min} na {max}.",
+    "thresholdOrder": "Kiwango cha upungufu kiwe chini ya kiwango cha chini kinachofaa, na cha chini kiwe chini ya cha juu.",
+    "compositionRequired": "Weka angalau asilimia moja ya kirutubisho.",
+    "codeSlug": "Tumia herufi ndogo, namba au mstari wa chini, kati ya 2 na 60."
   },
   "table": {
     "search": "Tafuta",
@@ -540,7 +545,14 @@
       "gpsPair": "Taja latitudo na longitudo zote mbili, au usitaje yoyote.",
       "ownership": "Tumia owned, leased, family, communal au other.",
       "duplicateExisting": "Simu {value} tayari imesajiliwa kwa mkulima mwingine.",
-      "duplicateInFile": "Simu {value} imetumika pia kwenye safu {other}."
+      "duplicateInFile": "Simu {value} imetumika pia kwenye safu {other}.",
+      "unknownSample": "Hakuna sampuli yenye namba {value}.",
+      "sampleHasResults": "Sampuli {value} tayari ina majibu.",
+      "sampleNotInLab": "Sampuli {value} bado haijapokelewa na maabara.",
+      "between": "Tumia thamani kati ya {min} na {max}.",
+      "texture": "Tumia aina ya udongo kutoka orodha ya kiolezo.",
+      "date": "Tumia tarehe kama YYYY-MM-DD.",
+      "duplicateSample": "Sampuli hii tayari ipo kwenye safu {row}."
     },
     "hints": {
       "fullName": "Jina kamili la mkulima.",
@@ -559,7 +571,23 @@
       "sizeHa": "Ukubwa kwa hekta, kwa mfano 1.5.",
       "latitude": "Nyuzi za desimali, kwa mfano -7.6801. Si lazima.",
       "longitude": "Nyuzi za desimali, kwa mfano 36.0312. Si lazima.",
-      "ownership": "owned, leased, family, communal au other. Kwa kawaida owned."
+      "ownership": "owned, leased, family, communal au other. Kwa kawaida owned.",
+      "sampleId": "Namba ya sampuli iliyo kwenye mfuko, kwa mfano HF-S-000001.",
+      "ph": "pH ya udongo katika maji, kati ya 2 na 11.",
+      "organicMatter": "Mboji kwa asilimia.",
+      "nitrogen": "Naitrojeni yote kwa asilimia.",
+      "phosphorus": "Fosforasi inayopatikana (Bray au Olsen) kwa mg/kg.",
+      "potassium": "Potasiamu kwa cmol/kg.",
+      "calcium": "Kalsiamu kwa cmol/kg.",
+      "magnesium": "Magnesiamu kwa cmol/kg.",
+      "cec": "Uwezo wa kubadilishana kationi (CEC) kwa cmol/kg.",
+      "ec": "Upitishaji umeme (EC) kwa dS/m.",
+      "sulphur": "Salfa kwa mg/kg.",
+      "zinc": "Zinki kwa mg/kg.",
+      "boron": "Boroni kwa mg/kg.",
+      "texture": "Aina ya udongo, kwa mfano sandy_clay_loam.",
+      "analysedOn": "Tarehe ya uchambuzi kama YYYY-MM-DD.",
+      "labReference": "Namba ya kumbukumbu ya maabara."
     },
     "template": {
       "instructions": "Maelekezo",
@@ -686,7 +714,8 @@
     "tabs": {
       "contacts": "Mawasiliano ya msaada",
       "crops": "Mazao",
-      "geography": "Kata na vijiji"
+      "geography": "Kata na vijiji",
+      "labs": "Maabara"
     },
     "contactsTitle": "Mawasiliano ya msaada",
     "contactsDescription": "Huonyeshwa kwa wakulima na maafisa ugani kwenye programu ya Android.",
@@ -1204,6 +1233,599 @@
     },
     "footer": {
       "rights": "Haki zote zimehifadhiwa."
+    }
+  },
+  "labs": {
+    "search": "Tafuta maabara",
+    "add": "Ongeza maabara",
+    "edit": "Hariri maabara",
+    "empty": "Bado hakuna maabara",
+    "nameTaken": "Maabara yenye jina hili tayari ipo.",
+    "noRegion": "Hakuna mkoa",
+    "membersHint": "Mafundi wa maabara wanaopokea na kuchambua sampuli za maabara hii.",
+    "noTechnicians": "Bado hakuna mtumiaji hai mwenye jukumu la Fundi wa maabara.",
+    "activeHint": "Maabara isiyo hai haiwezi kupokea sampuli mpya.",
+    "fields": {
+      "name": "Jina",
+      "phone": "Simu",
+      "email": "Barua pepe",
+      "address": "Anwani",
+      "members": "Mafundi wa maabara",
+      "active": "Hai"
+    }
+  },
+  "soil": {
+    "description": "Sampuli za udongo zilizochukuliwa shambani na hatua zake maabara.",
+    "labDescription": "Sampuli zilizotumwa maabara, zikisubiri majibu au uhakiki.",
+    "reportsDescription": "Majibu ya vipimo vya udongo yaliyoidhinishwa kwa kila shamba.",
+    "count": "{count, plural, =0 {Hakuna sampuli} one {Sampuli #} other {Sampuli #}}",
+    "searchPlaceholder": "Tafuta namba ya sampuli, mkulima, shamba au maabara",
+    "add": "Ongeza sampuli",
+    "addTitle": "Rekodi sampuli ya udongo",
+    "addDescription": "Chagua mkulima na shamba, kisha rekodi mahali na tarehe sampuli ilipochukuliwa.",
+    "created": "Sampuli {code} imerekodiwa",
+    "detailTitle": "Sampuli ya udongo",
+    "notFound": "Sampuli hii haikupatikana au huna ruhusa ya kuiona.",
+    "selectFarmerFirst": "Chagua mkulima kwanza",
+    "selectFarm": "Chagua shamba",
+    "noFarms": "Mkulima huyu bado hana shamba.",
+    "selectLab": "Chagua maabara",
+    "notesPlaceholder": "Hali ya shamba, zao lililopita, chochote maabara inapaswa kujua",
+    "photoAlt": "Picha ya eneo la sampuli",
+    "from": "Kuanzia tarehe",
+    "to": "Hadi tarehe",
+    "importResults": "Pakia majibu",
+    "enterResults": "Weka majibu",
+    "editResults": "Hariri majibu",
+    "saveResults": "Hifadhi majibu",
+    "resultsSaved": "Majibu ya {code} yamehifadhiwa",
+    "resultsMain": "Vipimo vikuu",
+    "resultsMicro": "Virutubisho vya pili na vidogo (mg/kg)",
+    "noResults": "Bado hakuna majibu",
+    "noResultsHint": "Majibu yataonekana hapa maabara ikishayaweka.",
+    "printReport": "Chapisha ripoti",
+    "sendBackReason": "Sababu",
+    "archiveTitle": "Hifadhi kumbukumbu ya sampuli {code}?",
+    "archiveDescription": "Sampuli itafichwa kwenye orodha. Unaweza kuirejesha baadaye.",
+    "archived": "Sampuli imehifadhiwa kwenye kumbukumbu",
+    "restoreTitle": "Rejesha sampuli {code}?",
+    "restoreDescription": "Sampuli itaonekana tena kwenye orodha.",
+    "restored": "Sampuli imerejeshwa",
+    "tabs": {
+      "details": "Taarifa",
+      "results": "Majibu",
+      "timeline": "Mfuatano",
+      "history": "Historia"
+    },
+    "fields": {
+      "sampleId": "Namba ya sampuli",
+      "farmer": "Mkulima",
+      "farm": "Shamba",
+      "crop": "Zao",
+      "sampledOn": "Tarehe ya sampuli",
+      "depth": "Kina",
+      "depthCm": "Kina (sm)",
+      "lab": "Maabara",
+      "status": "Hali",
+      "collectedBy": "Imechukuliwa na",
+      "notes": "Maelezo",
+      "note": "Maelezo",
+      "analysedOn": "Tarehe ya uchambuzi",
+      "labReference": "Kumbukumbu ya maabara",
+      "methodNotes": "Maelezo ya mbinu",
+      "texture": "Aina ya udongo",
+      "cec": "CEC"
+    },
+    "status": {
+      "collected": "Imechukuliwa",
+      "dispatched": "Imetumwa maabara",
+      "received": "Imepokelewa maabara",
+      "in_analysis": "Inachambuliwa",
+      "results_uploaded": "Majibu yamewekwa",
+      "verified": "Imehakikiwa",
+      "approved": "Imeidhinishwa"
+    },
+    "moves": {
+      "dispatch": {
+        "title": "Tuma {code} maabara",
+        "description": "Chagua maabara itakayochambua sampuli hii.",
+        "action": "Tuma maabara"
+      },
+      "recall": {
+        "title": "Rudisha {code}",
+        "description": "Sampuli inarudi kuwa Imechukuliwa na inaweza kutumwa maabara nyingine.",
+        "action": "Rudisha"
+      },
+      "receive": {
+        "title": "Pokea {code}",
+        "description": "Thibitisha kuwa mfuko wa sampuli umefika maabara.",
+        "action": "Weka imepokelewa"
+      },
+      "start": {
+        "title": "Anza uchambuzi wa {code}",
+        "description": "Sampuli itahamia Inachambuliwa.",
+        "action": "Anza uchambuzi"
+      },
+      "verify": {
+        "title": "Hakiki majibu ya {code}",
+        "description": "Thibitisha kuwa majibu yaliyowekwa yanalingana na karatasi ya maabara.",
+        "action": "Hakiki"
+      },
+      "approve": {
+        "title": "Idhinisha majibu ya {code}",
+        "description": "Majibu yaliyoidhinishwa yataonekana kwenye ripoti ya udongo na kutumika kwa mapendekezo.",
+        "action": "Idhinisha"
+      },
+      "sendBack": {
+        "title": "Rudisha {code} maabara",
+        "description": "Majibu yanarudi maabara kwa marekebisho. Eleza kinachohitaji kurekebishwa.",
+        "action": "Rudisha"
+      }
+    },
+    "moved": {
+      "dispatch": "{code} imetumwa maabara",
+      "recall": "{code} imerudishwa",
+      "receive": "{code} imepokelewa",
+      "start": "Uchambuzi wa {code} umeanza",
+      "verify": "Majibu ya {code} yamehakikiwa",
+      "approve": "Majibu ya {code} yameidhinishwa",
+      "sendBack": "{code} imerudishwa maabara"
+    },
+    "empty": {
+      "samples": {
+        "title": "Bado hakuna sampuli za udongo",
+        "description": "Sampuli zinazorekodiwa kwenye wavuti au programu ya Android zitaonekana hapa."
+      },
+      "lab": {
+        "title": "Hakuna sampuli maabara",
+        "description": "Sampuli zitaonekana hapa zikishatumwa maabara."
+      },
+      "reports": {
+        "title": "Bado hakuna ripoti zilizoidhinishwa",
+        "description": "Ripoti zitaonekana hapa majibu yakishaidhinishwa."
+      }
+    },
+    "params": {
+      "ph": "pH",
+      "organic_matter": "Mboji",
+      "nitrogen": "Naitrojeni",
+      "phosphorus": "Fosforasi",
+      "potassium": "Potasiamu",
+      "calcium": "Kalsiamu",
+      "magnesium": "Magnesiamu",
+      "sulphur": "Salfa",
+      "zinc": "Zinki",
+      "boron": "Boroni",
+      "ec": "Chumvi (EC)"
+    },
+    "resultFields": {
+      "ph": "pH",
+      "organic_matter_pct": "Mboji (%)",
+      "nitrogen_pct": "Naitrojeni yote (%)",
+      "phosphorus_mgkg": "Fosforasi (mg/kg)",
+      "potassium_cmolkg": "Potasiamu (cmol/kg)",
+      "calcium_cmolkg": "Kalsiamu (cmol/kg)",
+      "magnesium_cmolkg": "Magnesiamu (cmol/kg)",
+      "cec_cmolkg": "CEC (cmol/kg)",
+      "ec_dsm": "EC (dS/m)"
+    },
+    "micro": {
+      "s": "Salfa",
+      "zn": "Zinki",
+      "b": "Boroni",
+      "cu": "Shaba",
+      "fe": "Chuma",
+      "mn": "Manganizi"
+    },
+    "texture": {
+      "sand": "Mchanga",
+      "loamy_sand": "Mchanga tifutifu",
+      "sandy_loam": "Tifutifu ya mchanga",
+      "loam": "Tifutifu",
+      "silt_loam": "Tifutifu ya tope",
+      "silt": "Tope",
+      "sandy_clay_loam": "Tifutifu ya mfinyanzi na mchanga",
+      "clay_loam": "Tifutifu ya mfinyanzi",
+      "silty_clay_loam": "Tifutifu ya mfinyanzi na tope",
+      "sandy_clay": "Mfinyanzi wa mchanga",
+      "silty_clay": "Mfinyanzi wa tope",
+      "clay": "Mfinyanzi"
+    },
+    "class": {
+      "deficient": "Upungufu mkubwa",
+      "low": "Chini",
+      "optimal": "Inafaa",
+      "high": "Juu"
+    },
+    "report": {
+      "summary": "Kwa {crop}: vipimo {short} viko chini ya kiwango kinachofaa, {optimal} vinafaa, {high} viko juu.",
+      "noRequirements": "Mahitaji ya {crop} bado hayajawekwa, kwa hiyo thamani zinaonyeshwa bila tathmini.",
+      "parameter": "Kipimo",
+      "value": "Thamani",
+      "optimalRange": "Kiwango kinachofaa",
+      "class": "Tathmini"
+    },
+    "print": {
+      "title": "Ripoti ya kipimo cha udongo",
+      "print": "Chapisha au hifadhi kama PDF",
+      "issued": "Imetolewa {date}",
+      "notAvailable": "Ripoti hii haipatikani. Ni sampuli zilizoidhinishwa tu zinazoweza kuchapishwa.",
+      "footer": "Tathmini inalinganisha kila thamani na mahitaji ya zao yaliyowekwa na timu ya kilimo ya Hyalosustainers. Tunza ripoti hii pamoja na kumbukumbu za shamba lako."
+    }
+  },
+  "reqs": {
+    "description": "Viwango vya udongo na kiasi cha mbolea kwa kila zao, vinavyotumiwa na kikokotoo cha mbolea.",
+    "searchPlaceholder": "Tafuta zao, kipimo au maelezo",
+    "add": "Ongeza hitaji",
+    "addTitle": "Ongeza hitaji la zao",
+    "editTitle": "Hariri hitaji la zao",
+    "formDescription": "Thamani hizi zinalinganishwa na majibu ya udongo ili kutathmini kila kipimo na kukadiria kiasi.",
+    "duplicate": "Zao hili tayari lina hitaji la kipimo hiki.",
+    "thresholds": "Viwango",
+    "thresholdsHint": "Chini ya kiwango cha upungufu ni Upungufu mkubwa, kati ya upungufu na kiwango cha chini ni Chini, juu ya kiwango cha juu ni Juu.",
+    "applyRates": "Kiasi cha kuweka (kg/ha)",
+    "applyHint": "Kirutubisho cha kuweka kwa kila tathmini. Acha kirutubisho wazi kwa vipimo vya ushauri tu.",
+    "adviceOnly": "Ushauri tu",
+    "confirmed": "Imethibitishwa",
+    "unconfirmed": "Thamani ya awali",
+    "deleteTitle": "Futa hitaji hili?",
+    "deleteDescription": "Kikokotoo hakitatathmini tena kipimo hiki kwa zao hili.",
+    "deleted": "Hitaji limefutwa",
+    "emptyTitle": "Bado hakuna mahitaji ya mazao",
+    "emptyDescription": "Weka viwango kwa kila zao ili majibu ya udongo yatathminiwe.",
+    "tabs": {
+      "requirements": "Mahitaji",
+      "products": "Bidhaa"
+    },
+    "fields": {
+      "parameter": "Kipimo",
+      "unit": "Kipimo cha thamani",
+      "deficientBelow": "Upungufu chini ya",
+      "optimalMin": "Kiwango cha chini kinachofaa",
+      "optimalMax": "Kiwango cha juu kinachofaa",
+      "applyNutrient": "Kirutubisho",
+      "applyRates": "Kiasi cha kuweka",
+      "thresholds": "Viwango",
+      "review": "Uhakiki",
+      "notes": "Maelezo"
+    }
+  },
+  "products": {
+    "searchPlaceholder": "Tafuta bidhaa au chapa",
+    "add": "Ongeza bidhaa",
+    "addTitle": "Ongeza bidhaa",
+    "editTitle": "Hariri bidhaa",
+    "formDescription": "Bidhaa ambazo kikokotoo kinaweza kupendekeza. Bidhaa zinazopendelewa huchaguliwa kwanza.",
+    "duplicate": "Bidhaa yenye jina hili tayari ipo.",
+    "compositionHint": "Kiasi cha virutubisho kwa asilimia, kama kilivyo kwenye mfuko.",
+    "preferred": "Inapendelewa",
+    "preferredHint": "Huchaguliwa kabla ya bidhaa nyingine zenye kirutubisho hicho hicho.",
+    "active": "Hai",
+    "inactive": "Si hai",
+    "activeHint": "Bidhaa isiyo hai haipendekezwi kamwe.",
+    "archiveTitle": "Zima {name}?",
+    "archiveDescription": "Kikokotoo kitaacha kupendekeza bidhaa hii. Mapendekezo yaliyopo yataibaki nayo.",
+    "archived": "Bidhaa imezimwa",
+    "restoreTitle": "Washa {name}?",
+    "restoreDescription": "Kikokotoo kinaweza kupendekeza bidhaa hii tena.",
+    "restored": "Bidhaa imewashwa",
+    "emptyTitle": "Bado hakuna bidhaa",
+    "emptyDescription": "Ongeza mbolea, mbolea za majani na chokaa ambazo kikokotoo kinaweza kupendekeza.",
+    "fields": {
+      "name": "Jina",
+      "brand": "Chapa",
+      "kind": "Aina",
+      "stage": "Hatua",
+      "unit": "Kipimo",
+      "packSize": "Ukubwa wa kifurushi",
+      "foliarRate": "Kiasi cha kunyunyizia kwa ha",
+      "composition": "Muundo",
+      "preferred": "Inapendelewa",
+      "active": "Hai",
+      "notes": "Maelezo"
+    },
+    "kinds": {
+      "fertilizer": "Mbolea",
+      "foliar": "Mbolea ya majani",
+      "lime": "Chokaa",
+      "organic": "Mbolea asilia"
+    },
+    "stages": {
+      "pre_planting": "Kabla ya kupanda",
+      "planting": "Wakati wa kupanda",
+      "top_dressing": "Mbolea ya kukuzia",
+      "foliar": "Kunyunyizia majani"
+    },
+    "nutrients": {
+      "n": "N",
+      "p2o5": "P2O5",
+      "k2o": "K2O",
+      "ca": "Ca",
+      "mg": "Mg",
+      "s": "S",
+      "zn": "Zn",
+      "b": "B",
+      "caco3": "CaCO3"
+    }
+  },
+  "recs": {
+    "description": "Mipango ya mbolea kutoka majibu ya udongo yaliyoidhinishwa, hukaguliwa na mtaalamu wa kilimo kabla ya wakulima kuiona.",
+    "count": "{count, plural, =0 {Hakuna mapendekezo} one {Pendekezo #} other {Mapendekezo #}}",
+    "searchPlaceholder": "Tafuta namba ya pendekezo, mkulima au sampuli",
+    "detailTitle": "Pendekezo",
+    "notFound": "Pendekezo hili halikupatikana au huna ruhusa ya kuliona.",
+    "generate": "Tengeneza pendekezo",
+    "generateTitle": "Tengeneza pendekezo",
+    "generateDescription": "Kikokotoo kinakadiria mpango kutoka majibu ya udongo yaliyoidhinishwa. Mtaalamu wa kilimo atauhakiki kabla mkulima hajauona.",
+    "generateHint": "Ukubwa wa eneo na tarehe ya kupanda huamua kiasi na kalenda.",
+    "generating": "Mpango unakokotolewa",
+    "generated": "Pendekezo {code} limetengenezwa kwa ajili ya uhakiki",
+    "aiOff": "Maelezo ya AI hayajawekwa, kwa hiyo maelezo ya kawaida yametumika.",
+    "aiFailed": "Maelezo ya AI hayakupatikana, kwa hiyo maelezo ya kawaida yametumika.",
+    "selectSample": "Chagua sampuli iliyoidhinishwa",
+    "noApprovedSamples": "Hakuna sampuli zilizoidhinishwa.",
+    "noItems": "Udongo hauhitaji mbolea kwa zao hili.",
+    "needs": "Mahitaji ya virutubisho",
+    "done": "Imefanyika",
+    "dayOffset": "{days, plural, =0 {Siku ya kupanda} other {Siku #}}",
+    "soilSnapshot": "Majibu ya udongo ya {code} wakati mpango ulipotengenezwa",
+    "explanationAi": "Imeandaliwa na AI kutoka takwimu za mpango na kuhakikiwa na mtaalamu wa kilimo.",
+    "explanationTemplate": "Maelezo ya kawaida yaliyotengenezwa kutoka takwimu za mpango.",
+    "editTitle": "Hariri mpango",
+    "editPlanHint": "Badilisha kiasi, muda au maelezo. Jumla hufuata ukubwa wa shamba.",
+    "changedFields": "Vilivyobadilishwa: {fields}",
+    "decisionNote": "Maelezo",
+    "rejectReason": "Sababu",
+    "warningsTitle": "Mambo ya kuangalia",
+    "archiveTitle": "Hifadhi kumbukumbu ya pendekezo {code}?",
+    "archiveDescription": "Litafichwa kwenye orodha na kwa mkulima. Unaweza kulirejesha baadaye.",
+    "archived": "Pendekezo limehifadhiwa kwenye kumbukumbu",
+    "restoreTitle": "Rejesha pendekezo {code}?",
+    "restoreDescription": "Litaonekana tena kwenye orodha.",
+    "restored": "Pendekezo limerejeshwa",
+    "emptyTitle": "Bado hakuna mapendekezo",
+    "emptyDescription": "Tengeneza pendekezo kutoka sampuli ya udongo iliyoidhinishwa.",
+    "tabs": {
+      "plan": "Mpango",
+      "calendar": "Kalenda",
+      "explanation": "Maelezo",
+      "soil": "Udongo",
+      "reviews": "Uhakiki"
+    },
+    "fields": {
+      "recId": "Namba ya pendekezo",
+      "sample": "Sampuli ya udongo",
+      "areaHa": "Eneo (ha)",
+      "plantingDate": "Tarehe ya kupanda",
+      "language": "Lugha ya mkulima",
+      "items": "Bidhaa",
+      "status": "Hali",
+      "approvedBy": "Imeidhinishwa na",
+      "approvedAt": "Tarehe ya kuidhinishwa",
+      "product": "Bidhaa",
+      "when": "Lini",
+      "perHa": "Kwa ha",
+      "total": "Jumla",
+      "ratePerHa": "Kiasi ({unit}/ha)",
+      "dayOffset": "Siku kutoka kupanda",
+      "explanation": "Maelezo",
+      "note": "Maelezo"
+    },
+    "status": {
+      "draft": "Rasimu",
+      "in_review": "Inahakikiwa",
+      "approved": "Imeidhinishwa",
+      "rejected": "Imekataliwa"
+    },
+    "ai": {
+      "ok": "Maelezo ya AI",
+      "fallback": "Maelezo ya kawaida",
+      "error": "Maelezo ya kawaida"
+    },
+    "reviewActions": {
+      "generated": "Imetengenezwa",
+      "edited": "Imehaririwa",
+      "approved": "Imeidhinishwa",
+      "rejected": "Imekataliwa",
+      "reopened": "Imefunguliwa tena"
+    },
+    "decisions": {
+      "approved": {
+        "title": "Idhinisha {code}?",
+        "description": "Mkulima ataona mpango huu na kalenda yake kwenye programu.",
+        "action": "Idhinisha"
+      },
+      "rejected": {
+        "title": "Kataa {code}?",
+        "description": "Mpango hautaonyeshwa kwa mkulima. Eleza sababu ya kuukataa.",
+        "action": "Kataa"
+      },
+      "reopened": {
+        "title": "Fungua tena {code}?",
+        "description": "Mpango unarudi kwenye uhakiki na kufichwa kwa mkulima hadi uidhinishwe tena.",
+        "action": "Fungua tena"
+      }
+    },
+    "decided": {
+      "approved": "{code} limeidhinishwa",
+      "rejected": "{code} limekataliwa",
+      "reopened": "{code} limefunguliwa tena"
+    },
+    "methods": {
+      "broadcast_incorporate": "Mwaga na changanya na udongo",
+      "band_at_planting": "Kwenye shimo au mfereji wa kupandia",
+      "side_dress": "Pembeni mwa mimea",
+      "foliar_spray": "Nyunyizia majani"
+    },
+    "nutrients": {
+      "n": "Naitrojeni",
+      "p2o5": "Fosfeti",
+      "k2o": "Potashi",
+      "ca": "Kalsiamu",
+      "mg": "Magnesiamu",
+      "s": "Salfa",
+      "zn": "Zinki",
+      "b": "Boroni",
+      "lime": "Chokaa"
+    },
+    "warnings": {
+      "high": "{parameter} iko juu. Usiongeze zaidi.",
+      "noProduct": "Hakuna bidhaa hai inayotoa {nutrient}.",
+      "unmet": "Hitaji la {nutrient} halijatoshelezwa kikamilifu."
+    },
+    "template": {
+      "intro": "Mpango huu ni wa {crop} kwenye hekta {area}, kulingana na kipimo cha udongo wako.",
+      "findingsShort": "Udongo wako una upungufu wa {list}.",
+      "findingsNone": "Udongo wako una virutubisho vikuu vya kutosha kwa {crop}.",
+      "findingsHigh": "Udongo wako tayari una {list} nyingi, kwa hiyo hakuna kinachoongezwa.",
+      "noPlan": "Hakuna mbolea inayohitajika msimu huu. Endelea kuweka samadi au mabaki ya mazao kulinda udongo.",
+      "planIntro": "Unachopaswa kuweka:",
+      "item": "- {when}: {product}, {rate} {unit} kwa hekta ({total} {unit} kwa shamba lako).",
+      "packs": "Takriban {packs, plural, one {mfuko #} other {mifuko #}}.",
+      "packsL": "Takriban {packs, plural, one {chombo #} other {vyombo #}}.",
+      "unmet": "Bidhaa zilizopo hazitoshelezi kikamilifu {list}. Muulize afisa ugani wako kwa ushauri.",
+      "tips": "Weka mbolea udongo ukiwa na unyevu, iweke umbali wa kiganja kutoka kwenye shina, na ifunike kwa udongo. Vaa glovu na nawa mikono baadaye.",
+      "activity": "{stage}: weka {product} kiasi cha {rate} {unit}/ha (jumla {total} {unit})",
+      "when": {
+        "before": "Siku {days} kabla ya kupanda",
+        "at": "Wakati wa kupanda",
+        "after": "Siku {days} baada ya kupanda"
+      },
+      "method": {
+        "broadcast_incorporate": "Mwaga sawasawa na uchanganye na udongo.",
+        "band_at_planting": "Weka kwenye shimo au mfereji wa kupandia na ufunike kwa udongo kabla ya mbegu.",
+        "side_dress": "Weka pembeni mwa mimea na ufunike kwa udongo.",
+        "foliar_spray": "Changanya na maji safi na unyunyizie majani asubuhi au jioni."
+      }
+    }
+  },
+  "library": {
+    "description": "Wadudu, magonjwa na upungufu wa virutubisho pamoja na mwongozo kwa Kiingereza na Kiswahili.",
+    "count": "{count, plural, =0 {Hakuna kumbukumbu} one {Kumbukumbu #} other {Kumbukumbu #}}",
+    "searchPlaceholder": "Tafuta jina au msimbo",
+    "add": "Ongeza kumbukumbu",
+    "addTitle": "Ongeza kumbukumbu kwenye maktaba",
+    "editTitle": "Hariri kumbukumbu ya maktaba",
+    "detailTitle": "Kumbukumbu ya maktaba",
+    "formDescription": "Utambuzi wa AI unaweza kujibu kwa kumbukumbu hai za maktaba hii tu.",
+    "duplicate": "Kumbukumbu yenye msimbo huu tayari ipo.",
+    "codeHint": "Msimbo mfupi, kwa mfano fall_armyworm. Hauwezi kubadilishwa baadaye.",
+    "cropsHint": "Acha wazi kama inaathiri mazao yote.",
+    "allCrops": "Mazao yote",
+    "activeHint": "Kumbukumbu zisizo hai hazitolewi kwa AI wala kwa wahakiki.",
+    "noPesticides": "Hakuna viuatilifu vilivyosajiliwa vilivyounganishwa na kumbukumbu hii.",
+    "emptyTitle": "Maktaba haina kitu",
+    "emptyDescription": "Ongeza wadudu, magonjwa na upungufu ili skani ziweze kutambuliwa.",
+    "fields": {
+      "code": "Msimbo",
+      "kind": "Aina",
+      "name": "Jina",
+      "nameEn": "Jina (Kiingereza)",
+      "nameSw": "Jina (Kiswahili)",
+      "scientificName": "Jina la kisayansi",
+      "crops": "Mazao",
+      "symptomsEn": "Dalili (Kiingereza)",
+      "symptomsSw": "Dalili (Kiswahili)",
+      "preventionEn": "Kinga (Kiingereza)",
+      "preventionSw": "Kinga (Kiswahili)",
+      "controlEn": "Udhibiti (Kiingereza)",
+      "controlSw": "Udhibiti (Kiswahili)",
+      "active": "Hai"
+    },
+    "kinds": {
+      "pest": "Mdudu",
+      "disease": "Ugonjwa",
+      "deficiency": "Upungufu"
+    },
+    "sections": {
+      "symptoms": "Dalili",
+      "prevention": "Kinga",
+      "control": "Udhibiti",
+      "pesticides": "Viuatilifu vilivyosajiliwa"
+    }
+  },
+  "pesticides": {
+    "description": "Viuatilifu vilivyosajiliwa, muda wa usalama na wanachodhibiti.",
+    "count": "{count, plural, =0 {Hakuna viuatilifu} one {Kiuatilifu #} other {Viuatilifu #}}",
+    "searchPlaceholder": "Tafuta jina, kiambato hai au namba ya usajili",
+    "add": "Ongeza kiuatilifu",
+    "addTitle": "Ongeza kiuatilifu",
+    "editTitle": "Hariri kiuatilifu",
+    "formDescription": "Orodhesha bidhaa zilizosajiliwa kutumika Tanzania tu.",
+    "duplicate": "Kiuatilifu chenye jina hili tayari kipo.",
+    "registrationHint": "Namba ya usajili ya TPHPA.",
+    "ratePlaceholder": "Kwa mfano ml 20 kwa bomba la lita 20",
+    "phiHint": "Siku kati ya unyunyiziaji wa mwisho na kuvuna.",
+    "reiHint": "Saa kabla watu hawajaingia tena shambani.",
+    "phiShort": "vuna siku {days} baada ya kunyunyizia",
+    "whoUnknown": "Haijawekwa",
+    "activeHint": "Viuatilifu visivyo hai havionyeshwi pamoja na utambuzi.",
+    "selectTargets": "Chagua wadudu, magonjwa au upungufu",
+    "targetsSelected": "{count, plural, one {# kimechaguliwa} other {# vimechaguliwa}}",
+    "emptyTitle": "Bado hakuna viuatilifu",
+    "emptyDescription": "Ongeza bidhaa zilizosajiliwa na uziunganishe na kumbukumbu za maktaba.",
+    "fields": {
+      "name": "Jina la bidhaa",
+      "activeIngredient": "Kiambato hai",
+      "formulation": "Muundo",
+      "registrationNo": "Namba ya usajili",
+      "rate": "Kiasi",
+      "phiDays": "Muda kabla ya kuvuna (siku)",
+      "reiHours": "Muda kabla ya kuingia tena (saa)",
+      "whoClass": "Daraja la hatari la WHO",
+      "targets": "Inadhibiti",
+      "active": "Hai",
+      "notes": "Maelezo"
+    },
+    "who": {
+      "Ia": "Ia - Hatari kupita kiasi",
+      "Ib": "Ib - Hatari sana",
+      "II": "II - Hatari ya wastani",
+      "III": "III - Hatari kidogo",
+      "U": "U - Huenda si hatari"
+    }
+  },
+  "scans": {
+    "title": "Skani ya wadudu",
+    "description": "Picha kutoka shambani, zinazotambuliwa na AI na kuthibitishwa na mtaalamu wa kilimo.",
+    "count": "{count, plural, =0 {Hakuna skani} one {Skani #} other {Skani #}}",
+    "searchPlaceholder": "Tafuta namba ya skani, mkulima au utambuzi",
+    "photoAlt": "Picha ya zao lililoathirika",
+    "noPhoto": "Skani hii bado haina picha.",
+    "aiCandidates": "Mapendekezo ya AI",
+    "aiNotRun": "Utambuzi wa AI haukupatikana. Chagua utambuzi wewe mwenyewe.",
+    "noMatch": "AI haikupata kinacholingana kwenye maktaba.",
+    "runAi": "Endesha utambuzi wa AI",
+    "runAiAgain": "Endesha AI tena",
+    "aiDone": "Utambuzi umesasishwa",
+    "aiUnavailable": "Utambuzi wa AI haupatikani. Skani inamsubiri mtaalamu wa kilimo.",
+    "reviewTitle": "Utambuzi wako",
+    "otherEntry": "Utambuzi",
+    "otherEntryHint": "Chagua pendekezo hapo juu au kumbukumbu yoyote ya maktaba.",
+    "chooseEntry": "Chagua kumbukumbu ya maktaba",
+    "confirm": "Thibitisha utambuzi",
+    "correct": "Hifadhi marekebisho",
+    "reviewed": "Skani imehakikiwa",
+    "emptyTitle": "Bado hakuna skani",
+    "emptyDescription": "Skani zinazopigwa kwa programu ya Android zitaonekana hapa.",
+    "fields": {
+      "scanId": "Namba ya skani",
+      "diagnosis": "Utambuzi",
+      "aiResult": "Jibu la AI",
+      "confidence": "Uhakika",
+      "finalDiagnosis": "Utambuzi wa mwisho",
+      "status": "Hali",
+      "createdBy": "Imepigwa na",
+      "notes": "Maelezo",
+      "reviewedBy": "Imehakikiwa na",
+      "reviewNote": "Maelezo ya uhakiki"
+    },
+    "statuses": {
+      "pending": "Inasubiri AI",
+      "diagnosed": "Imetambuliwa",
+      "needs_review": "Inahitaji uhakiki",
+      "confirmed": "Imethibitishwa",
+      "corrected": "Imerekebishwa"
     }
   }
 }

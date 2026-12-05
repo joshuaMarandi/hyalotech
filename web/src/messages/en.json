@@ -36,7 +36,8 @@
     "yes": "Yes",
     "no": "No",
     "confirm": "Confirm",
-    "updatedAt": "Updated"
+    "updatedAt": "Updated",
+    "error": "Something went wrong. Try again."
   },
   "nav": {
     "groups": {
@@ -309,7 +310,11 @@
     "conditionValue": "Choose a valid value for this condition.",
     "date": "Enter a valid date.",
     "selectOne": "Select at least one.",
-    "noteRequired": "Say what needs correcting."
+    "noteRequired": "Say what needs correcting.",
+    "between": "Use a value from {min} to {max}.",
+    "thresholdOrder": "Keep deficient below the optimal minimum, and the minimum below the maximum.",
+    "compositionRequired": "Give at least one nutrient percentage.",
+    "codeSlug": "Use 2 to 60 lowercase letters, numbers or underscores."
   },
   "table": {
     "search": "Search",
@@ -540,7 +545,14 @@
       "gpsPair": "Give both latitude and longitude, or neither.",
       "ownership": "Use owned, leased, family, communal or other.",
       "duplicateExisting": "Phone {value} is already registered to another farmer.",
-      "duplicateInFile": "Phone {value} is also used on row {other}."
+      "duplicateInFile": "Phone {value} is also used on row {other}.",
+      "unknownSample": "No sample with ID {value} was found.",
+      "sampleHasResults": "Sample {value} already has results.",
+      "sampleNotInLab": "Sample {value} has not been received by the lab.",
+      "between": "Use a value from {min} to {max}.",
+      "texture": "Use a texture class from the template list.",
+      "date": "Use a date as YYYY-MM-DD.",
+      "duplicateSample": "This sample is already in row {row}."
     },
     "hints": {
       "fullName": "Farmer's full name.",
@@ -559,7 +571,23 @@
       "sizeHa": "Size in hectares, for example 1.5.",
       "latitude": "Decimal degrees, for example -7.6801. Optional.",
       "longitude": "Decimal degrees, for example 36.0312. Optional.",
-      "ownership": "owned, leased, family, communal or other. Default owned."
+      "ownership": "owned, leased, family, communal or other. Default owned.",
+      "sampleId": "Sample ID printed on the bag, for example HF-S-000001.",
+      "ph": "Soil pH in water, 2 to 11.",
+      "organicMatter": "Organic matter in percent.",
+      "nitrogen": "Total nitrogen in percent.",
+      "phosphorus": "Available phosphorus (Bray or Olsen) in mg/kg.",
+      "potassium": "Exchangeable potassium in cmol/kg.",
+      "calcium": "Exchangeable calcium in cmol/kg.",
+      "magnesium": "Exchangeable magnesium in cmol/kg.",
+      "cec": "Cation exchange capacity in cmol/kg.",
+      "ec": "Electrical conductivity in dS/m.",
+      "sulphur": "Sulphur in mg/kg.",
+      "zinc": "Zinc in mg/kg.",
+      "boron": "Boron in mg/kg.",
+      "texture": "Texture class, for example sandy_clay_loam.",
+      "analysedOn": "Date of analysis as YYYY-MM-DD.",
+      "labReference": "The lab's own reference number."
     },
     "template": {
       "instructions": "Instructions",
@@ -686,7 +714,8 @@
     "tabs": {
       "contacts": "Support contacts",
       "crops": "Crops",
-      "geography": "Wards and villages"
+      "geography": "Wards and villages",
+      "labs": "Laboratories"
     },
     "contactsTitle": "Support contacts",
     "contactsDescription": "Shown to farmers and field officers in the Android app.",
@@ -1204,6 +1233,599 @@
     },
     "footer": {
       "rights": "All rights reserved."
+    }
+  },
+  "labs": {
+    "search": "Search laboratories",
+    "add": "Add laboratory",
+    "edit": "Edit laboratory",
+    "empty": "No laboratories yet",
+    "nameTaken": "A laboratory with this name already exists.",
+    "noRegion": "No region",
+    "membersHint": "Lab technicians who receive and analyse samples for this laboratory.",
+    "noTechnicians": "No active users have the Lab technician role yet.",
+    "activeHint": "Inactive laboratories cannot receive new samples.",
+    "fields": {
+      "name": "Name",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "members": "Lab technicians",
+      "active": "Active"
+    }
+  },
+  "soil": {
+    "description": "Soil samples collected in the field and their progress through the lab.",
+    "labDescription": "Samples sent to the lab, waiting for results or for verification.",
+    "reportsDescription": "Approved soil test results for each farm.",
+    "count": "{count, plural, =0 {No samples} one {# sample} other {# samples}}",
+    "searchPlaceholder": "Search sample ID, farmer, farm or lab",
+    "add": "Add sample",
+    "addTitle": "Record a soil sample",
+    "addDescription": "Choose the farmer and farm, then record where and when the sample was taken.",
+    "created": "Sample {code} recorded",
+    "detailTitle": "Soil sample",
+    "notFound": "This sample was not found or you cannot see it.",
+    "selectFarmerFirst": "Choose a farmer first",
+    "selectFarm": "Choose a farm",
+    "noFarms": "This farmer has no farms yet.",
+    "selectLab": "Choose a laboratory",
+    "notesPlaceholder": "Field condition, previous crop, anything the lab should know",
+    "photoAlt": "Photo of the sampling site",
+    "from": "From date",
+    "to": "To date",
+    "importResults": "Import results",
+    "enterResults": "Enter results",
+    "editResults": "Edit results",
+    "saveResults": "Save results",
+    "resultsSaved": "Results saved for {code}",
+    "resultsMain": "Main parameters",
+    "resultsMicro": "Secondary and micronutrients (mg/kg)",
+    "noResults": "No results yet",
+    "noResultsHint": "Results appear here once the lab has entered them.",
+    "printReport": "Print report",
+    "sendBackReason": "Reason",
+    "archiveTitle": "Archive sample {code}?",
+    "archiveDescription": "The sample is hidden from lists. You can restore it later.",
+    "archived": "Sample archived",
+    "restoreTitle": "Restore sample {code}?",
+    "restoreDescription": "The sample appears in lists again.",
+    "restored": "Sample restored",
+    "tabs": {
+      "details": "Details",
+      "results": "Results",
+      "timeline": "Timeline",
+      "history": "History"
+    },
+    "fields": {
+      "sampleId": "Sample ID",
+      "farmer": "Farmer",
+      "farm": "Farm",
+      "crop": "Crop",
+      "sampledOn": "Sampled on",
+      "depth": "Depth",
+      "depthCm": "Depth (cm)",
+      "lab": "Laboratory",
+      "status": "Status",
+      "collectedBy": "Collected by",
+      "notes": "Notes",
+      "note": "Note",
+      "analysedOn": "Analysed on",
+      "labReference": "Lab reference",
+      "methodNotes": "Method notes",
+      "texture": "Texture",
+      "cec": "CEC"
+    },
+    "status": {
+      "collected": "Collected",
+      "dispatched": "Sent to lab",
+      "received": "Received by lab",
+      "in_analysis": "In analysis",
+      "results_uploaded": "Results entered",
+      "verified": "Verified",
+      "approved": "Approved"
+    },
+    "moves": {
+      "dispatch": {
+        "title": "Send {code} to the lab",
+        "description": "Choose the laboratory that will analyse this sample.",
+        "action": "Send to lab"
+      },
+      "recall": {
+        "title": "Recall {code}",
+        "description": "The sample returns to Collected and can be sent to another lab.",
+        "action": "Recall"
+      },
+      "receive": {
+        "title": "Receive {code}",
+        "description": "Confirm the sample bag has arrived at the lab.",
+        "action": "Mark received"
+      },
+      "start": {
+        "title": "Start analysis of {code}",
+        "description": "The sample moves to In analysis.",
+        "action": "Start analysis"
+      },
+      "verify": {
+        "title": "Verify results of {code}",
+        "description": "Confirm the entered results match the lab sheet.",
+        "action": "Verify"
+      },
+      "approve": {
+        "title": "Approve results of {code}",
+        "description": "Approved results appear in the soil report and can be used for recommendations.",
+        "action": "Approve"
+      },
+      "sendBack": {
+        "title": "Send {code} back to the lab",
+        "description": "The results return to the lab for correction. Say what needs correcting.",
+        "action": "Send back"
+      }
+    },
+    "moved": {
+      "dispatch": "{code} sent to the lab",
+      "recall": "{code} recalled",
+      "receive": "{code} received",
+      "start": "Analysis of {code} started",
+      "verify": "Results of {code} verified",
+      "approve": "Results of {code} approved",
+      "sendBack": "{code} sent back to the lab"
+    },
+    "empty": {
+      "samples": {
+        "title": "No soil samples yet",
+        "description": "Samples recorded on the web or the Android app appear here."
+      },
+      "lab": {
+        "title": "Nothing in the lab",
+        "description": "Samples appear here once they are sent to a laboratory."
+      },
+      "reports": {
+        "title": "No approved reports yet",
+        "description": "Reports appear here once results are approved."
+      }
+    },
+    "params": {
+      "ph": "pH",
+      "organic_matter": "Organic matter",
+      "nitrogen": "Nitrogen",
+      "phosphorus": "Phosphorus",
+      "potassium": "Potassium",
+      "calcium": "Calcium",
+      "magnesium": "Magnesium",
+      "sulphur": "Sulphur",
+      "zinc": "Zinc",
+      "boron": "Boron",
+      "ec": "Salinity (EC)"
+    },
+    "resultFields": {
+      "ph": "pH",
+      "organic_matter_pct": "Organic matter (%)",
+      "nitrogen_pct": "Total nitrogen (%)",
+      "phosphorus_mgkg": "Phosphorus (mg/kg)",
+      "potassium_cmolkg": "Potassium (cmol/kg)",
+      "calcium_cmolkg": "Calcium (cmol/kg)",
+      "magnesium_cmolkg": "Magnesium (cmol/kg)",
+      "cec_cmolkg": "CEC (cmol/kg)",
+      "ec_dsm": "EC (dS/m)"
+    },
+    "micro": {
+      "s": "Sulphur",
+      "zn": "Zinc",
+      "b": "Boron",
+      "cu": "Copper",
+      "fe": "Iron",
+      "mn": "Manganese"
+    },
+    "texture": {
+      "sand": "Sand",
+      "loamy_sand": "Loamy sand",
+      "sandy_loam": "Sandy loam",
+      "loam": "Loam",
+      "silt_loam": "Silt loam",
+      "silt": "Silt",
+      "sandy_clay_loam": "Sandy clay loam",
+      "clay_loam": "Clay loam",
+      "silty_clay_loam": "Silty clay loam",
+      "sandy_clay": "Sandy clay",
+      "silty_clay": "Silty clay",
+      "clay": "Clay"
+    },
+    "class": {
+      "deficient": "Deficient",
+      "low": "Low",
+      "optimal": "Optimal",
+      "high": "High"
+    },
+    "report": {
+      "summary": "For {crop}: {short} parameters below the optimal range, {optimal} optimal, {high} high.",
+      "noRequirements": "No crop requirements are set for {crop}, so values are shown without a rating.",
+      "parameter": "Parameter",
+      "value": "Value",
+      "optimalRange": "Optimal range",
+      "class": "Rating"
+    },
+    "print": {
+      "title": "Soil test report",
+      "print": "Print or save as PDF",
+      "issued": "Issued {date}",
+      "notAvailable": "This report is not available. Only approved samples can be printed.",
+      "footer": "Ratings compare each value with the crop requirements set by the Hyalosustainers agronomy team. Keep this report with your farm records."
+    }
+  },
+  "reqs": {
+    "description": "Soil thresholds and apply rates for each crop, used by the fertilizer calculator.",
+    "searchPlaceholder": "Search crop, parameter or notes",
+    "add": "Add requirement",
+    "addTitle": "Add crop requirement",
+    "editTitle": "Edit crop requirement",
+    "formDescription": "Values are compared with soil results to rate each parameter and size the dose.",
+    "duplicate": "This crop already has a requirement for this parameter.",
+    "thresholds": "Thresholds",
+    "thresholdsHint": "Below deficient is Deficient, between deficient and the minimum is Low, above the maximum is High.",
+    "applyRates": "Apply rates (kg/ha)",
+    "applyHint": "Nutrient to apply for each rating. Leave the nutrient empty for advice-only parameters.",
+    "adviceOnly": "Advice only",
+    "confirmed": "Confirmed",
+    "unconfirmed": "Starting value",
+    "deleteTitle": "Delete this requirement?",
+    "deleteDescription": "The calculator will no longer rate this parameter for the crop.",
+    "deleted": "Requirement deleted",
+    "emptyTitle": "No crop requirements yet",
+    "emptyDescription": "Add thresholds for each crop so soil results can be rated.",
+    "tabs": {
+      "requirements": "Requirements",
+      "products": "Products"
+    },
+    "fields": {
+      "parameter": "Parameter",
+      "unit": "Unit",
+      "deficientBelow": "Deficient below",
+      "optimalMin": "Optimal minimum",
+      "optimalMax": "Optimal maximum",
+      "applyNutrient": "Nutrient",
+      "applyRates": "Apply rates",
+      "thresholds": "Thresholds",
+      "review": "Review",
+      "notes": "Notes"
+    }
+  },
+  "products": {
+    "searchPlaceholder": "Search product or brand",
+    "add": "Add product",
+    "addTitle": "Add product",
+    "editTitle": "Edit product",
+    "formDescription": "Products the calculator may recommend. Preferred products are chosen first.",
+    "duplicate": "A product with this name already exists.",
+    "compositionHint": "Nutrient content in percent, as on the bag.",
+    "preferred": "Preferred",
+    "preferredHint": "Chosen before other products with the same nutrient.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "activeHint": "Inactive products are never recommended.",
+    "archiveTitle": "Deactivate {name}?",
+    "archiveDescription": "The calculator stops recommending this product. Existing recommendations keep it.",
+    "archived": "Product deactivated",
+    "restoreTitle": "Activate {name}?",
+    "restoreDescription": "The calculator may recommend this product again.",
+    "restored": "Product activated",
+    "emptyTitle": "No products yet",
+    "emptyDescription": "Add the fertilizers, foliars and lime the calculator may recommend.",
+    "fields": {
+      "name": "Name",
+      "brand": "Brand",
+      "kind": "Type",
+      "stage": "Stage",
+      "unit": "Unit",
+      "packSize": "Pack size",
+      "foliarRate": "Foliar rate per ha",
+      "composition": "Composition",
+      "preferred": "Preferred",
+      "active": "Active",
+      "notes": "Notes"
+    },
+    "kinds": {
+      "fertilizer": "Fertilizer",
+      "foliar": "Foliar",
+      "lime": "Lime",
+      "organic": "Organic"
+    },
+    "stages": {
+      "pre_planting": "Before planting",
+      "planting": "At planting",
+      "top_dressing": "Top dressing",
+      "foliar": "Foliar spray"
+    },
+    "nutrients": {
+      "n": "N",
+      "p2o5": "P2O5",
+      "k2o": "K2O",
+      "ca": "Ca",
+      "mg": "Mg",
+      "s": "S",
+      "zn": "Zn",
+      "b": "B",
+      "caco3": "CaCO3"
+    }
+  },
+  "recs": {
+    "description": "Fertilizer plans from approved soil results, reviewed by an agronomist before farmers see them.",
+    "count": "{count, plural, =0 {No recommendations} one {# recommendation} other {# recommendations}}",
+    "searchPlaceholder": "Search recommendation ID, farmer or sample",
+    "detailTitle": "Recommendation",
+    "notFound": "This recommendation was not found or you cannot see it.",
+    "generate": "Generate recommendation",
+    "generateTitle": "Generate a recommendation",
+    "generateDescription": "The calculator sizes the plan from the approved soil results. An agronomist reviews it before the farmer sees it.",
+    "generateHint": "Area and planting date set the quantities and the calendar.",
+    "generating": "Calculating the plan",
+    "generated": "Recommendation {code} created for review",
+    "aiOff": "AI explanations are not configured, so the standard explanation was used.",
+    "aiFailed": "The AI explanation was not available, so the standard explanation was used.",
+    "selectSample": "Choose an approved sample",
+    "noApprovedSamples": "No approved samples are available.",
+    "noItems": "The soil needs no fertilizer for this crop.",
+    "needs": "Nutrient needs",
+    "done": "Done",
+    "dayOffset": "{days, plural, =0 {Planting day} other {Day #}}",
+    "soilSnapshot": "Soil results of {code} when the plan was made",
+    "explanationAi": "Drafted with AI from the plan figures and reviewed by an agronomist.",
+    "explanationTemplate": "Standard explanation built from the plan figures.",
+    "editTitle": "Edit plan",
+    "editPlanHint": "Change rates, timing or the explanation. Totals follow the farm area.",
+    "changedFields": "Changed: {fields}",
+    "decisionNote": "Note",
+    "rejectReason": "Reason",
+    "warningsTitle": "Points to check",
+    "archiveTitle": "Archive recommendation {code}?",
+    "archiveDescription": "It is hidden from lists and from the farmer. You can restore it later.",
+    "archived": "Recommendation archived",
+    "restoreTitle": "Restore recommendation {code}?",
+    "restoreDescription": "It appears in lists again.",
+    "restored": "Recommendation restored",
+    "emptyTitle": "No recommendations yet",
+    "emptyDescription": "Generate one from an approved soil sample.",
+    "tabs": {
+      "plan": "Plan",
+      "calendar": "Calendar",
+      "explanation": "Explanation",
+      "soil": "Soil",
+      "reviews": "Reviews"
+    },
+    "fields": {
+      "recId": "Recommendation ID",
+      "sample": "Soil sample",
+      "areaHa": "Area (ha)",
+      "plantingDate": "Planting date",
+      "language": "Farmer language",
+      "items": "Products",
+      "status": "Status",
+      "approvedBy": "Approved by",
+      "approvedAt": "Approved on",
+      "product": "Product",
+      "when": "When",
+      "perHa": "Per ha",
+      "total": "Total",
+      "ratePerHa": "Rate ({unit}/ha)",
+      "dayOffset": "Day from planting",
+      "explanation": "Explanation",
+      "note": "Note"
+    },
+    "status": {
+      "draft": "Draft",
+      "in_review": "In review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "ai": {
+      "ok": "AI explanation",
+      "fallback": "Standard explanation",
+      "error": "Standard explanation"
+    },
+    "reviewActions": {
+      "generated": "Generated",
+      "edited": "Edited",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "reopened": "Reopened"
+    },
+    "decisions": {
+      "approved": {
+        "title": "Approve {code}?",
+        "description": "The farmer will see this plan and its calendar in the app.",
+        "action": "Approve"
+      },
+      "rejected": {
+        "title": "Reject {code}?",
+        "description": "The plan is not shown to the farmer. Say why it was rejected.",
+        "action": "Reject"
+      },
+      "reopened": {
+        "title": "Reopen {code}?",
+        "description": "The plan returns to review and is hidden from the farmer until approved again.",
+        "action": "Reopen"
+      }
+    },
+    "decided": {
+      "approved": "{code} approved",
+      "rejected": "{code} rejected",
+      "reopened": "{code} reopened"
+    },
+    "methods": {
+      "broadcast_incorporate": "Broadcast and work into the soil",
+      "band_at_planting": "In the planting hole or furrow",
+      "side_dress": "Beside the plants",
+      "foliar_spray": "Leaf spray"
+    },
+    "nutrients": {
+      "n": "Nitrogen",
+      "p2o5": "Phosphate",
+      "k2o": "Potash",
+      "ca": "Calcium",
+      "mg": "Magnesium",
+      "s": "Sulphur",
+      "zn": "Zinc",
+      "b": "Boron",
+      "lime": "Lime"
+    },
+    "warnings": {
+      "high": "{parameter} is high. Avoid adding more.",
+      "noProduct": "No active product supplies {nutrient}.",
+      "unmet": "{nutrient} need is not fully covered."
+    },
+    "template": {
+      "intro": "This plan is for {crop} on {area} ha, based on your soil test.",
+      "findingsShort": "Your soil is short of {list}.",
+      "findingsNone": "Your soil has enough of the main nutrients for {crop}.",
+      "findingsHigh": "Your soil already has a lot of {list}, so no more is added.",
+      "noPlan": "No fertilizer is needed this season. Keep adding manure or crop residues to protect the soil.",
+      "planIntro": "What to apply:",
+      "item": "- {when}: {product}, {rate} {unit} per ha ({total} {unit} for your farm).",
+      "packs": "About {packs, plural, one {# bag} other {# bags}}.",
+      "packsL": "About {packs, plural, one {# container} other {# containers}}.",
+      "unmet": "The available products do not fully cover {list}. Ask your extension officer for advice.",
+      "tips": "Apply fertilizer on moist soil, keep it a hand width from the stems, and cover it with soil. Wear gloves and wash your hands afterwards.",
+      "activity": "{stage}: apply {product} at {rate} {unit}/ha ({total} {unit} in total)",
+      "when": {
+        "before": "{days} days before planting",
+        "at": "At planting",
+        "after": "{days} days after planting"
+      },
+      "method": {
+        "broadcast_incorporate": "Spread evenly and mix into the soil.",
+        "band_at_planting": "Place in the planting hole or furrow and cover with soil before the seed.",
+        "side_dress": "Place beside the plants and cover with soil.",
+        "foliar_spray": "Mix with clean water and spray on the leaves in the morning or evening."
+      }
+    }
+  },
+  "library": {
+    "description": "Pests, diseases and nutrient deficiencies with guidance in English and Swahili.",
+    "count": "{count, plural, =0 {No entries} one {# entry} other {# entries}}",
+    "searchPlaceholder": "Search name or code",
+    "add": "Add entry",
+    "addTitle": "Add library entry",
+    "editTitle": "Edit library entry",
+    "detailTitle": "Library entry",
+    "formDescription": "The AI diagnosis can only answer with active entries from this library.",
+    "duplicate": "An entry with this code already exists.",
+    "codeHint": "Short code, for example fall_armyworm. It cannot be changed later.",
+    "cropsHint": "Leave empty if it affects all crops.",
+    "allCrops": "All crops",
+    "activeHint": "Inactive entries are not offered to the AI or to reviewers.",
+    "noPesticides": "No registered pesticides are linked to this entry.",
+    "emptyTitle": "The library is empty",
+    "emptyDescription": "Add pests, diseases and deficiencies so scans can be diagnosed.",
+    "fields": {
+      "code": "Code",
+      "kind": "Type",
+      "name": "Name",
+      "nameEn": "Name (English)",
+      "nameSw": "Name (Swahili)",
+      "scientificName": "Scientific name",
+      "crops": "Crops",
+      "symptomsEn": "Symptoms (English)",
+      "symptomsSw": "Symptoms (Swahili)",
+      "preventionEn": "Prevention (English)",
+      "preventionSw": "Prevention (Swahili)",
+      "controlEn": "Control (English)",
+      "controlSw": "Control (Swahili)",
+      "active": "Active"
+    },
+    "kinds": {
+      "pest": "Pest",
+      "disease": "Disease",
+      "deficiency": "Deficiency"
+    },
+    "sections": {
+      "symptoms": "Symptoms",
+      "prevention": "Prevention",
+      "control": "Control",
+      "pesticides": "Registered pesticides"
+    }
+  },
+  "pesticides": {
+    "description": "Registered pesticides, their safety intervals and what they control.",
+    "count": "{count, plural, =0 {No pesticides} one {# pesticide} other {# pesticides}}",
+    "searchPlaceholder": "Search name, active ingredient or registration number",
+    "add": "Add pesticide",
+    "addTitle": "Add pesticide",
+    "editTitle": "Edit pesticide",
+    "formDescription": "Only list products registered for use in Tanzania.",
+    "duplicate": "A pesticide with this name already exists.",
+    "registrationHint": "TPHPA registration number.",
+    "ratePlaceholder": "For example 20 ml per 20 l knapsack",
+    "phiHint": "Days between the last spray and harvest.",
+    "reiHint": "Hours before people may re-enter the field.",
+    "phiShort": "harvest {days} days after spraying",
+    "whoUnknown": "Not set",
+    "activeHint": "Inactive pesticides are not shown with diagnoses.",
+    "selectTargets": "Choose pests, diseases or deficiencies",
+    "targetsSelected": "{count, plural, one {# selected} other {# selected}}",
+    "emptyTitle": "No pesticides yet",
+    "emptyDescription": "Add registered products and link them to library entries.",
+    "fields": {
+      "name": "Product name",
+      "activeIngredient": "Active ingredient",
+      "formulation": "Formulation",
+      "registrationNo": "Registration number",
+      "rate": "Rate",
+      "phiDays": "Pre-harvest interval (days)",
+      "reiHours": "Re-entry interval (hours)",
+      "whoClass": "WHO hazard class",
+      "targets": "Controls",
+      "active": "Active",
+      "notes": "Notes"
+    },
+    "who": {
+      "Ia": "Ia - Extremely hazardous",
+      "Ib": "Ib - Highly hazardous",
+      "II": "II - Moderately hazardous",
+      "III": "III - Slightly hazardous",
+      "U": "U - Unlikely to be hazardous"
+    }
+  },
+  "scans": {
+    "title": "Pest scan",
+    "description": "Photos from the field, diagnosed by AI and confirmed by an agronomist.",
+    "count": "{count, plural, =0 {No scans} one {# scan} other {# scans}}",
+    "searchPlaceholder": "Search scan ID, farmer or diagnosis",
+    "photoAlt": "Photo of the affected crop",
+    "noPhoto": "This scan has no photo yet.",
+    "aiCandidates": "AI suggestions",
+    "aiNotRun": "The AI diagnosis was not available. Choose the diagnosis yourself.",
+    "noMatch": "The AI found no match in the library.",
+    "runAi": "Run AI diagnosis",
+    "runAiAgain": "Run AI again",
+    "aiDone": "Diagnosis updated",
+    "aiUnavailable": "The AI diagnosis is not available. The scan is waiting for an agronomist.",
+    "reviewTitle": "Your diagnosis",
+    "otherEntry": "Diagnosis",
+    "otherEntryHint": "Pick a suggestion above or any entry from the library.",
+    "chooseEntry": "Choose a library entry",
+    "confirm": "Confirm diagnosis",
+    "correct": "Save correction",
+    "reviewed": "Scan reviewed",
+    "emptyTitle": "No scans yet",
+    "emptyDescription": "Scans taken with the Android app appear here.",
+    "fields": {
+      "scanId": "Scan ID",
+      "diagnosis": "Diagnosis",
+      "aiResult": "AI result",
+      "confidence": "Confidence",
+      "finalDiagnosis": "Final diagnosis",
+      "status": "Status",
+      "createdBy": "Scanned by",
+      "notes": "Notes",
+      "reviewedBy": "Reviewed by",
+      "reviewNote": "Review note"
+    },
+    "statuses": {
+      "pending": "Waiting for AI",
+      "diagnosed": "Diagnosed",
+      "needs_review": "Needs review",
+      "confirmed": "Confirmed",
+      "corrected": "Corrected"
     }
   }
 }

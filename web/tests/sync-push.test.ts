@@ -19,7 +19,7 @@ const definition = {
 
 /** In-memory store that behaves like the database for the cases tested. */
 function memoryStore(opts: { forbidUpdates?: boolean } = {}) {
-  const tables: Record<StoreTable, StoredRow[]> = { farmers: [], farm_plots: [], farm_photos: [], survey_responses: [] };
+  const tables: Record<StoreTable, StoredRow[]> = { farmers: [], farm_plots: [], farm_photos: [], survey_responses: [], soil_samples: [], pest_scans: [] };
   let seq = 0;
   const uuid = () => `00000000-0000-4000-8000-${String(++seq).padStart(12, "0")}`;
   const statusCalls: string[] = [];
@@ -36,6 +36,7 @@ function memoryStore(opts: { forbidUpdates?: boolean } = {}) {
       }
       const created: StoredRow = { ...row, id: uuid(), updated_at: "2026-12-05T08:00:00.000Z" };
       if (table === "farmers") created.code = `HF-F-${String(tables.farmers.length + 1).padStart(6, "0")}`;
+      if (table === "pest_scans") created.code = `HF-P-${String(tables.pest_scans.length + 1).padStart(6, "0")}`;
       if (table === "survey_responses") created.validation_status = "pending";
       tables[table].push(created);
       return { row: created, error: null };
@@ -52,6 +53,10 @@ function memoryStore(opts: { forbidUpdates?: boolean } = {}) {
     },
     async setAssignmentStatus(id, status) {
       statusCalls.push(`${id}:${status}`);
+      return null;
+    },
+    async setCalendarDone(id, done) {
+      statusCalls.push(`${id}:${done ? "done" : "open"}`);
       return null;
     },
   };
@@ -225,4 +230,46 @@ test("assignment status changes go through the status action", async () => {
   ]);
   assert.equal(results[0].status, "applied");
   assert.deepEqual(statusCalls, [`${A}:completed`]);
+});
+
+test("a soil sample and a pest scan from the field sync with their photo paths", async () => {
+  const { store, tables } = memoryStore();
+  const S1 = "44444444-4444-4444-8444-444444444444";
+  const C1 = "55555555-5555-4555-8555-555555555555";
+  const items: PushItem[] = [
+    farmer(),
+    { item_id: "i2", client_ts: ts, table: "farm_plots", op: "insert", client_uuid: P1, payload: { farmer: { client_uuid: F1 }, size_ha: 1.5 } },
+    { item_id: "i3", client_ts: ts, table: "soil_samples", op: "insert", client_uuid: S1, payload: { farm: { client_uuid: P1 }, sampled_on: "2026-12-04", depth_cm: 20, has_photo: true } },
+    { item_id: "i4", client_ts: ts, table: "pest_scans", op: "insert", client_uuid: C1, payload: { farmer: { client_uuid: F1 }, crop: "maize", has_photo: true } },
+  ];
+  const { results } = await processPush(store, items);
+  assert.deepEqual(results.map((r) => r.status), ["applied", "applied", "applied", "applied"]);
+  assert.deepEqual(results[2].upload, { bucket: "soil-photos", path: `${S1}/site.jpg` });
+  assert.equal(tables.soil_samples[0].farm_id, tables.farm_plots[0].id);
+  assert.deepEqual(results[3].upload, { bucket: "pest-scans", path: `${C1}/photo.jpg` });
+  assert.equal(results[3].code, "HF-P-000001");
+  assert.equal(tables.pest_scans[0].farmer_id, tables.farmers[0].id);
+
+  const again = await processPush(store, [items[3]]);
+  assert.equal(again.results[0].status, "duplicate");
+  assert.equal(tables.pest_scans.length, 1);
+});
+
+test("a sample with a bad date is rejected with the field", async () => {
+  const { store } = memoryStore();
+  const { results } = await processPush(store, [
+    { item_id: "i1", client_ts: ts, table: "soil_samples", op: "insert", client_uuid: R1, payload: { farm: { id: P1 }, sampled_on: "04/12/2026" } },
+  ]);
+  assert.equal(results[0].status, "rejected");
+  assert.equal(results[0].reject?.code, "validation");
+  assert.ok(results[0].reject?.fields?.sampled_on);
+});
+
+test("calendar ticks go through set_calendar_done", async () => {
+  const { store, statusCalls } = memoryStore();
+  const { results } = await processPush(store, [
+    { item_id: "i1", client_ts: ts, table: "application_calendar", op: "done", target: { id: R1 }, done: true, done_at: ts },
+  ]);
+  assert.equal(results[0].status, "applied");
+  assert.deepEqual(statusCalls, [`${R1}:done`]);
 });

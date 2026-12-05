@@ -6,7 +6,11 @@ import {
   type PullAssignment,
   type PullFarm,
   type PullFarmer,
+  type PullLibraryEntry,
   type PullPayload,
+  type PullRecommendation,
+  type PullSample,
+  type PullScan,
   type PullReference,
   type PullResponse,
   type PullSurvey,
@@ -176,13 +180,133 @@ export async function GET(request: NextRequest) {
     };
   }
 
+  // Soil samples the user may see; results only once approved ----------------
+  let samplesQ = db
+    .from("soil_samples")
+    .select("id, client_uuid, sample_code, farm_id, farmer_id, sampled_on, depth_cm, status, updated_at, labs(name)")
+    .is("deleted_at", null)
+    .order("updated_at")
+    .limit(LIMIT);
+  if (since) samplesQ = samplesQ.gt("updated_at", since);
+  const sampleRows = await samplesQ;
+  if (sampleRows.error) return apiError(500, "server_error", sampleRows.error.message);
+  if ((sampleRows.data?.length ?? 0) >= LIMIT) truncated = true;
+  const approvedIds = (sampleRows.data ?? []).filter((r) => r.status === "approved").map((r) => r.id);
+  const results = approvedIds.length
+    ? await db
+        .from("soil_results")
+        .select("sample_id, ph, organic_matter_pct, nitrogen_pct, phosphorus_mgkg, potassium_cmolkg, calcium_cmolkg, magnesium_cmolkg, cec_cmolkg, ec_dsm, texture, analysed_on")
+        .in("sample_id", approvedIds)
+    : { data: [], error: null };
+  if (results.error) return apiError(500, "server_error", results.error.message);
+  const resultBySample = new Map((results.data ?? []).map((r) => [r.sample_id, r]));
+  const samples: PullSample[] = (sampleRows.data ?? []).map((r) => {
+    const res = resultBySample.get(r.id);
+    const { sample_id: _sampleId, ...values } = res ?? { sample_id: null };
+    return {
+      id: r.id,
+      client_uuid: r.client_uuid,
+      sample_code: r.sample_code,
+      farm_id: r.farm_id,
+      farmer_id: r.farmer_id,
+      sampled_on: r.sampled_on,
+      depth_cm: r.depth_cm,
+      status: r.status,
+      lab_name: r.labs?.name ?? null,
+      updated_at: r.updated_at,
+      result: res ? (Object.fromEntries(Object.entries(values).map(([k, v]) => [k, typeof v === "number" || v === null ? v : String(v)])) as PullSample["result"]) : null,
+    };
+  });
+
+  // Approved recommendations with their plan and calendar -------------------
+  let recsQ = db
+    .from("recommendations")
+    .select("id, rec_code, farmer_id, farm_id, sample_id, crop, area_ha, planting_date, language, explanation, approved_at, updated_at")
+    .eq("status", "approved")
+    .is("deleted_at", null)
+    .order("updated_at")
+    .limit(LIMIT);
+  if (since) recsQ = recsQ.gt("updated_at", since);
+  const [recRows, recIds] = await Promise.all([
+    recsQ,
+    db.from("recommendations").select("id").eq("status", "approved").is("deleted_at", null).limit(ID_LIMIT),
+  ]);
+  if (recRows.error || recIds.error) return apiError(500, "server_error", (recRows.error ?? recIds.error)!.message);
+  const changedRecIds = (recRows.data ?? []).map((r) => r.id);
+  const [items, calendar] = changedRecIds.length
+    ? await Promise.all([
+        db
+          .from("recommendation_items")
+          .select("id, recommendation_id, product_name, stage, day_offset, rate_per_ha, unit, total_quantity, method")
+          .in("recommendation_id", changedRecIds)
+          .order("position"),
+        db.from("application_calendar").select("id, recommendation_id, due_on, activity, done_at").in("recommendation_id", changedRecIds).order("due_on"),
+      ])
+    : [
+        { data: [], error: null },
+        { data: [], error: null },
+      ];
+  if (items.error || calendar.error) return apiError(500, "server_error", (items.error ?? calendar.error)!.message);
+  const recommendations: PullRecommendation[] = (recRows.data ?? []).map((r) => ({
+    ...r,
+    area_ha: Number(r.area_ha),
+    language: r.language as PullRecommendation["language"],
+    items: (items.data ?? [])
+      .filter((i) => i.recommendation_id === r.id)
+      .map(({ recommendation_id: _rec, ...i }) => ({ ...i, rate_per_ha: Number(i.rate_per_ha), total_quantity: Number(i.total_quantity) })),
+    calendar: (calendar.data ?? []).filter((c) => c.recommendation_id === r.id).map(({ recommendation_id: _rec, ...c }) => c),
+  }));
+
+  // Pest scans: an officer gets the scans they took; a farmer gets their own.
+  let scansQ = db
+    .from("pest_scans_list")
+    .select("id, client_uuid, scan_code, farmer_id, crop, status, ai_status, confidence, top_code, final_code, review_note, created_at, updated_at")
+    .is("deleted_at", null)
+    .order("updated_at")
+    .limit(LIMIT);
+  if (officer) scansQ = scansQ.eq("created_by", ctx.user.id);
+  if (since) scansQ = scansQ.gt("updated_at", since);
+  const scanRows = await scansQ;
+  if (scanRows.error) return apiError(500, "server_error", scanRows.error.message);
+  const scans = (scanRows.data ?? []).map((r) => ({ ...r, confidence: r.confidence === null ? null : Number(r.confidence) })) as PullScan[];
+
+  // Pest library with its pesticides, when any of it changed.
+  let library: PullLibraryEntry[] | null = null;
+  const libraryChanged = async () => {
+    if (!since) return true;
+    const checks = await Promise.all(
+      (["pest_library", "pesticides"] as const).map((t) => db.from(t).select("updated_at", { count: "exact", head: true }).gt("updated_at", since)),
+    );
+    return checks.some((c) => (c.count ?? 0) > 0);
+  };
+  if (await libraryChanged()) {
+    const { data, error } = await db
+      .from("pest_library")
+      .select(
+        "code, kind, name_en, name_sw, crops, symptoms_en, symptoms_sw, prevention_en, prevention_sw, control_en, control_sw, pesticide_targets(pesticides(name, active_ingredient, rate, phi_days, is_active))",
+      )
+      .eq("is_active", true)
+      .order("name_en");
+    if (error) return apiError(500, "server_error", error.message);
+    library = (data ?? []).map(({ pesticide_targets, ...l }) => ({
+      ...l,
+      pesticides: pesticide_targets.flatMap((t) =>
+        t.pesticides && t.pesticides.is_active
+          ? [{ name: t.pesticides.name, active_ingredient: t.pesticides.active_ingredient, rate: t.pesticides.rate, phi_days: t.pesticides.phi_days }]
+          : [],
+      ),
+    }));
+  }
+
+  // A truncated pull continues from the earliest last row among the full lists.
+  const cutoffs = [farmers.data, farms.data, sampleRows.data]
+    .filter((rows) => (rows?.length ?? 0) >= LIMIT)
+    .map((rows) => rows!.at(-1)!.updated_at as string)
+    .sort();
   const body: PullPayload = {
     protocol: SYNC_PROTOCOL_VERSION,
     server_time: serverTime.toISOString(),
-    // Truncated pulls continue from the last row returned.
-    next_since: truncated
-      ? (farmers.data?.at(-1)?.updated_at ?? farms.data?.at(-1)?.updated_at ?? serverTime.toISOString())
-      : serverTime.toISOString(),
+    next_since: truncated && cutoffs.length ? cutoffs[0] : serverTime.toISOString(),
     full: !since,
     truncated,
     farmers: (farmers.data ?? []) as PullFarmer[],
@@ -193,6 +317,11 @@ export async function GET(request: NextRequest) {
     surveys,
     responses: (responses.data ?? []) as PullResponse[],
     reference,
+    samples,
+    recommendations,
+    recommendation_ids: (recIds.data ?? []).map((r) => r.id),
+    scans,
+    library,
   };
   return NextResponse.json(body);
 }

@@ -2,7 +2,12 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { StoreTable, StoredRow, SyncStore } from "./push";
 
-const CODE_COLUMN: Partial<Record<StoreTable, string>> = { farmers: "farmer_code", farm_plots: "farm_code" };
+const CODE_COLUMN: Partial<Record<StoreTable, string>> = {
+  farmers: "farmer_code",
+  farm_plots: "farm_code",
+  soil_samples: "sample_code",
+  pest_scans: "scan_code",
+};
 
 function withCode(table: StoreTable, row: Record<string, unknown> | null): StoredRow | null {
   if (!row) return null;
@@ -38,6 +43,10 @@ export function supabaseStore(db: SupabaseClient): SyncStore {
     },
     async setAssignmentStatus(id, status) {
       const { error } = await db.rpc("set_assignment_status", { p_assignment_id: id, p_status: status });
+      return error ? { code: error.code, message: error.message } : null;
+    },
+    async setCalendarDone(id, done, at) {
+      const { error } = await db.rpc("set_calendar_done", { p_entry_id: id, p_done: done, p_at: at ?? undefined });
       return error ? { code: error.code, message: error.message } : null;
     },
   };

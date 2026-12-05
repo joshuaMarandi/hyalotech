@@ -7,7 +7,7 @@ import { z } from "zod";
 import { allQuestions, isMedia, parseDefinition, validateAnswers, type Answers } from "../survey/logic.ts";
 import type { PushItem, PushResult, Ref, RejectCode } from "./contract.ts";
 
-export type StoreTable = "farmers" | "farm_plots" | "farm_photos" | "survey_responses";
+export type StoreTable = "farmers" | "farm_plots" | "farm_photos" | "survey_responses" | "soil_samples" | "pest_scans";
 
 export type StoredRow = { id: string; code?: string | null; updated_at?: string | null; [key: string]: unknown };
 
@@ -24,6 +24,7 @@ export interface SyncStore {
   update(table: StoreTable, id: string, patch: Record<string, unknown>): Promise<StoreResult>;
   surveyVersion(versionId: string): Promise<{ definition: unknown; published: boolean } | null>;
   setAssignmentStatus(id: string, status: string): Promise<StoreError | null>;
+  setCalendarDone(id: string, done: boolean, at: string | null): Promise<StoreError | null>;
 }
 
 export type SyncEvent = {
@@ -83,6 +84,29 @@ const farmPhoto = z.object({
   lat: z.number().min(-90).max(90).nullable().optional(),
   lng: z.number().min(-180).max(180).nullable().optional(),
   taken_at: z.string().datetime({ offset: true }).nullable().optional(),
+});
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const notes = z.string().trim().max(1000).nullable().optional();
+
+const soilSample = z.object({
+  farm: ref,
+  sampled_on: isoDate,
+  depth_cm: z.number().int().min(1).max(200).nullable().optional(),
+  lat,
+  lng,
+  notes,
+  has_photo: z.boolean().optional(),
+});
+
+const pestScan = z.object({
+  farmer: ref,
+  farm: ref.nullable().optional(),
+  crop: z.string().regex(/^[a-z_]+$/).nullable().optional(),
+  lat,
+  lng,
+  notes,
+  has_photo: z.boolean(),
 });
 
 const responseFields = {
@@ -213,7 +237,7 @@ export async function processPush(store: SyncStore, items: PushItem[]): Promise<
 
   for (const item of items) {
     const clientUuid = "client_uuid" in item ? item.client_uuid : (item.target as Ref).client_uuid ?? null;
-    const operation = item.op;
+    const operation = item.op === "done" ? "status" : item.op;
     let result: PushResult;
     try {
       result = await (async (): Promise<PushResult> => {
@@ -327,6 +351,54 @@ export async function processPush(store: SyncStore, items: PushItem[]): Promise<
             parse(z.object({ id }), it.target);
             parse(z.enum(["in_progress", "completed"]), it.status);
             const error = await store.setAssignmentStatus(it.target.id, it.status);
+            if (error) throw rejectFromStore(error);
+            return { item_id: it.item_id, status: "applied", server_id: it.target.id };
+          }
+          case "soil_samples:insert": {
+            const it = item as Extract<PushItem, { table: "soil_samples"; op: "insert" }>;
+            const p = parse(soilSample, it.payload);
+            const farmId = await resolve("farm_plots", p.farm);
+            const path = p.has_photo ? `${it.client_uuid}/site.jpg` : null;
+            const { row, duplicate } = await insertOnce(
+              "soil_samples",
+              it.client_uuid,
+              dropUndefined({ ...omit(p, "farm", "has_photo"), farm_id: farmId, photo_path: path ?? undefined }),
+            );
+            const stored = (row.photo_path as string | null) ?? path;
+            return {
+              item_id: it.item_id,
+              status: duplicate ? "duplicate" : "applied",
+              server_id: row.id,
+              code: row.code ?? undefined,
+              upload: stored ? { bucket: "soil-photos", path: stored } : undefined,
+            };
+          }
+          case "pest_scans:insert": {
+            const it = item as Extract<PushItem, { table: "pest_scans"; op: "insert" }>;
+            const p = parse(pestScan, it.payload);
+            const farmerId = await resolve("farmers", p.farmer);
+            const farmId = await resolve("farm_plots", p.farm);
+            const path = p.has_photo ? `${it.client_uuid}/photo.jpg` : null;
+            const { row, duplicate } = await insertOnce(
+              "pest_scans",
+              it.client_uuid,
+              dropUndefined({ ...omit(p, "farmer", "farm", "has_photo"), farmer_id: farmerId, farm_id: farmId, photo_path: path ?? undefined }),
+            );
+            const stored = (row.photo_path as string | null) ?? path;
+            return {
+              item_id: it.item_id,
+              status: duplicate ? "duplicate" : "applied",
+              server_id: row.id,
+              code: row.code ?? undefined,
+              upload: stored ? { bucket: "pest-scans", path: stored } : undefined,
+            };
+          }
+          case "application_calendar:done": {
+            const it = item as Extract<PushItem, { table: "application_calendar"; op: "done" }>;
+            parse(z.object({ id }), it.target);
+            parse(z.boolean(), it.done);
+            const at = it.done_at ? parse(z.string().datetime({ offset: true }), it.done_at) : null;
+            const error = await store.setCalendarDone(it.target.id, it.done, at);
             if (error) throw rejectFromStore(error);
             return { item_id: it.item_id, status: "applied", server_id: it.target.id };
           }

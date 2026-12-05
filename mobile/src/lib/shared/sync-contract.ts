@@ -74,6 +74,28 @@ export type ResponsePayload = {
   submitted_at?: string | null;
 };
 
+export type SoilSamplePayload = {
+  farm: Ref;
+  /** YYYY-MM-DD */
+  sampled_on: string;
+  depth_cm?: number | null;
+  lat?: number | null;
+  lng?: number | null;
+  notes?: string | null;
+  has_photo?: boolean;
+};
+
+export type PestScanPayload = {
+  farmer: Ref;
+  farm?: Ref | null;
+  crop?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  notes?: string | null;
+  /** Scans need a photo; the app uploads it after the push, then asks for a diagnosis */
+  has_photo: boolean;
+};
+
 type Base = {
   /** Unique per outbox entry; echoed back in the result */
   item_id: string;
@@ -88,7 +110,10 @@ export type PushItem =
   | (Base & { table: "farm_photos"; op: "insert"; client_uuid: string; payload: FarmPhotoPayload })
   | (Base & { table: "survey_responses"; op: "insert"; client_uuid: string; payload: ResponsePayload })
   | (Base & { table: "survey_responses"; op: "update"; target: Ref; base_updated_at?: string | null; payload: Pick<ResponsePayload, "answers"> & Partial<ResponsePayload> })
-  | (Base & { table: "survey_assignments"; op: "status"; target: { id: string }; status: "in_progress" | "completed" });
+  | (Base & { table: "survey_assignments"; op: "status"; target: { id: string }; status: "in_progress" | "completed" })
+  | (Base & { table: "soil_samples"; op: "insert"; client_uuid: string; payload: SoilSamplePayload })
+  | (Base & { table: "pest_scans"; op: "insert"; client_uuid: string; payload: PestScanPayload })
+  | (Base & { table: "application_calendar"; op: "done"; target: { id: string }; done: boolean; done_at?: string | null });
 
 export type PushTable = PushItem["table"];
 
@@ -193,6 +218,70 @@ export type PullResponse = {
   updated_at: string;
 };
 
+export type PullSample = {
+  id: string;
+  client_uuid: string | null;
+  sample_code: string;
+  farm_id: string;
+  farmer_id: string;
+  sampled_on: string;
+  depth_cm: number | null;
+  status: string;
+  lab_name: string | null;
+  updated_at: string;
+  /** Present once the results are approved */
+  result: Record<string, number | string | null> | null;
+};
+
+export type PullRecommendation = {
+  id: string;
+  rec_code: string;
+  farmer_id: string;
+  farm_id: string;
+  sample_id: string;
+  crop: string;
+  area_ha: number;
+  planting_date: string;
+  language: "en" | "sw";
+  explanation: string;
+  approved_at: string | null;
+  updated_at: string;
+  items: { id: string; product_name: string; stage: string; day_offset: number; rate_per_ha: number; unit: string; total_quantity: number; method: string | null }[];
+  calendar: { id: string; due_on: string; activity: string; done_at: string | null }[];
+};
+
+export type PullScan = {
+  id: string;
+  client_uuid: string;
+  scan_code: string;
+  farmer_id: string;
+  crop: string | null;
+  status: string;
+  ai_status: string;
+  confidence: number | null;
+  top_code: string | null;
+  final_code: string | null;
+  review_note: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PullLibraryEntry = {
+  code: string;
+  kind: string;
+  name_en: string;
+  name_sw: string;
+  crops: string[];
+  symptoms_en: string;
+  symptoms_sw: string;
+  prevention_en: string;
+  prevention_sw: string;
+  control_en: string;
+  control_sw: string;
+  /** Active registered pesticides that control it */
+  pesticides: { name: string; active_ingredient: string; rate: string | null; phi_days: number | null }[];
+};
+
 export type PullReference = {
   crops: { code: string; name_en: string; name_sw: string; sort_order: number; is_active: boolean }[];
   regions: { id: number; name: string }[];
@@ -219,7 +308,24 @@ export type PullPayload = {
   surveys: PullSurvey[];
   responses: PullResponse[];
   reference: PullReference | null;
+  samples: PullSample[];
+  /** Approved recommendations changed since the last pull */
+  recommendations: PullRecommendation[];
+  /** Every approved recommendation id the user may see now; others are removed on the phone */
+  recommendation_ids: string[];
+  scans: PullScan[];
+  /** Pest library in full when it changed, otherwise null */
+  library: PullLibraryEntry[] | null;
 };
 
 /** Outbox order: parents before children, then responses, then status changes. */
-export const PUSH_TABLE_ORDER: PushTable[] = ["farmers", "farm_plots", "farm_photos", "survey_responses", "survey_assignments"];
+export const PUSH_TABLE_ORDER: PushTable[] = [
+  "farmers",
+  "farm_plots",
+  "farm_photos",
+  "soil_samples",
+  "pest_scans",
+  "survey_responses",
+  "survey_assignments",
+  "application_calendar",
+];

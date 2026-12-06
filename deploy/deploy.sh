@@ -10,7 +10,11 @@ APP=/opt/hyalotech/app
 ENV_FILE=/etc/hyalotech/web.env
 
 cd "$SRC"
-git pull --ff-only origin main
+# Pull first, then restart this script so the pulled version of it runs.
+if [ -z "${HYALOTECH_PULLED:-}" ]; then
+  git pull --ff-only origin main
+  HYALOTECH_PULLED=1 exec bash "$SRC/deploy/deploy.sh" "$@"
+fi
 echo "Deploying $(git log -1 --oneline)"
 
 # NEXT_PUBLIC_* values are compiled into the browser bundle at build time.

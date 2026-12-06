@@ -207,7 +207,9 @@
       "responses": "Survey responses",
       "responsesNote": "Responses submitted per day, last 14 days",
       "review": "Review status",
-      "reviewNote": "Across {count} published surveys"
+      "reviewNote": "Across {count} published surveys",
+      "samples": "Soil samples by stage",
+      "samplesNote": "{count, plural, one {# sample} other {# samples}} from collection to approval"
     },
     "gender": {
       "female": "Female",
@@ -229,6 +231,24 @@
       "note": "{open} open, {completed} completed",
       "empty": "No assignments are overdue.",
       "visit": "Farm visit: {farmer}"
+    },
+    "stages": {
+      "collected": "Collected",
+      "dispatched": "Sent to lab",
+      "received": "Received",
+      "in_analysis": "In analysis",
+      "results_uploaded": "Results entered",
+      "verified": "Verified",
+      "approved": "Approved"
+    },
+    "attention": {
+      "title": "Needs attention",
+      "note": "Soil results, plans and scans waiting for a decision",
+      "results": "Soil results to verify or approve",
+      "plans": "Fertilizer plans in review",
+      "scans": "Pest scans to review",
+      "approvedPlans": "{count, plural, one {# approved plan} other {# approved plans}}",
+      "recentScans": "{count, plural, one {# scan} other {# scans}} in the last 30 days"
     }
   },
   "module": {

@@ -207,7 +207,9 @@
       "responses": "Majibu ya dodoso",
       "responsesNote": "Majibu yaliyowasilishwa kwa siku, siku 14 zilizopita",
       "review": "Hali ya ukaguzi",
-      "reviewNote": "Katika dodoso {count} zilizochapishwa"
+      "reviewNote": "Katika dodoso {count} zilizochapishwa",
+      "samples": "Sampuli za udongo kwa hatua",
+      "samplesNote": "{count, plural, one {Sampuli #} other {Sampuli #}} kuanzia kuchukuliwa hadi kuidhinishwa"
     },
     "gender": {
       "female": "Wanawake",
@@ -229,6 +231,24 @@
       "note": "{open} zinaendelea, {completed} zimekamilika",
       "empty": "Hakuna kazi iliyochelewa.",
       "visit": "Ziara ya shamba: {farmer}"
+    },
+    "stages": {
+      "collected": "Imechukuliwa",
+      "dispatched": "Imetumwa maabara",
+      "received": "Imepokelewa",
+      "in_analysis": "Inachambuliwa",
+      "results_uploaded": "Majibu yamewekwa",
+      "verified": "Imehakikiwa",
+      "approved": "Imeidhinishwa"
+    },
+    "attention": {
+      "title": "Yanahitaji hatua",
+      "note": "Majibu ya udongo, mipango na skani zinazosubiri uamuzi",
+      "results": "Majibu ya udongo ya kuhakiki au kuidhinisha",
+      "plans": "Mipango ya mbolea inayohakikiwa",
+      "scans": "Skani za wadudu za kuhakiki",
+      "approvedPlans": "{count, plural, one {Mpango # ulioidhinishwa} other {Mipango # iliyoidhinishwa}}",
+      "recentScans": "{count, plural, one {Skani #} other {Skani #}} katika siku 30 zilizopita"
     }
   },
   "module": {

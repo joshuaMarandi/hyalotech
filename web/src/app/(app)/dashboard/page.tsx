@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CheckCircle2, ClipboardCheck, Clock, Map, Ruler, Tractor, UserCheck, Users, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bug, CheckCircle2, ClipboardCheck, Clock, FlaskConical, Map, Ruler, ShieldCheck, Tractor, UserCheck, Users, type LucideIcon } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,6 +31,9 @@ type Summary = {
   responses: { total: number; pending: number; valid: number; needs_correction: number; last_7_days: number; by_day: { day: string; count: number }[] };
   assignments: { open: number; overdue: number; completed: number };
   surveys: { published: number };
+  soil: { total: number; collected: number; in_lab: number; awaiting_approval: number; approved: number; by_status: { status: string; count: number }[] };
+  recommendations: { in_review: number; approved: number };
+  scans: { needs_review: number; last_30_days: number };
 };
 
 export default async function DashboardPage() {
@@ -46,6 +49,10 @@ export default async function DashboardPage() {
     officers: can(perms, "field_officers", "view"),
     responses: can(perms, "survey_responses", "view"),
     assignments: can(perms, "survey_assignments", "view"),
+    soil: can(perms, "soil_samples", "view"),
+    results: can(perms, "soil_results", "view"),
+    recs: can(perms, "recommendations", "view"),
+    scans: can(perms, "pest_scans", "view"),
   };
 
   const [summaryRes, queueRes, overdueRes] = await Promise.all([
@@ -238,6 +245,79 @@ export default async function DashboardPage() {
                   <span className="text-lg font-semibold tabular-nums">{n(value)}</span>
                 </Link>
               ))}
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
+
+      {show.soil || show.recs || show.scans ? (
+        <div className="grid gap-4 lg:grid-cols-3">
+          {show.soil ? (
+            <Card className="lg:col-span-2">
+              <CardHeader>
+                <CardTitle>{t("charts.samples")}</CardTitle>
+                <CardDescription>{t("charts.samplesNote", { count: s.soil.total })}</CardDescription>
+                <CardAction>
+                  <Link href="/soil/samples" className="inline-flex items-center gap-1 text-sm text-brand-accent hover:underline">
+                    {t("viewAll")}
+                    <ArrowRight className="size-3.5" aria-hidden />
+                  </Link>
+                </CardAction>
+              </CardHeader>
+              <CardContent>
+                {s.soil.total === 0 ? (
+                  <QuietNote icon={FlaskConical} text={t("chartEmpty")} />
+                ) : (
+                  // Stages in workflow order, one hue; each bar is labelled with its count.
+                  <ul className="space-y-2.5">
+                    {s.soil.by_status.map((b) => {
+                      const max = Math.max(...s.soil.by_status.map((x) => x.count), 1);
+                      return (
+                        <li key={b.status} className="grid grid-cols-[9rem_1fr_3rem] items-center gap-3 text-sm">
+                          <span className="truncate text-muted-foreground">{t(`stages.${b.status as "collected"}`)}</span>
+                          <div className="h-2.5 rounded-full bg-muted">
+                            {b.count > 0 ? <div className="h-2.5 rounded-full bg-chart-1" style={{ width: `${Math.max((b.count / max) * 100, 2)}%` }} /> : null}
+                          </div>
+                          <span className="text-right font-semibold tabular-nums">{n(b.count)}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+          ) : null}
+          <Card className={show.soil ? undefined : "lg:col-span-3"}>
+            <CardHeader>
+              <CardTitle>{t("attention.title")}</CardTitle>
+              <CardDescription>{t("attention.note")}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {(
+                [
+                  [show.results, "results", s.soil.awaiting_approval, FlaskConical, "/soil/results"],
+                  [show.recs, "plans", s.recommendations.in_review, ShieldCheck, "/recommendations?status=in_review"],
+                  [show.scans, "scans", s.scans.needs_review, Bug, "/crop-protection/scans?status=needs_review"],
+                ] as const
+              )
+                .filter(([visible]) => visible)
+                .map(([, key, value, Icon, href]) => (
+                  <Link key={key} href={href as never} className="flex items-center gap-3 rounded-lg border p-3 transition-colors hover:bg-muted">
+                    <Icon className={cn("size-5 shrink-0", value > 0 ? "text-warning" : "text-muted-foreground")} aria-hidden />
+                    <span className="flex-1 text-sm">{t(`attention.${key}`)}</span>
+                    <span className="text-lg font-semibold tabular-nums">{n(value)}</span>
+                  </Link>
+                ))}
+              {show.recs || show.scans ? (
+                <p className="text-xs text-muted-foreground">
+                  {[
+                    show.recs ? t("attention.approvedPlans", { count: s.recommendations.approved }) : null,
+                    show.scans ? t("attention.recentScans", { count: s.scans.last_30_days }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join("  |  ")}
+                </p>
+              ) : null}
             </CardContent>
           </Card>
         </div>

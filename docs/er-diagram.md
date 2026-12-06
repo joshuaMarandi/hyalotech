@@ -82,43 +82,61 @@ Photos and signatures are files in the private `survey-media` bucket at
 
 ## Soil and recommendations
 
+Built in Phase 4 (migrations 0012 to 0015). There is no stored report table:
+the soil report is rendered from `soil_results` and `crop_requirements` on
+screen and on the print page (D-036).
+
 ```mermaid
 erDiagram
+  labs ||--o{ lab_members : employs
+  labs ||--o{ soil_samples : analyses
   farm_plots ||--o{ soil_samples : sampled
   soil_samples ||--o{ sample_status_history : moves
   soil_samples ||--o| soil_results : "analysed as"
-  soil_results ||--o| soil_reports : renders
-  crop_requirements }o--|| soil_reports : "thresholds for"
-  soil_results ||--o{ recommendations : basis
+  soil_samples ||--o{ recommendations : basis
+  crop_requirements }o--|| crops : "thresholds for"
   recommendations ||--o{ recommendation_items : lists
-  products ||--o{ recommendation_items : uses
+  fertilizer_products ||--o{ recommendation_items : uses
   recommendations ||--o{ application_calendar : schedules
+  recommendation_items ||--o| application_calendar : "due as"
   recommendations ||--o{ recommendation_reviews : reviewed
 
-  soil_samples { uuid id PK; text sample_code UK "HF-S-000001"; uuid client_uuid UK; uuid farm_id FK; uuid farmer_id FK; date sampled_on; int depth_cm; numeric lat; numeric lng; text status; uuid lab_id }
-  sample_status_history { bigint id PK; uuid sample_id FK; text from_status; text to_status; uuid changed_by; timestamptz changed_at }
-  soil_results { uuid id PK; uuid sample_id FK; numeric ph; numeric organic_matter; numeric n; numeric p; numeric k; numeric ca; numeric mg; jsonb micronutrients; numeric ec; text texture }
-  crop_requirements { uuid id PK; text crop; text nutrient; numeric low; numeric optimal_min; numeric optimal_max; text unit }
-  soil_reports { uuid id PK; uuid result_id FK; text pdf_path; jsonb flags }
-  products { uuid id PK; text name; text brand "Hyalofert or other"; text type "fertilizer|foliar"; jsonb composition }
-  recommendations { uuid id PK; uuid farm_id FK; uuid result_id FK; text status "draft|in_review|approved|rejected"; text ai_draft; text final_text; uuid approved_by; timestamptz approved_at }
-  recommendation_items { uuid id PK; uuid recommendation_id FK; uuid product_id FK; numeric rate; text unit; text timing }
-  application_calendar { uuid id PK; uuid recommendation_id FK; date due_on; text activity; bool reminded }
-  recommendation_reviews { uuid id PK; uuid recommendation_id FK; uuid reviewer_id; text decision; jsonb edits }
+  labs { smallint id PK; text name UK; smallint region_id FK; text phone; citext email; bool is_active }
+  lab_members { smallint lab_id PK; uuid profile_id PK }
+  soil_samples { uuid id PK; text sample_code UK "HF-S-000001"; uuid client_uuid UK; uuid farm_id FK; uuid farmer_id FK; date sampled_on; int depth_cm; numeric lat; numeric lng; text photo_path; text status "collected to approved"; smallint lab_id FK; uuid collected_by; timestamptz deleted_at }
+  sample_status_history { bigint id PK; uuid sample_id FK; text from_status; text to_status; text note; uuid changed_by; timestamptz changed_at }
+  soil_results { uuid id PK; uuid sample_id FK "unique"; numeric ph; numeric organic_matter_pct; numeric nitrogen_pct; numeric phosphorus_mgkg; numeric potassium_cmolkg; numeric calcium_cmolkg; numeric magnesium_cmolkg; numeric cec_cmolkg; numeric ec_dsm; jsonb micronutrients; text texture; date analysed_on; text lab_reference }
+  crop_requirements { uuid id PK; text crop FK; text parameter; text unit; numeric deficient_below; numeric optimal_min; numeric optimal_max; text apply_nutrient; numeric apply_deficient; numeric apply_low; numeric apply_optimal; numeric apply_high }
+  fertilizer_products { uuid id PK; text name UK; text brand "Hyalofert or generic"; text kind "fertilizer|foliar|lime|organic"; text stage; text unit; numeric pack_size; jsonb composition; bool is_preferred; bool is_active }
+  recommendations { uuid id PK; text rec_code UK "HF-R-000001"; uuid farm_id FK; uuid sample_id FK; text crop; numeric area_ha; date planting_date; text language; jsonb engine; text ai_status; text ai_draft; text explanation; text status "draft|in_review|approved|rejected"; uuid approved_by; timestamptz approved_at }
+  recommendation_items { uuid id PK; uuid recommendation_id FK; uuid product_id FK; text product_name; text stage; int day_offset; numeric rate_per_ha; text unit; numeric total_quantity; text method }
+  application_calendar { uuid id PK; uuid recommendation_id FK; uuid item_id FK; date due_on; text activity; timestamptz done_at; timestamptz reminded_at }
+  recommendation_reviews { bigint id PK; uuid recommendation_id FK; text action "generated|edited|approved|rejected|reopened"; text note; jsonb changes; uuid reviewer_id }
 ```
+
+Photos of the sampling site are in the private `soil-photos` bucket at
+`<sample client_uuid>/site.jpg`.
 
 ## Crop protection
 
 ```mermaid
 erDiagram
-  pest_disease_library ||--o{ pesticide_products : "controlled by"
+  pest_library ||--o{ pesticide_targets : "controlled by"
+  pesticides ||--o{ pesticide_targets : controls
+  farmers ||--o{ pest_scans : "scan for"
   farm_plots ||--o{ pest_scans : scanned
-  pest_disease_library ||--o{ pest_scans : "top match"
+  pest_library ||--o{ pest_scans : "AI top match"
+  pest_library ||--o{ pest_scans : "final diagnosis"
 
-  pest_disease_library { uuid id PK; text name; text kind "pest|disease"; text[] crops; text description; text protection_advice }
-  pesticide_products { uuid id PK; text name; text active_ingredient; uuid target_id FK; text[] crops; text dosage; int safety_interval_days; text safety_notes }
-  pest_scans { uuid id PK; uuid client_uuid UK; uuid farm_id FK; text image_path; jsonb candidates "top 3 with confidence"; bool low_confidence; text review_status }
+  pest_library { uuid id PK; text code UK; text kind "pest|disease|deficiency"; text name_en; text name_sw; text scientific_name; text[] crops; text symptoms_en; text symptoms_sw; text prevention_en; text prevention_sw; text control_en; text control_sw; bool is_active }
+  pesticides { uuid id PK; text name UK; text active_ingredient; text formulation; text registration_no "TPHPA"; text rate; smallint phi_days; smallint rei_hours; text who_class; bool is_active }
+  pesticide_targets { uuid pesticide_id PK; uuid library_id PK }
+  pest_scans { uuid id PK; text scan_code UK "HF-P-000001"; uuid client_uuid UK; uuid farmer_id FK; uuid farm_id FK; text crop; text photo_path; jsonb candidates "up to 3 codes with confidence"; uuid top_library_id FK; numeric confidence; text ai_status; text status "pending|diagnosed|needs_review|confirmed|corrected"; uuid final_library_id FK; text review_note; uuid reviewed_by }
+  ai_calls { bigint id PK; text kind "explanation|diagnosis"; text provider; text model; text outcome; int latency_ms; int input_tokens; int output_tokens; uuid subject_id; uuid user_id }
 ```
+
+Scan photos are in the private `pest-scans` bucket at `<scan client_uuid>/photo.jpg`.
+`ai_calls` holds no prompt text and no personal data.
 
 ## Farm management and finance
 

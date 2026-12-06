@@ -225,3 +225,70 @@ come from one database function, `dashboard_summary()`, which runs with the
 caller's rights, so each role sees only its own scope; cards for modules the
 user cannot view are hidden. Soil, recommendation and finance figures are
 added to the same function in their phases.
+
+## D-033 Soil lab workflow
+A sample moves collected, dispatched, received, in analysis, results
+entered, verified, approved. Only `move_sample()` changes the status or the
+laboratory; it checks who may make each step (field officer collects; lab
+technicians of the assigned lab receive, analyse and enter results; an
+agronomist or manager verifies and approves or sends back with a reason),
+writes `sample_status_history` and audits verification and approval.
+Results can only be written while the sample is at the lab, and entering
+them moves the sample to "results entered". Labs and their technicians are
+managed under Settings, Laboratories. Farmers see a sample only once it is
+approved, as their soil report.
+
+## D-034 Starting agronomic values
+`crop_requirements` holds, for each of the 18 crops and 11 soil parameters,
+the deficient, optimal and high thresholds and the nutrient rate to apply
+for each class. The seeded values are general East African starting points,
+marked "Starting value, to be confirmed by the agronomist" and shown with a
+"Starting value" badge until an agronomist saves the row. The calculator
+(`web/src/lib/soil/engine.ts`, shared with Android) is deterministic: it
+rates each value, sums the nutrient needs, chooses active products
+(preferred first, then by stage), rounds to 5 kg or 0.5 l and builds the
+calendar: lime 30 days before planting, phosphorus and potassium at
+planting, nitrogen top dressing at day 28 (split at days 21 and 42 above
+60 kg N/ha) and foliar sprays at days 21 and 35. The nine seeded products
+are generic; Hyalofert products are added by the client.
+
+## D-035 AI adapter and fallbacks
+AI is used for two things only: the farmer explanation of a computed plan
+and the photo diagnosis of a pest scan. Calls go through `web/src/lib/ai`
+on the server, using the Anthropic API (`AI_MODEL`, default
+`claude-opus-5-5`) with structured answers checked against a schema. Prompts
+carry crop, area, nutrient figures, product names and library codes; never
+names, phone numbers, GPS or farmer IDs. Each user may make 30 explanation
+and 20 diagnosis calls per hour. Every call is logged in `ai_calls`
+(provider, model, outcome, latency, tokens) without prompt text. Without a
+key, or when a call fails or is refused, the explanation is built from a
+bilingual template and the scan is sent to an agronomist, so nothing
+depends on AI being available. The AI never decides alone: every plan is
+approved by an agronomist, and scans below 70% confidence are reviewed.
+
+## D-036 Soil report PDF through the print page
+The soil report is rendered from the approved results and the crop
+requirements at `/print/soil-report/:id`, a minimal page the browser prints
+or saves as PDF. No PDF files are generated or stored, so a report always
+reflects the current requirements and nothing extra is kept in storage.
+Server-side PDF generation for bulk reports belongs to Phase 6 reporting.
+
+## D-037 Fertilizer products table name
+The calculator's product list is `fertilizer_products`, not `products`, so
+the Phase 5 marketplace can own `products` without a clash.
+
+## D-038 Farmers tick calendar tasks; reminders on the phone
+Farmers may only view their plans, so ticking a task goes through
+`set_calendar_done()`, which checks that the plan is approved and visible.
+Ticks made offline are kept over older server copies until they sync. The
+Android app schedules a local notification at 07:00 on the due day of each
+open task (the nearest 40), rescheduled after every sync; reminders are
+opt-in on the plan screen. No push service is involved.
+
+## D-039 Pest scans from the phone
+A scan is saved offline with its photo. After the push and the photo
+upload, the phone calls `POST /api/v1/pest-scans/:id/diagnose`; the server
+checks access with the caller's rights, reads the photo with the service
+key and writes the AI result. Field officers receive the scans they took,
+farmers their own. The pest library and its registered pesticides reach the
+phone whenever they change, so guidance can be read offline.

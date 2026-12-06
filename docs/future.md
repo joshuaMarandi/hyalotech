@@ -34,3 +34,23 @@ published survey on their own if the client wants ad hoc data collection.
 ## Survey drafts on the phone
 A survey is saved when submitted; leaving halfway asks before discarding.
 Saving half-filled interviews as drafts would help with long surveys.
+
+## Soil reports in bulk
+Server-side PDF generation to print or send many soil reports at once,
+with the company letterhead, alongside the Phase 6 report builder.
+
+## Lab instrument files
+Import results straight from the export format of each laboratory's
+instruments, mapped once per lab, instead of the Hyalotech template.
+
+## SMS reminders for farmers without smartphones
+Send calendar reminders by SMS for farmers who do not use the app, through
+an SMS gateway chosen by the client.
+
+## Offline diagnosis on the phone
+A small on-device model for the most common pests, so a first answer is
+available without a connection. Needs a labelled photo set from the field.
+
+## Scan photo collection for training
+With farmer consent, keep confirmed and corrected scans as a labelled set
+to measure and improve diagnosis accuracy for Tanzanian crops.

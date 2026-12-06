@@ -35,16 +35,17 @@ Two surfaces, both behind the same Supabase Auth JWT:
 | `POST /api/v1/import/:dataset` | Excel/CSV import of farmers or farms, mode=validate or commit, row-level errors (D-020) | 2 |
 | `GET /api/v1/import/:dataset/template` | Excel import template with an Instructions sheet | 2 |
 | `GET /api/v1/export/:dataset?format=csv\|xlsx` | Exports for any list with its current filters (PDF in Phase 6) | 2 |
-| `POST /api/v1/sync/push` | Mobile outbox batch (max 200 items, in order): farmers, farms, farm photos, survey responses, assignment status. Per item `applied`, `duplicate`, `conflict` or `rejected` with a code; returns server ids, codes and photo upload paths (D-024) | 3 |
-| `GET /api/v1/sync/pull?since=<ts>` | Records the user may see that changed since the timestamp (5 minute overlap), the full list of visible farmer and farm ids for removals, assignments, published survey versions, own responses and reference data; at most 5,000 rows per table with `truncated` (D-024) | 3 |
+| `POST /api/v1/sync/push` | Mobile outbox batch (max 200 items, in order): farmers, farms, farm photos, soil samples, pest scans, survey responses, assignment status, calendar ticks. Per item `applied`, `duplicate`, `conflict` or `rejected` with a code; returns server ids, codes and photo upload paths (D-024) | 3 |
+| `GET /api/v1/sync/pull?since=<ts>` | Records the user may see that changed since the timestamp (5 minute overlap), the full list of visible farmer and farm ids for removals, assignments, published survey versions, own responses, reference data, and from Phase 4 soil samples with approved results, approved plans with items and calendar (plus the visible plan ids), own pest scans and the pest library when it changed; at most 5,000 rows per table with `truncated` (D-024) | 3 |
 | `rpc publish_survey(survey_id)` | Freeze the draft version and publish (database function, called by the dashboard through Supabase; also `survey_draft`, `set_assignment_status`, `review_response`) | 3 |
-| `POST /api/v1/samples/:id/transition` | Lab status change with history | 4 |
-| `POST /api/v1/samples/results/import` | Lab CSV import | 4 |
-| `GET /api/v1/soil-reports/:id.pdf` | Soil health report PDF | 4 |
-| `POST /api/v1/calculator/fertilizer` | Deterministic nutrient gap and product rates | 4 |
-| `POST /api/v1/recommendations/generate` | Rule engine plus AI draft | 4 |
-| `POST /api/v1/recommendations/:id/review` | Approve, reject or edit (Agronomist) | 4 |
-| `POST /api/v1/pest-scans` | Upload image, get top 3 diagnoses | 4 |
+| `rpc move_sample(sample_id, to_status, note, lab_id)` | Lab workflow step with history and audit: dispatch, recall, receive, start, verify, approve, send back (D-033) | 4 |
+| `POST /api/v1/import/soil-results` | Lab results from Excel or CSV by Sample ID, validate then commit, row-level errors | 4 |
+| `/print/soil-report/:id` | Printable soil report page; the browser saves it as PDF (D-036) | 4 |
+| `POST /api/v1/recommendations` | Runs the fertilizer calculator on approved results, drafts the explanation (AI or template) and saves the plan for review through `rpc create_recommendation` (D-035) | 4 |
+| `rpc decide_recommendation(id, decision, note)` | Approve, reject or reopen (Agronomist); edits are direct table updates logged as reviews | 4 |
+| `POST /api/v1/pest-scans/:id/diagnose` | AI diagnosis of an uploaded scan photo against the active library; low confidence or no provider sends it to review | 4 |
+| `rpc review_pest_scan(scan_id, library_id, note)` | Agronomist confirms or corrects a scan | 4 |
+| `rpc set_calendar_done(entry_id, done, at)` | Farmer ticks a calendar task of an approved plan (also through sync push) | 4 |
 | `GET /api/v1/dealers/nearby?farm_id=` | Dealers by distance | 5 |
 | `POST /api/v1/orders/:id/transition` | Order status change | 5 |
 | `POST /api/v1/reports/run` | Report builder query (dataset, columns, filters, grouping) | 6 |
@@ -52,16 +53,18 @@ Two surfaces, both behind the same Supabase Auth JWT:
 
 ## AI adapter
 
+`web/src/lib/ai` (server only, D-035):
+
 ```ts
-interface TextDrafter {
-  draftRecommendation(input: RecommendationFacts): Promise<{ explanation: string; calendarText: string[] }>;
-}
-interface ImageDiagnoser {
-  diagnose(image: Uint8Array, crop: string): Promise<Array<{ label: string; confidence: number }>>;
-}
+explainPlan(input: ExplanationInput, userId: string, subjectId?: string): Promise<AiResult<string>>;
+diagnosePhoto(image: { data: string; mediaType }, input: { crop; library }, userId: string, scanId: string): Promise<AiResult<Diagnosis>>;
+type AiResult<T> = { status: "ok"; value: T } | { status: "unavailable"; reason: "disabled" | "rate_limited" | "error" | "refused" };
 ```
 
-Implementations are selected by `AI_TEXT_PROVIDER` / `AI_VISION_PROVIDER` and
-their model and key env vars. Prompts contain agronomic facts only (crop,
+The provider is selected by `AI_TEXT_PROVIDER` / `AI_VISION_PROVIDER`
+(`anthropic` or `none`) with `AI_MODEL` and `ANTHROPIC_API_KEY`. Answers are
+structured and checked against a schema; the diagnosis may only name codes
+from the active library. Without a provider every feature still works: the
+explanation comes from a template and scans go to an agronomist. Prompts contain agronomic facts only (crop,
 nutrient values, products), never names, phones or GPS. Every call is logged
 with provider, model, latency, token counts and outcome.

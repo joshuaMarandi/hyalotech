@@ -292,3 +292,13 @@ checks access with the caller's rights, reads the photo with the service
 key and writes the AI result. Field officers receive the scans they took,
 farmers their own. The pest library and its registered pesticides reach the
 phone whenever they change, so guidance can be read offline.
+
+## D-040 Web hosting on a plain Ubuntu VPS
+The web app runs on its own Ubuntu VPS at `hyalotech.hyalosustainers.com`,
+separate from the Supabase VPS for now, with plain Nginx, Let's Encrypt
+(certbot) and a systemd service instead of CloudPanel, because only terminal
+access is available. Code reaches the server from a private GitHub
+repository through a read-only deploy key. Secrets live in
+`/etc/hyalotech/web.env` on the server only. `deploy/deploy.sh` builds
+beside the running release and swaps folders only after a successful build,
+keeping the previous release for `rollback.sh`. Steps: `docs/deployment.md`.

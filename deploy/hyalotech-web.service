@@ -1,0 +1,28 @@
+# systemd unit for the Hyalotech web app (Next.js standalone server).
+# Install: sudo cp deploy/hyalotech-web.service /etc/systemd/system/
+[Unit]
+Description=Hyalotech web dashboard and /api/v1
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hyalotech
+Group=hyalotech
+WorkingDirectory=/opt/hyalotech/app
+# Secrets live only on the server, never in the repository.
+EnvironmentFile=/etc/hyalotech/web.env
+Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3000
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

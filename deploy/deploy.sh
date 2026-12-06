@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Build and release the web app on the VPS. Run as the hyalotech user:
+#   bash /opt/hyalotech/src/deploy/deploy.sh
+# The running site keeps serving the previous release until the new build
+# has succeeded; a failed build changes nothing.
+set -euo pipefail
+
+SRC=/opt/hyalotech/src
+APP=/opt/hyalotech/app
+ENV_FILE=/etc/hyalotech/web.env
+
+cd "$SRC"
+git pull --ff-only origin main
+echo "Deploying $(git log -1 --oneline)"
+
+# NEXT_PUBLIC_* values are compiled into the browser bundle at build time.
+set -a
+# shellcheck disable=SC1090
+. "$ENV_FILE"
+set +a
+
+cd "$SRC/web"
+npm ci --no-audit --no-fund
+npm run build
+
+# Standalone output does not include static assets or public/; copy them in.
+STAGE="$(mktemp -d /opt/hyalotech/release.XXXXXX)"
+cp -a .next/standalone/. "$STAGE/"
+mkdir -p "$STAGE/.next"
+cp -a .next/static "$STAGE/.next/static"
+cp -a public "$STAGE/public"
+
+# Swap releases, keeping the previous one for a quick rollback.
+rm -rf /opt/hyalotech/app.previous
+if [ -d "$APP" ]; then mv "$APP" /opt/hyalotech/app.previous; fi
+mv "$STAGE" "$APP"
+
+sudo systemctl restart hyalotech-web
+sleep 3
+if curl -fsS -o /dev/null http://127.0.0.1:3000/login; then
+  echo "Release is up."
+else
+  echo "The new release did not answer on port 3000. Check: journalctl -u hyalotech-web -n 50" >&2
+  exit 1
+fi

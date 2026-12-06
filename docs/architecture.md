@@ -9,7 +9,7 @@ flowchart LR
     A[Android app<br/>Expo React Native<br/>SQLite + outbox]
   end
 
-  subgraph VPS["CloudPanel VPS (Nginx reverse proxy, SSL)"]
+  subgraph VPS["Ubuntu VPS (Nginx reverse proxy, SSL)"]
     API["/api/v1 route handlers<br/>(Next.js server)"]
     subgraph SB["Supabase self-hosted"]
       K[Kong gateway]
@@ -100,9 +100,10 @@ web/src/
 
 ## 6. Deployment
 
-- Supabase self-hosted with Docker Compose on the VPS (already provisioned by the client).
-- Web built with `next build` (standalone output, started with `node .next/standalone/server.js`) and run under PM2 or a
-  systemd service; CloudPanel Nginx site reverse-proxies `app.<domain>` to it.
-- Supabase API exposed at `api.<domain>` through CloudPanel with SSL.
+- Web app on its own Ubuntu VPS at `hyalotech.hyalosustainers.com`: Nginx with
+  Let's Encrypt in front of the Next.js standalone server, run by the
+  `hyalotech-web` systemd service (D-040).
+- Supabase self-hosted with Docker Compose on a separate VPS for now, reached
+  only through its HTTPS API URL; it may move to the web VPS later.
 - Daily `pg_dump` to a dated file, retained 14 days, copied off-server.
-- Full steps in `docs/deployment.md` (Phase 7).
+- Full steps in `docs/deployment.md`.

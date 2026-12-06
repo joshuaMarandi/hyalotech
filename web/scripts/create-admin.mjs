@@ -15,7 +15,11 @@ const ROLES = ["super_admin", "admin"];
 
 function loadEnv() {
   const file = path.resolve(process.cwd(), ".env.local");
-  if (!fs.existsSync(file)) fail(`No .env.local in ${process.cwd()}. Run this from the web folder.`);
+  // On the server the values come from the environment (docs/deployment.md).
+  if (!fs.existsSync(file)) {
+    if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) return;
+    fail(`No .env.local in ${process.cwd()}. Run this from the web folder.`);
+  }
   for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
     const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
     if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");

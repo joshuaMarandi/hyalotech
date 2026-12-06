@@ -1172,19 +1172,19 @@
       "exports": {
         "title": "Search, filter and export",
         "text": "Every list can be searched, filtered and sorted, and exported to Excel or CSV for further analysis."
+      },
+      "soil": {
+        "title": "Soil health and fertilizer plans",
+        "text": "Samples tracked through the lab, soil reports, and fertilizer plans with a task calendar, approved by agronomists before farmers see them."
+      },
+      "pests": {
+        "title": "Pest and disease scans",
+        "text": "Photo diagnosis from the phone, confirmed by agronomists, with prevention and registered treatment advice."
       }
     },
     "roadmap": {
       "title": "Coming in the next releases",
       "badge": "Coming soon",
-      "soil": {
-        "title": "Soil health and fertilizer",
-        "text": "Lab results, soil reports and fertilizer recommendations reviewed by agronomists."
-      },
-      "pests": {
-        "title": "Pest and disease scans",
-        "text": "Photo diagnosis of crop problems with treatment advice."
-      },
       "finance": {
         "title": "Farm records and finance",
         "text": "Activities, costs and yields for each farm and season."

@@ -1172,19 +1172,19 @@
       "exports": {
         "title": "Tafuta, chuja na pakua",
         "text": "Kila orodha inaweza kutafutwa, kuchujwa na kupangwa, na kupakuliwa kwa Excel au CSV kwa uchambuzi zaidi."
+      },
+      "soil": {
+        "title": "Afya ya udongo na mipango ya mbolea",
+        "text": "Sampuli hufuatiliwa maabara, ripoti za udongo, na mipango ya mbolea yenye kalenda ya kazi, huidhinishwa na wataalamu wa kilimo kabla wakulima hawajaiona."
+      },
+      "pests": {
+        "title": "Skani za wadudu na magonjwa",
+        "text": "Utambuzi kwa picha kutoka simuni, huthibitishwa na wataalamu wa kilimo, pamoja na ushauri wa kinga na tiba zilizosajiliwa."
       }
     },
     "roadmap": {
       "title": "Zinakuja katika matoleo yajayo",
       "badge": "Inakuja hivi karibuni",
-      "soil": {
-        "title": "Afya ya udongo na mbolea",
-        "text": "Matokeo ya maabara, ripoti za udongo na mapendekezo ya mbolea yanayokaguliwa na wataalamu wa kilimo."
-      },
-      "pests": {
-        "title": "Utambuzi wa wadudu na magonjwa",
-        "text": "Utambuzi wa matatizo ya mazao kwa picha pamoja na ushauri wa tiba."
-      },
       "finance": {
         "title": "Kumbukumbu za shamba na fedha",
         "text": "Shughuli, gharama na mavuno kwa kila shamba na msimu."

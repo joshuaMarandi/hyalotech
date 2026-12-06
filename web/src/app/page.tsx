@@ -39,12 +39,12 @@ const FEATURES = [
   ["surveys", ClipboardList],
   ["assignments", ListChecks],
   ["review", UserCheck],
+  ["soil", FlaskConical],
+  ["pests", Bug],
   ["exports", FileSpreadsheet],
 ] as const satisfies readonly (readonly [string, LucideIcon])[];
 
 const ROADMAP = [
-  ["soil", FlaskConical],
-  ["pests", Bug],
   ["finance", Wallet],
   ["marketplace", Store],
   ["knowledge", BookOpen],
@@ -157,7 +157,7 @@ export default async function LandingPage() {
         <section id="features" className="scroll-mt-16">
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <SectionHeading eyebrow={t("landing.features.eyebrow")} title={t("landing.features.title")} text={t("landing.features.text")} />
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {FEATURES.map(([key, Icon]) => (
                 <article key={key} className="rounded-xl border bg-card p-6 transition-colors hover:border-brand-accent/40">
                   <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -171,7 +171,7 @@ export default async function LandingPage() {
 
             <div className="mt-16">
               <h3 className="text-lg font-semibold text-primary">{t("landing.roadmap.title")}</h3>
-              <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
                 {ROADMAP.map(([key, Icon]) => (
                   <div key={key} className="flex gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-card text-muted-foreground">

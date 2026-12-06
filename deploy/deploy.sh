@@ -24,11 +24,14 @@ npm ci --no-audit --no-fund
 npm run build
 
 # Standalone output does not include static assets or public/; copy them in.
+rm -rf /opt/hyalotech/release.*
 STAGE="$(mktemp -d /opt/hyalotech/release.XXXXXX)"
+trap 'rm -rf "$STAGE"' ERR
 cp -a .next/standalone/. "$STAGE/"
 mkdir -p "$STAGE/.next"
 cp -a .next/static "$STAGE/.next/static"
-cp -a public "$STAGE/public"
+# public/ is not in git while it is empty
+if [ -d public ]; then cp -a public "$STAGE/public"; fi
 
 # Swap releases, keeping the previous one for a quick rollback.
 rm -rf /opt/hyalotech/app.previous

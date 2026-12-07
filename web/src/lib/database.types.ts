@@ -2044,6 +2044,7 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_lab_member: { Args: { p_lab_id: number | null }; Returns: boolean };
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      maintenance_status: { Args: Record<PropertyKey, never>; Returns: Json };
       move_sample: { Args: { p_sample_id: string | null; p_to: string | null; p_note?: string | null; p_lab_id?: number | null }; Returns: Database["public"]["Tables"]["soil_samples"]["Row"] };
       my_permissions: { Args: Record<PropertyKey, never>; Returns: { module: string | null; submodule: string | null; action: string | null; scope: string | null }[] };
       my_sessions: { Args: Record<PropertyKey, never>; Returns: { id: string | null; created_at: string | null; updated_at: string | null; user_agent: string | null; ip: string | null }[] };

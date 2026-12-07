@@ -307,10 +307,16 @@ keeping the previous release for `rollback.sh`. Steps: `docs/deployment.md`.
 A Super Admin switches maintenance mode on and off under Administration >
 Settings > System; it is the `app_settings` row `system.maintenance`
 (enabled, optional message). Settings under `system.` can only be written by
-a Super Admin, enforced by RLS. While it is on, every web page except the
-landing and login pages shows a maintenance notice to everyone but Super
-Admins, who see a banner instead; `/api/v1` answers 503 with code
-`maintenance`, so the Android app pauses syncing and keeps its outbox.
-`maintenance_status()` is readable before sign-in so the login page can say
-so. It is an operational notice, not a security boundary: if the status
-cannot be read the app stays open, and RLS still governs all data.
+a Super Admin, enforced by RLS.
+
+While it is on, every web page, the landing and login pages included, shows
+a maintenance notice to everyone except signed-in Super Admins, who see a
+banner instead. The sign-in form stays reachable only at `/login?admin=1`,
+so a Super Admin can get in to switch it off; anyone else who signs in there
+still gets the maintenance page, because the block is by role, not by URL.
+`/api/v1` answers 503 with code `maintenance`, so the Android app pauses
+syncing and keeps its outbox. `maintenance_status()` is readable before
+sign-in so public pages can check it.
+
+It is an operational notice, not a security boundary: if the status cannot
+be read the app stays open, and RLS still governs all data.

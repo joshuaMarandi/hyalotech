@@ -29,6 +29,8 @@ import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { BrandMark, FieldPattern } from "@/components/marketing/brand";
 import { DashboardPreview, PhonePreview } from "@/components/marketing/previews";
+import { MaintenanceScreen } from "@/components/maintenance/maintenance-screen";
+import { getMaintenance } from "@/lib/maintenance";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: { absolute: "Hyalotech" } };
@@ -63,6 +65,8 @@ export default async function LandingPage() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
+  const maintenance = await getMaintenance();
+  if (maintenance.enabled && !maintenance.exempt) return <MaintenanceScreen status={maintenance} retryHref="/" signedIn={signedIn} />;
   const primaryHref = signedIn ? "/dashboard" : "/login";
   const primaryLabel = signedIn ? t("landing.openDashboard") : t("auth.signIn");
 

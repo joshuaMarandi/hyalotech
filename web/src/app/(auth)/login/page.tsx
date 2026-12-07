@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ClipboardList, CloudOff, Map, Users, Wrench } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { MaintenanceScreen } from "@/components/maintenance/maintenance-screen";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { BrandMark, FieldPattern } from "@/components/marketing/brand";
 import { getMaintenance } from "@/lib/maintenance";
@@ -16,6 +17,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const next = typeof params.next === "string" && params.next.startsWith("/") && !params.next.startsWith("//") ? params.next : "/dashboard";
   const inactive = params.reason === "inactive";
   const maintenance = await getMaintenance();
+  // During maintenance the sign-in form is only at /login?admin=1, for Super
+  // Admins; anyone else who signs in there still gets the maintenance page.
+  if (maintenance.enabled && !maintenance.exempt && params.admin !== "1") {
+    return <MaintenanceScreen status={maintenance} retryHref="/login" signedIn={false} />;
+  }
 
   // Feature names already used on the landing page.
   const points = [

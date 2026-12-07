@@ -6,8 +6,17 @@ import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { BrandMark } from "@/components/marketing/brand";
 import type { MaintenanceStatus } from "@/lib/maintenance";
 
-/** Full page shown to everyone except Super Admins while maintenance mode is on. */
-export async function MaintenanceScreen({ status }: { status: MaintenanceStatus }) {
+/** Full page shown to everyone except Super Admins while maintenance mode is on, signed in or not. */
+export async function MaintenanceScreen({
+  status,
+  retryHref = "/dashboard",
+  signedIn = true,
+}: {
+  status: MaintenanceStatus;
+  /** Where "Try again" goes: the page the visitor asked for */
+  retryHref?: string;
+  signedIn?: boolean;
+}) {
   const t = await getTranslations();
   const format = await getFormatter();
   return (
@@ -33,13 +42,15 @@ export async function MaintenanceScreen({ status }: { status: MaintenanceStatus 
           ) : null}
           <div className="flex flex-wrap justify-center gap-2">
             <Button asChild>
-              <Link href="/dashboard">{t("maintenance.tryAgain")}</Link>
+              <Link href={retryHref}>{t("maintenance.tryAgain")}</Link>
             </Button>
-            <Button asChild variant="outline">
-              <Link href="/auth/signout" prefetch={false}>
-                {t("auth.signOut")}
-              </Link>
-            </Button>
+            {signedIn ? (
+              <Button asChild variant="outline">
+                <Link href="/auth/signout" prefetch={false}>
+                  {t("auth.signOut")}
+                </Link>
+              </Button>
+            ) : null}
           </div>
         </div>
       </main>

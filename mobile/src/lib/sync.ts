@@ -9,9 +9,12 @@ import { supabase } from "./supabase";
 import { interpret, keysToRemove, planBatch, shouldPullAgain, type OutboxRow } from "./sync-engine";
 import { SYNC_PROTOCOL_VERSION, type PullPayload, type PushItem, type PushResponse } from "./shared/sync-contract";
 
+/** "maintenance": the server is in maintenance mode; the outbox waits. */
+export type SyncErrorKind = "offline" | "auth" | "server" | "config" | "maintenance";
+
 export class SyncError extends Error {
-  readonly kind: "offline" | "auth" | "server" | "config";
-  constructor(kind: "offline" | "auth" | "server" | "config", message: string) {
+  readonly kind: SyncErrorKind;
+  constructor(kind: SyncErrorKind, message: string) {
     super(message);
     this.kind = kind;
   }
@@ -46,7 +49,8 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (res.status === 401) throw new SyncError("auth", "Session expired");
   if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+    const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
+    if (res.status === 503 && body?.error?.code === "maintenance") throw new SyncError("maintenance", body.error.message ?? "Maintenance");
     throw new SyncError("server", body?.error?.message ?? `Server error ${res.status}`);
   }
   return (await res.json()) as T;
@@ -402,7 +406,7 @@ async function requestDiagnoses(): Promise<void> {
         top_code: r.data.candidates[0]?.code ?? null,
       });
     } catch (e) {
-      if (e instanceof SyncError && (e.kind === "offline" || e.kind === "auth")) throw e;
+      if (e instanceof SyncError && (e.kind === "offline" || e.kind === "auth" || e.kind === "maintenance")) throw e;
       // Reviewed already, or the photo is missing: nothing more the phone can do.
       markDiagnosed(s.client_uuid, {});
     }

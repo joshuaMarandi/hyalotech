@@ -4,7 +4,8 @@ import { requirePermission } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Settings" };
 
-export default async function Page() {
+export default async function Page({ searchParams }: PageProps<"/admin/settings">) {
   await requirePermission("settings", "view");
-  return <SettingsPage />;
+  const { tab } = await searchParams;
+  return <SettingsPage initialTab={typeof tab === "string" ? tab : undefined} />;
 }

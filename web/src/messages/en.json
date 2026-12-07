@@ -735,7 +735,8 @@
       "contacts": "Support contacts",
       "crops": "Crops",
       "geography": "Wards and villages",
-      "labs": "Laboratories"
+      "labs": "Laboratories",
+      "system": "System"
     },
     "contactsTitle": "Support contacts",
     "contactsDescription": "Shown to farmers and field officers in the Android app.",
@@ -777,7 +778,25 @@
     "rename": {
       "ward": "Rename ward",
       "village": "Rename village"
-    }
+    },
+    "maintenanceTitle": "Maintenance mode",
+    "maintenanceDescription": "While it is on, everyone except Super Admins sees a maintenance notice on the web, and the Android app pauses syncing. Work saved on phones stays there until it is off. No data is changed.",
+    "maintenanceSwitch": "Maintenance mode",
+    "maintenanceSwitchHint": "Turn on before updates or database work.",
+    "maintenanceSince": "On since {time}",
+    "maintenanceStateOn": "On",
+    "maintenanceStateOff": "Off",
+    "maintenanceMessage": "Message to users (optional)",
+    "maintenanceMessageHint": "For example, when the system will be back. Leave empty to show the standard notice.",
+    "maintenanceConfirmOnTitle": "Turn on maintenance mode?",
+    "maintenanceConfirmOnText": "Everyone except Super Admins will be stopped from using the web app and from syncing the Android app until you turn it off.",
+    "maintenanceConfirmOffTitle": "Turn off maintenance mode?",
+    "maintenanceConfirmOffText": "Everyone will be able to use the web app and sync the Android app again.",
+    "maintenanceTurnOn": "Turn on",
+    "maintenanceTurnOff": "Turn off",
+    "maintenanceSavedOn": "Maintenance mode is on",
+    "maintenanceSavedOff": "Maintenance mode is off",
+    "maintenanceMessageSaved": "Message saved"
   },
   "surveys": {
     "description": "Questionnaires that field officers fill in on the Android app.",
@@ -1847,5 +1866,14 @@
       "confirmed": "Confirmed",
       "corrected": "Corrected"
     }
+  },
+  "maintenance": {
+    "title": "Under maintenance",
+    "text": "Hyalotech is being updated and is not available right now. Please try again later. Work saved on your phone stays there and syncs when the system is back.",
+    "since": "Since {time}",
+    "tryAgain": "Try again",
+    "loginNotice": "The system is under maintenance. Only Super Admins can work right now.",
+    "banner": "Maintenance mode is on. Only Super Admins can use the system and the Android app cannot sync.",
+    "manage": "Manage"
   }
 }

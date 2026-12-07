@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ClipboardList, CloudOff, Map, Users } from "lucide-react";
+import { ArrowLeft, ClipboardList, CloudOff, Map, Users, Wrench } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { BrandMark, FieldPattern } from "@/components/marketing/brand";
+import { getMaintenance } from "@/lib/maintenance";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -13,6 +15,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const next = typeof params.next === "string" && params.next.startsWith("/") && !params.next.startsWith("//") ? params.next : "/dashboard";
   const inactive = params.reason === "inactive";
+  const maintenance = await getMaintenance();
 
   // Feature names already used on the landing page.
   const points = [
@@ -63,6 +66,16 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
               <h1 className="text-2xl font-semibold tracking-tight text-primary">{t("auth.signInTitle")}</h1>
               <p className="text-sm text-muted-foreground">{t("auth.signInDescription")}</p>
             </div>
+            {maintenance.enabled ? (
+              <Alert>
+                <Wrench aria-hidden />
+                <AlertTitle>{t("maintenance.title")}</AlertTitle>
+                <AlertDescription>
+                  <p>{t("maintenance.loginNotice")}</p>
+                  {maintenance.message ? <p>{maintenance.message}</p> : null}
+                </AlertDescription>
+              </Alert>
+            ) : null}
             <div className="rounded-xl border bg-card p-6 shadow-sm">
               <LoginForm next={next} initialError={inactive ? "inactive" : undefined} />
             </div>

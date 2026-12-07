@@ -3,22 +3,29 @@
 import { useTranslations } from "next-intl";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/shared/page-header";
+import { useSession } from "@/components/providers/session-provider";
 import { CropsSettings } from "./crops-settings";
 import { GeographySettings } from "./geography-settings";
 import { LabsSettings } from "./labs-settings";
+import { MaintenanceSettings } from "./maintenance-settings";
 import { SupportContactsForm } from "./support-contacts-form";
 
-export function SettingsPage() {
+const TABS = ["contacts", "crops", "geography", "labs", "system"];
+
+export function SettingsPage({ initialTab }: { initialTab?: string }) {
   const t = useTranslations();
+  // Maintenance mode is a Super Admin switch (RLS enforces it too).
+  const isSuperAdmin = useSession().role === "super_admin";
   return (
     <>
       <PageHeader title={t("nav.settings")} description={t("settings.description")} />
-      <Tabs defaultValue="contacts">
+      <Tabs defaultValue={initialTab && TABS.includes(initialTab) && (initialTab !== "system" || isSuperAdmin) ? initialTab : "contacts"}>
         <TabsList>
           <TabsTrigger value="contacts">{t("settings.tabs.contacts")}</TabsTrigger>
           <TabsTrigger value="crops">{t("settings.tabs.crops")}</TabsTrigger>
           <TabsTrigger value="geography">{t("settings.tabs.geography")}</TabsTrigger>
           <TabsTrigger value="labs">{t("settings.tabs.labs")}</TabsTrigger>
+          {isSuperAdmin ? <TabsTrigger value="system">{t("settings.tabs.system")}</TabsTrigger> : null}
         </TabsList>
         <TabsContent value="contacts" className="pt-4">
           <SupportContactsForm />
@@ -32,6 +39,11 @@ export function SettingsPage() {
         <TabsContent value="labs" className="pt-4">
           <LabsSettings />
         </TabsContent>
+        {isSuperAdmin ? (
+          <TabsContent value="system" className="pt-4">
+            <MaintenanceSettings />
+          </TabsContent>
+        ) : null}
       </Tabs>
     </>
   );

@@ -81,7 +81,8 @@
       "offline": "Hakuna mtandao.",
       "auth": "Muda wa kuingia umekwisha. Ingia tena.",
       "server": "Seva haikupatikana. Programu itajaribu tena.",
-      "config": "Anwani ya seva haipo kwenye toleo hili."
+      "config": "Anwani ya seva haipo kwenye toleo hili.",
+      "maintenance": "Mfumo uko kwenye matengenezo. Kazi yako imehifadhiwa kwenye simu hii na itasawazishwa mfumo ukirudi."
     },
     "attentionTitle": "Inahitaji uangalizi",
     "nothingRejected": "Hakuna kinachohitaji uangalizi.",

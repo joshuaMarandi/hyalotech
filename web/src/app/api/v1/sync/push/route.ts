@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { apiError, getApiContext } from "@/lib/api/context";
+import { apiError, getApiContext, maintenanceBlock } from "@/lib/api/context";
 import { MAX_PUSH_ITEMS, SYNC_PROTOCOL_VERSION, type PushItem, type PushResponse } from "@/lib/sync/contract";
 import { processPush } from "@/lib/sync/push";
 import { supabaseStore } from "@/lib/sync/supabase-store";
@@ -29,6 +29,8 @@ const envelope = z.object({
 export async function POST(request: NextRequest) {
   const ctx = await getApiContext(request);
   if (!ctx) return apiError(401, "unauthorized", "Sign in required");
+  const blocked = await maintenanceBlock(ctx);
+  if (blocked) return blocked;
 
   const parsed = envelope.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return apiError(422, "validation", "Invalid sync batch");

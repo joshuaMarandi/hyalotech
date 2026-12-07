@@ -174,6 +174,13 @@ export const supportContactsSchema = z.object({
 
 export type SupportContactsInput = z.infer<typeof supportContactsSchema>;
 
+export const maintenanceSchema = z.object({
+  enabled: z.boolean(),
+  message: z.string().trim().max(300, msg("maxLength", { max: 300 })),
+});
+
+export type MaintenanceInput = z.infer<typeof maintenanceSchema>;
+
 export const cropSchema = z.object({
   code: z
     .string()

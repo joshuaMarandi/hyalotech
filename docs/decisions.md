@@ -302,3 +302,15 @@ repository through a read-only deploy key. Secrets live in
 `/etc/hyalotech/web.env` on the server only. `deploy/deploy.sh` builds
 beside the running release and swaps folders only after a successful build,
 keeping the previous release for `rollback.sh`. Steps: `docs/deployment.md`.
+
+## D-041 Maintenance mode
+A Super Admin switches maintenance mode on and off under Administration >
+Settings > System; it is the `app_settings` row `system.maintenance`
+(enabled, optional message). Settings under `system.` can only be written by
+a Super Admin, enforced by RLS. While it is on, every web page except the
+landing and login pages shows a maintenance notice to everyone but Super
+Admins, who see a banner instead; `/api/v1` answers 503 with code
+`maintenance`, so the Android app pauses syncing and keeps its outbox.
+`maintenance_status()` is readable before sign-in so the login page can say
+so. It is an operational notice, not a security boundary: if the status
+cannot be read the app stays open, and RLS still governs all data.

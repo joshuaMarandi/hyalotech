@@ -68,3 +68,15 @@ from the active library. Without a provider every feature still works: the
 explanation comes from a template and scans go to an agronomist. Prompts contain agronomic facts only (crop,
 nutrient values, products), never names, phones or GPS. Every call is logged
 with provider, model, latency, token counts and outcome.
+
+## Maintenance mode
+
+While a Super Admin has maintenance mode on (D-041), every `/api/v1` endpoint
+except `/health` answers other callers with:
+
+```json
+HTTP 503
+{ "error": { "code": "maintenance", "message": "<message set by the Super Admin, or a standard text>" } }
+```
+
+The Android app shows a maintenance notice and keeps its outbox until a later sync.

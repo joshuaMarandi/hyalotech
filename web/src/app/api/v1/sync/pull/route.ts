@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiError, getApiContext } from "@/lib/api/context";
+import { apiError, getApiContext, maintenanceBlock } from "@/lib/api/context";
 import {
   PULL_OVERLAP_MS,
   SYNC_PROTOCOL_VERSION,
@@ -32,6 +32,8 @@ const FARM_COLUMNS = "id, client_uuid, farm_code, farmer_id, name, crop, size_ha
 export async function GET(request: NextRequest) {
   const ctx = await getApiContext(request);
   if (!ctx) return apiError(401, "unauthorized", "Sign in required");
+  const blocked = await maintenanceBlock(ctx);
+  if (blocked) return blocked;
   const db = ctx.supabase;
 
   const sinceParam = request.nextUrl.searchParams.get("since");

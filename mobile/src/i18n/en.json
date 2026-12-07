@@ -81,7 +81,8 @@
       "offline": "No internet connection.",
       "auth": "Your session has ended. Sign in again.",
       "server": "The server could not be reached. The app will try again.",
-      "config": "The server address is missing from this build."
+      "config": "The server address is missing from this build.",
+      "maintenance": "The system is under maintenance. Your work is kept on this phone and will sync when it is back."
     },
     "attentionTitle": "Needs attention",
     "nothingRejected": "Nothing needs attention.",

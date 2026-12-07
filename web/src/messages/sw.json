@@ -735,7 +735,8 @@
       "contacts": "Mawasiliano ya msaada",
       "crops": "Mazao",
       "geography": "Kata na vijiji",
-      "labs": "Maabara"
+      "labs": "Maabara",
+      "system": "Mfumo"
     },
     "contactsTitle": "Mawasiliano ya msaada",
     "contactsDescription": "Huonyeshwa kwa wakulima na maafisa ugani kwenye programu ya Android.",
@@ -777,7 +778,25 @@
     "rename": {
       "ward": "Badilisha jina la kata",
       "village": "Badilisha jina la kijiji"
-    }
+    },
+    "maintenanceTitle": "Hali ya matengenezo",
+    "maintenanceDescription": "Ikiwa imewashwa, kila mtu isipokuwa Wasimamizi Wakuu ataona taarifa ya matengenezo kwenye wavuti, na programu ya Android itasitisha usawazishaji. Kazi iliyohifadhiwa kwenye simu inabaki humo hadi itakapozimwa. Hakuna data inayobadilishwa.",
+    "maintenanceSwitch": "Hali ya matengenezo",
+    "maintenanceSwitchHint": "Iwashe kabla ya masasisho au kazi ya hifadhidata.",
+    "maintenanceSince": "Imewashwa tangu {time}",
+    "maintenanceStateOn": "Imewashwa",
+    "maintenanceStateOff": "Imezimwa",
+    "maintenanceMessage": "Ujumbe kwa watumiaji (si lazima)",
+    "maintenanceMessageHint": "Kwa mfano, mfumo utarudi lini. Acha wazi ili kuonyesha taarifa ya kawaida.",
+    "maintenanceConfirmOnTitle": "Washa hali ya matengenezo?",
+    "maintenanceConfirmOnText": "Kila mtu isipokuwa Wasimamizi Wakuu atazuiwa kutumia programu ya wavuti na kusawazisha programu ya Android hadi utakapoizima.",
+    "maintenanceConfirmOffTitle": "Zima hali ya matengenezo?",
+    "maintenanceConfirmOffText": "Kila mtu ataweza kutumia programu ya wavuti na kusawazisha programu ya Android tena.",
+    "maintenanceTurnOn": "Washa",
+    "maintenanceTurnOff": "Zima",
+    "maintenanceSavedOn": "Hali ya matengenezo imewashwa",
+    "maintenanceSavedOff": "Hali ya matengenezo imezimwa",
+    "maintenanceMessageSaved": "Ujumbe umehifadhiwa"
   },
   "surveys": {
     "description": "Dodoso ambazo maafisa ugani hujaza kwenye programu ya Android.",
@@ -1847,5 +1866,14 @@
       "confirmed": "Imethibitishwa",
       "corrected": "Imerekebishwa"
     }
+  },
+  "maintenance": {
+    "title": "Mfumo uko kwenye matengenezo",
+    "text": "Hyalotech inasasishwa na haipatikani kwa sasa. Tafadhali jaribu tena baadaye. Kazi iliyohifadhiwa kwenye simu yako inabaki humo na itasawazishwa mfumo ukirudi.",
+    "since": "Tangu {time}",
+    "tryAgain": "Jaribu tena",
+    "loginNotice": "Mfumo uko kwenye matengenezo. Ni Wasimamizi Wakuu pekee wanaoweza kufanya kazi sasa.",
+    "banner": "Hali ya matengenezo imewashwa. Ni Wasimamizi Wakuu pekee wanaoweza kutumia mfumo, na programu ya Android haiwezi kusawazisha.",
+    "manage": "Simamia"
   }
 }

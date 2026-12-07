@@ -1874,6 +1874,7 @@
     "tryAgain": "Jaribu tena",
     "loginNotice": "Mfumo uko kwenye matengenezo. Ni Wasimamizi Wakuu pekee wanaoweza kufanya kazi sasa.",
     "banner": "Hali ya matengenezo imewashwa. Ni Wasimamizi Wakuu pekee wanaoweza kutumia mfumo, na programu ya Android haiwezi kusawazisha.",
-    "manage": "Simamia"
+    "manage": "Simamia",
+    "adminSignIn": "Kuingia kwa msimamizi"
   }
 }

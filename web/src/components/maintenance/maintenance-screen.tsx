@@ -54,7 +54,15 @@ export async function MaintenanceScreen({
           </div>
         </div>
       </main>
-      <p className="text-center text-xs text-muted-foreground">{`© ${new Date().getFullYear()} ${t("common.company")}`}</p>
+      <div className="flex flex-col items-center gap-2 text-xs text-muted-foreground">
+        {/* The small way in: only a Super Admin gets past maintenance after signing in. */}
+        {!signedIn ? (
+          <Link href="/login?admin=1" className="rounded-sm px-1 underline-offset-4 hover:text-foreground hover:underline">
+            {t("maintenance.adminSignIn")}
+          </Link>
+        ) : null}
+        <p>{`© ${new Date().getFullYear()} ${t("common.company")}`}</p>
+      </div>
     </div>
   );
 }

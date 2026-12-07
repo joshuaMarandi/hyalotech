@@ -1874,6 +1874,7 @@
     "tryAgain": "Try again",
     "loginNotice": "The system is under maintenance. Only Super Admins can work right now.",
     "banner": "Maintenance mode is on. Only Super Admins can use the system and the Android app cannot sync.",
-    "manage": "Manage"
+    "manage": "Manage",
+    "adminSignIn": "Administrator sign-in"
   }
 }

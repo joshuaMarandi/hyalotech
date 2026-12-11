@@ -1,41 +1,32 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import {
-  acaciaParts,
-  at,
-  ball,
-  bananaParts,
-  box,
-  cabbageGeometry,
-  cloudGeometry,
-  coffeeGeometry,
-  COLOR,
-  cyl,
-  houseParts,
-  islandShape,
+  beanGeometry,
+  grassGeometry,
+  hatGeometry,
+  houseGeometry,
+  landGeometry,
+  larvaGeometry,
   leafGeometry,
   leafPoint,
   lerp,
-  letterSprite,
   maizeGeometry,
-  merge,
-  mountainGeometry,
-  paint,
-  personGeometry,
-  pinGeometry,
+  patch,
   random,
-  slab,
+  type Rect,
   smooth,
-  sunflowerGeometry,
-  type P2,
+  soilWalls,
+  treeGeometry,
+  type LeafShape,
   type V3,
 } from "./models";
 
 /**
- * The 3D farm on the landing page: a small block of Tanzanian farmland that
+ * The 3D farm on the landing page: a small Tanzanian farm, in metres, that
  * tells the product story as the visitor scrolls. Story position `p`:
- *   0 the whole farm        1 an officer walks a field boundary
- *   2 the field lifts out   3 a maize leaf is scanned
- *   4 fields coloured and raised by status
+ *   0 an officer meets a farmer   1 the officer walks the field boundary
+ *   2 a block of soil lifts out   3 a maize leaf is scanned
+ *   4 the fields take the colour of their review status
  * Loaded on demand by farm-story.tsx.
  */
 export type FarmScene = {
@@ -46,296 +37,424 @@ export type FarmScene = {
   dispose: () => void;
 };
 
+/** Points of the scene that carry a label on the page. */
+export type Anchor = "area" | "n" | "p" | "k" | "pest" | `field${number}`;
+
 type Options = {
-  /** Which way the farm moves to leave room for the text */
-  shift: "right" | "up" | "none";
-  /** Height in pixels above the opening text, when the text is below the farm */
-  openingSpace?: () => number;
+  /** Where the text is: beside the farm, or below it on phones */
+  text: "left" | "below" | "none";
+  /** Pixels of the picture left free above the text at a step, when it is below */
+  space?: (step: number) => number;
+  /** Place a label: position in pixels, and how visible it is (0 to 1) */
+  onAnchor?: (name: Anchor, x: number, y: number, show: number) => void;
   lowPower?: boolean;
   onReady?: () => void;
   onLost?: () => void;
+  base?: string;
 };
 
-type Crop = "maize" | "sunflower" | "cabbage" | "coffee";
-type FieldDef = { points: readonly P2[]; color: string; crop: Crop; status: string; height: number; scale: number; gap: P2 };
+type Crop = "maize" | "young" | "beans";
+type Field = { area: Rect; crop: Crop; status: keyof typeof STATUS; near?: boolean };
 
-/** The field in the middle: it is walked, mapped and lifted out. */
-const MAPPED: readonly P2[] = [
-  [-2.6, -2.2],
-  [2.1, -2.5],
-  [2.0, 2.0],
-  [-2.9, 1.9],
+const STATUS = { approved: "#16a34a", waiting: "#d97706", correction: "#dc2626" } as const;
+
+const MAIN: Rect = [-4.6, -4.2, 4.6, 4.2];
+/** The block of soil that lifts out of the main field. */
+const BLOCK: Rect = [0.1, 0.9, 3.9, 4.2];
+const DEPTH = 1.5;
+
+const FIELDS: readonly Field[] = [
+  { area: MAIN, crop: "maize", status: "approved", near: true },
+  { area: [-16, -4.2, -6.4, 4.2], crop: "beans", status: "waiting" },
+  { area: [-4.6, -14, 4.6, -6], crop: "maize", status: "approved" },
+  { area: [-16, -14, -6.4, -6], crop: "young", status: "correction" },
+  { area: [7.6, -14, 16, -6], crop: "young", status: "approved" },
+  { area: [-16, 6.8, -6.4, 13.5], crop: "maize", status: "approved" },
 ];
 
-const FIELDS: readonly FieldDef[] = [
-  { points: MAPPED, color: "#8a5b38", crop: "maize", status: COLOR.approved, height: 1.1, scale: 0.72, gap: [0.48, 0.62] },
-  { points: [[-7.5, -1.7], [-3.2, -2.1], [-3.5, 1.9], [-7.4, 1.8]], color: "#7c9a3f", crop: "sunflower", status: COLOR.waiting, height: 0.65, scale: 1.15, gap: [0.45, 0.5] },
-  { points: [[-2.4, -6.9], [2.0, -6.8], [2.1, -3.1], [-2.6, -2.8]], color: "#6d8f3c", crop: "maize", status: COLOR.approved, height: 1.5, scale: 1, gap: [0.42, 0.5] },
-  { points: [[3.8, -7.2], [7.5, -7.0], [7.4, -3.4], [3.8, -3.2]], color: "#9a6a42", crop: "coffee", status: COLOR.approved, height: 0.9, scale: 1, gap: [0.68, 0.7] },
-  { points: [[-7.4, 3.6], [-3.0, 3.5], [-3.2, 7.3], [-7.1, 7.2]], color: "#80502f", crop: "cabbage", status: COLOR.correction, height: 0.4, scale: 1, gap: [0.46, 0.6] },
-  { points: [[-2.5, 3.6], [2.1, 3.5], [2.2, 7.3], [-2.6, 7.4]], color: "#6b8a3a", crop: "maize", status: COLOR.approved, height: 1.25, scale: 0.95, gap: [0.44, 0.54] },
-  { points: [[3.8, 3.5], [7.4, 3.6], [7.2, 7.2], [3.8, 7.3]], color: "#d8b65c", crop: "sunflower", status: COLOR.waiting, height: 0.75, scale: 1, gap: [0.42, 0.62] },
+const OFFICER: V3 = [5.25, 0, 4.5];
+const FARMER: V3 = [6.35, 0, 3.75];
+/** The boundary walk starts and ends where the officer stands. */
+const WALK: readonly V3[] = [
+  [4.9, 0, 4.5],
+  [-4.9, 0, 4.55],
+  [-4.95, 0, -4.5],
+  [4.95, 0, -4.5],
+  [4.9, 0, 4.5],
 ];
 
-const centre = (pts: readonly P2[]): P2 => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+/** The maize plant that is scanned, and its sick leaf. */
+const PLANT: V3 = [-0.6, 0, 4.75];
+const SICK: LeafShape = { length: 0.8, width: 0.075, rise: 0.75, fall: -0.75, wave: 0.008 };
+const SICK_HEIGHT = 0.86;
+const SICK_TURN = -0.35;
 
-function inside([x, z]: P2, pts: readonly P2[], margin: number) {
-  const [cx, cz] = centre(pts);
-  return pts.every((a, i) => {
-    const b = pts[(i + 1) % pts.length];
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const d = (px: number, pz: number) => ((b[0] - a[0]) * (pz - a[1]) - (b[1] - a[1]) * (px - a[0])) / len;
-    return d(x, z) * Math.sign(d(cx, cz)) >= margin;
-  });
-}
-
-// The maize plant that gets scanned, and the leaf with the marks on it.
-const SCANNED: V3 = [2.42, 0.02, 7.9];
-const LEAF = { length: 0.66, width: 0.13, base: 0.42, turn: 0.45 };
-
-/** Camera stops, one per step of the story. */
-const SHOTS: readonly { pos: V3; look: V3 }[] = [
-  { pos: [17, 16, 23], look: [0, -0.4, 0] },
-  { pos: [7, 10, 12.5], look: [-0.3, 0, -0.1] },
-  { pos: [8.5, 7, 13], look: [-0.3, 0.5, -0.1] },
-  { pos: [3.32, 1.82, 9.45], look: [2.74, 0.84, 7.85] },
-  { pos: [12, 24, 20], look: [0, 0.2, 0.2] },
+/** Camera stops. `wide` is the picture shape at which the subject just fits. */
+const SHOTS: readonly { pos: V3; look: V3; wide: number; tall: number }[] = [
+  { pos: [9.6, 1.75, 12.2], look: [5.1, 1.75, 3.6], wide: 1.5, tall: 0.5 },
+  { pos: [10, 11, 15.5], look: [0, 0.2, -0.2], wide: 1.6, tall: 1.1 },
+  { pos: [7.6, 3.5, 12.3], look: [1.5, 1.1, 2.7], wide: 1.6, tall: 0.95 },
+  { pos: [0.2, 1.66, 5.62], look: [-0.24, 1.12, 4.98], wide: 1.4, tall: 0.75 },
+  { pos: [8.5, 24, 20.5], look: [-4.6, 0, -2.6], wide: 1.7, tall: 1.15 },
 ];
 
-export function createFarmScene(canvas: HTMLCanvasElement, options: Options): FarmScene {
-  const { lowPower = false, shift } = options;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setClearAlpha(0);
+/** Turn of the sky photo, so that open country lies behind the farm. */
+const SKY_TURN = -1.85;
+const SUN = new THREE.Vector3(0.55, 0.8, 0.23);
+
+type Person = { group: THREE.Group; mixer: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; bone: (name: string) => THREE.Object3D | undefined };
+
+export async function createFarmScene(canvas: HTMLCanvasElement, options: Options): Promise<FarmScene> {
+  const { lowPower = false, text, base = "/landing/3d/" } = options;
+
+  // Files -----------------------------------------------------------------------
+  const loader = new THREE.TextureLoader();
+  const picture = async (name: string, repeat = false, colour = true) => {
+    const t = await loader.loadAsync(`${base}${name}.webp`);
+    if (colour) t.colorSpace = THREE.SRGBColorSpace;
+    if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = lowPower ? 2 : 6;
+    return t;
+  };
+  const gltf = new GLTFLoader();
+  const [grass, soil, soilBumps, path, section, bark, iron, plaster, leaves, maize, maizeSick, sky, light, officerFile, farmerFile, oBody, oBumps, oHead, oHair, fBody, fBumps, fHead] = await Promise.all([
+    picture("grass", true),
+    picture("soil", true),
+    picture("soil-n", true, false),
+    picture("path", true),
+    picture("section", true),
+    picture("bark", true),
+    picture("iron", true),
+    picture("plaster", true),
+    picture("leaves"),
+    picture("maize"),
+    picture("maize-sick"),
+    picture(lowPower ? "sky-small" : "sky"),
+    picture("light"),
+    gltf.loadAsync(`${base}officer.glb`),
+    gltf.loadAsync(`${base}farmer.glb`),
+    picture("officer-body", true),
+    picture("officer-body-n", true, false),
+    picture("officer-head", true),
+    picture("officer-hair"),
+    picture("farmer-body", true),
+    picture("farmer-body-n", true, false),
+    picture("farmer-head", true),
+  ]);
+
+  // Stage ------------------------------------------------------------------------
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.92;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  let maxRatio = lowPower ? 1.5 : 1.75;
+  renderer.shadowMap.autoUpdate = false;
+  let maxRatio = lowPower ? 1.5 : 1.6;
 
   const scene = new THREE.Scene();
-  const root = new THREE.Group();
-  scene.add(root);
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 160);
-
-  scene.add(new THREE.HemisphereLight("#ffffff", "#c9d6b4", 1.9));
-  const sun = new THREE.DirectionalLight("#fff3dc", 2.3);
-  sun.position.set(-9, 16, 8);
+  // Only seen past the edge of the land, below the sky photo
+  scene.background = new THREE.Color("#6b7034");
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.08, 400);
+  scene.add(new THREE.HemisphereLight("#dbe8ff", "#a38b5c", 1.5));
+  const sun = new THREE.DirectionalLight("#fff0d6", 3.4);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(lowPower ? 1024 : 2048);
-  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 45 });
-  sun.shadow.normalBias = 0.04;
-  scene.add(sun);
+  sun.shadow.normalBias = 0.03;
+  sun.shadow.bias = -0.0004;
+  scene.add(sun, sun.target);
+
+  light.mapping = THREE.EquirectangularReflectionMapping;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const environment = pmrem.fromEquirectangular(light);
+  scene.environment = environment.texture;
+  scene.environmentIntensity = 0.55;
+  scene.environmentRotation.y = SKY_TURN;
+
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(190, 48, 24, 0, Math.PI * 2, THREE.MathUtils.degToRad(28), THREE.MathUtils.degToRad(87)).scale(-1, 1, 1),
+    new THREE.MeshBasicMaterial({ map: sky, color: new THREE.Color(1.25, 1.25, 1.25), toneMapped: false, depthWrite: false }),
+  );
+  dome.rotation.y = SKY_TURN;
+  dome.position.y = 1.6;
+  dome.scale.y = 0.72;
+  dome.renderOrder = -1;
+  scene.add(dome);
 
   const time = { value: 0 };
-  const solid = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
-  // Crops bend a little in the wind.
-  const windy = solid.clone();
-  windy.onBeforeCompile = (shader) => {
-    shader.uniforms.uTime = time;
-    shader.vertexShader = `uniform float uTime;\n${shader.vertexShader}`.replace(
-      "#include <begin_vertex>",
-      `#include <begin_vertex>
-      float seed = instanceMatrix[3][0] * 0.6 + instanceMatrix[3][2] * 0.4;
-      transformed.x += sin(uTime * 1.6 + seed) * 0.07 * position.y * position.y;`,
-    );
+  const sway = (material: THREE.Material, amount: number) => {
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = time;
+      shader.vertexShader = `uniform float uTime;\n${shader.vertexShader}`.replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+        float seed = instanceMatrix[3][0] * 0.9 + instanceMatrix[3][2] * 0.6;
+        float bend = ${amount.toFixed(3)} * position.y * position.y;
+        transformed.x += (sin(uTime * 1.3 + seed) + 0.4 * sin(uTime * 3.1 + seed * 2.0)) * bend;
+        transformed.z += sin(uTime * 1.7 + seed * 1.4) * bend * 0.6;
+        #endif`,
+      );
+    };
+    material.customProgramCacheKey = () => `sway${amount}`;
+    return material;
   };
 
-  const add = (geo: THREE.BufferGeometry, parent: THREE.Object3D = root, material: THREE.Material = solid) => {
+  const add = (geo: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], parent: THREE.Object3D = scene, cast = true) => {
     const m = new THREE.Mesh(geo, material);
-    m.castShadow = true;
+    m.castShadow = cast;
     m.receiveShadow = true;
     parent.add(m);
     return m;
   };
 
-  // Land, with a pit under the mapped field so it can lift out ----------------
-  const rnd = random(7);
-  const lower = islandShape(8.4, 1.3);
-  add(
-    merge([
-      paint(slab(islandShape(8.6, 1.3), 0, 0.3, MAPPED), COLOR.grass),
-      paint(slab(lower, -0.3, 0.55, MAPPED), COLOR.topsoil),
-      paint(slab(lower, -0.85, 0.85, MAPPED), COLOR.laterite),
-      paint(slab(islandShape(8.15, 1.3), -1.7, 0.75), COLOR.rock),
-      paint(slab([[2.55, -8.3], [3.3, -8.3], [3.35, 8.4], [2.6, 8.4]], 0.03, 0.02), COLOR.road),
-      paint(slab([[-8.4, 2.35], [8.4, 2.4], [8.4, 3.05], [-8.4, 3.05]], 0.028, 0.02), COLOR.road),
-      paint(slab([[3.3, 0.6], [4.6, 0.6], [4.6, 1.1], [3.3, 1.1]], 0.026, 0.02), COLOR.road),
-    ]),
-  );
-
-  const place = (parts: THREE.BufferGeometry[], x: number, z: number, s = 1, turn = 0) => {
-    const m = new THREE.Matrix4().makeRotationY(turn).scale(new THREE.Vector3(s, s, s)).setPosition(x, 0, z);
-    return parts.map((g) => g.applyMatrix4(m));
+  // Ground -------------------------------------------------------------------------
+  const rnd = random(11);
+  const land = new THREE.MeshLambertMaterial({ map: grass, color: "#c3c992", transparent: true });
+  land.onBeforeCompile = (shader) => {
+    shader.vertexShader = `varying vec2 vLand;\n${shader.vertexShader}`.replace("#include <begin_vertex>", "#include <begin_vertex>\nvLand = position.xz;");
+    // Patches of drier grass, and a soft edge into the photo behind.
+    shader.fragmentShader = `varying vec2 vLand;\n${shader.fragmentShader}`.replace(
+      "#include <map_fragment>",
+      `#include <map_fragment>
+      float dry = sin(vLand.x * 0.31 + sin(vLand.y * 0.23) * 2.0) * sin(vLand.y * 0.37 + sin(vLand.x * 0.19) * 2.0);
+      diffuseColor.rgb *= mix(vec3(0.86, 1.0, 0.8), vec3(1.22, 1.08, 0.86), dry * 0.5 + 0.5);
+      diffuseColor.a *= 1.0 - smoothstep(26.0, 63.0, length(vLand));`,
+    );
   };
-  const props = [
-    ...place([mountainGeometry()], -5.6, -5.5),
-    ...place(houseParts(), 5.6, -0.7, 1.05, 0.15),
-    ...place(acaciaParts(), 6.9, 1.3, 1.05, 0.4),
-    ...place(acaciaParts(), -7.2, -2.9, 0.85, 1.3),
-    ...place(acaciaParts(), -3.1, -7.4, 0.75, 2),
-    ...place(acaciaParts(), 7.7, -7.8, 0.7, 0.2),
-    ...place(bananaParts(), 4.1, -2.3, 0.95, 0.2),
-    ...place(bananaParts(), 4.6, -1.9, 0.75, 1),
-    ...place(bananaParts(), 7.6, -1.9, 0.9, 2),
-    // Water tank on a stand
-    at(cyl(0.32, 0.32, 0.62, 12), COLOR.navy, [7.4, 0.85, -0.6]),
-    at(box(0.7, 0.08, 0.7), COLOR.trunk, [7.4, 0.52, -0.6]),
-    ...([[-0.28, -0.28], [0.28, -0.28], [-0.28, 0.28], [0.28, 0.28]] as const).map(([x, z]) => at(box(0.07, 0.5, 0.07), COLOR.trunk, [7.4 + x, 0.25, -0.6 + z])),
-    // Pond
-    paint(slab([[4.1, 1.35], [4.8, 1.25], [5.6, 1.4], [5.7, 1.85], [5.0, 2.1], [4.2, 1.95]], 0.02, 0.02), COLOR.water),
-  ];
-  // Forest at the foot of the mountain
-  for (let i = 0; i < 26; i++) {
-    const a = rnd() * Math.PI * 2;
-    const r = 2.5 + rnd() * 0.7;
-    const s = 0.7 + rnd() * 0.5;
-    const x = -5.6 + Math.cos(a) * r;
-    const z = -5.4 + Math.sin(a) * r;
-    if (Math.abs(x) > 8 || Math.abs(z) > 8 || z > -2.6 || x > -2.9) continue;
-    props.push(at(new THREE.ConeGeometry(0.22, 0.75, 6), i % 2 ? COLOR.leaf : COLOR.grassDark, [x, 0.45 * s, z], [s, s, s]));
-  }
-  add(merge(props));
+  add(landGeometry(64, 4, BLOCK), land, scene, false);
+  const ground = new THREE.MeshLambertMaterial({ map: path });
+  add(patch([5, -40, 6.9, 40], 0.012, 2.6, undefined, 0.22), ground, scene, false);
+  add(patch([-40, 4.75, 40, 6.2], 0.008, 2.6, undefined, 0.22), ground, scene, false);
+  const tilled = new THREE.MeshLambertMaterial({ map: soil, normalMap: soilBumps });
 
-  // The block of ground that lifts out ------------------------------------------
+  // The block of soil and the pit it leaves
   const block = new THREE.Group();
-  root.add(block);
-  const stones = Array.from({ length: 26 }, (_, i) => {
-    // On the two sides that face the visitor.
-    const [a, b] = i % 2 ? [MAPPED[2], MAPPED[3]] : [MAPPED[1], MAPPED[2]];
-    const f = 0.05 + rnd() * 0.9;
-    return at(ball(0.05 + rnd() * 0.07, 0), i % 3 ? "#8f4423" : "#d9a077", [lerp(a[0], b[0], f), -0.95 - rnd() * 0.65, lerp(a[1], b[1], f)]);
-  });
-  add(
-    merge([
-      paint(slab(MAPPED, 0, 0.3), COLOR.grassDark),
-      paint(slab(MAPPED, -0.3, 0.55), COLOR.topsoil),
-      paint(slab(MAPPED, -0.85, 0.84), COLOR.laterite),
-      ...stones,
-    ]),
-    block,
-  );
+  scene.add(block);
+  const cut = new THREE.MeshStandardMaterial({ map: section, roughness: 1, side: THREE.DoubleSide, envMapIntensity: 0.6 });
+  add(soilWalls(BLOCK, DEPTH, "block"), cut, block);
+  add(patch(BLOCK, 0.02, 2.4, undefined, 0), tilled, block);
+  add(soilWalls(BLOCK, DEPTH, "pit"), cut, scene, false);
+  add(patch([BLOCK[0] - 0.1, BLOCK[1] - 0.1, BLOCK[2] + 0.1, BLOCK[3] + 0.1], -DEPTH, 2, undefined, 0), new THREE.MeshLambertMaterial({ map: path, color: "#8a7468" }), scene, false);
+  // Stones showing in the two sides that face the visitor
+  const stones = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: "#a8876c", flatShading: true }), 34);
+  stones.castShadow = true;
+  const m4 = new THREE.Matrix4();
+  const quat = new THREE.Quaternion();
+  const up = new THREE.Vector3(0, 1, 0);
+  const vec = new THREE.Vector3();
+  for (let i = 0; i < 34; i++) {
+    const front = i % 2 === 0;
+    const size = 0.02 + rnd() * rnd() * 0.07;
+    vec.set(front ? lerp(BLOCK[0], BLOCK[2], rnd()) : BLOCK[2] - 0.04, -0.7 - rnd() * 0.75, front ? BLOCK[3] - 0.04 : lerp(BLOCK[1], BLOCK[3], rnd()));
+    quat.setFromEuler(new THREE.Euler(rnd() * 3, rnd() * 3, rnd() * 3));
+    stones.setMatrixAt(i, m4.compose(vec, quat, new THREE.Vector3(size, size * 0.75, size)));
+  }
+  block.add(stones);
 
-  // Fields and crops ---------------------------------------------------------------
-  const cropGeometry: Record<Crop, THREE.BufferGeometry> = {
-    maize: maizeGeometry("low"),
-    sunflower: sunflowerGeometry(),
-    cabbage: cabbageGeometry(),
-    coffee: coffeeGeometry(),
+  // Crops ----------------------------------------------------------------------------
+  const leafy = (map: THREE.Texture, amount: number, extra: THREE.MeshLambertMaterialParameters = {}) => sway(new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, ...extra }), amount);
+  const maizeMaterial = leafy(maize, 0.012);
+  const beanMaterial = leafy(leaves, 0.05, { alphaTest: 0.45 });
+  const scatter = (geo: THREE.BufferGeometry, material: THREE.Material, spots: readonly (readonly [number, number, number])[], parent: THREE.Object3D, cast: boolean) => {
+    const mesh = new THREE.InstancedMesh(geo, material, spots.length);
+    mesh.castShadow = cast;
+    mesh.receiveShadow = true;
+    spots.forEach(([x, z, s], i) => mesh.setMatrixAt(i, m4.compose(vec.set(x, 0, z), quat.setFromAxisAngle(up, rnd() * 6.3), new THREE.Vector3(s, s * (0.92 + rnd() * 0.16), s))));
+    mesh.computeBoundingSphere();
+    parent.add(mesh);
+    return mesh;
   };
-  const fields = FIELDS.map((def) => {
-    const parent = def.points === MAPPED ? block : root;
-    const material = new THREE.MeshLambertMaterial({ color: def.color });
-    const ground = add(slab(def.points, 1, 1), parent, material);
+  const inside = ([x0, z0, x1, z1]: Rect, x: number, z: number, margin = 0) => x > x0 - margin && x < x1 + margin && z > z0 - margin && z < z1 + margin;
+  const nearMaize = maizeGeometry(1, lowPower ? "far" : "near");
+  const otherMaize = maizeGeometry(8, lowPower ? "far" : "near");
+  const farMaize = maizeGeometry(2, "far");
+  const beans = beanGeometry();
 
-    const spots: P2[] = [];
-    const [cx, cz] = centre(def.points);
-    for (let x = cx - 3; x < cx + 3; x += def.gap[0])
-      for (let z = cz - 3; z < cz + 3; z += def.gap[1]) {
-        const p: P2 = [x + (rnd() - 0.5) * 0.08, z + (rnd() - 0.5) * 0.06];
-        if (inside(p, def.points, 0.24)) spots.push(p);
+  const borders = FIELDS.map((field) => {
+    const [x0, z0, x1, z1] = field.area;
+    add(patch(field.area, 0.02, 2.4, field.near ? BLOCK : undefined, field.near ? 0 : 0.14), tilled, scene, false);
+    const [row, step] = { maize: field.near ? [0.72, 0.34] : [0.85, 0.5], young: [0.75, 0.45], beans: [0.6, 0.34] }[field.crop];
+    const loose: [number, number, number][] = [];
+    const lifted: [number, number, number][] = [];
+    for (let z = z0 + 0.35; z < z1 - 0.2; z += row)
+      for (let x = x0 + 0.3; x < x1 - 0.2; x += step * (lowPower && !field.near ? 1.4 : 1)) {
+        const size = (field.crop === "young" ? 0.42 : 1) * (0.86 + rnd() * 0.24);
+        const spot: [number, number, number] = [x + (rnd() - 0.5) * 0.1, z + (rnd() - 0.5) * 0.08, size];
+        if (!field.near || !inside(BLOCK, spot[0], spot[1], 0.1)) loose.push(spot);
+        else if (inside(BLOCK, spot[0], spot[1], -0.15)) lifted.push(spot);
       }
-    const crops = new THREE.InstancedMesh(cropGeometry[def.crop], windy, spots.length);
-    crops.castShadow = true;
-    crops.receiveShadow = true;
-    crops.frustumCulled = false;
-    const m = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const up = new THREE.Vector3(0, 1, 0);
-    spots.forEach(([x, z], i) => {
-      const s = def.scale * (0.88 + rnd() * 0.24);
-      q.setFromAxisAngle(up, def.crop === "sunflower" ? 0.6 + (rnd() - 0.5) * 0.5 : rnd() * 6.3);
-      crops.setMatrixAt(i, m.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(s, s, s)));
-    });
-    parent.add(crops);
+    if (field.crop === "beans") scatter(beans, beanMaterial, loose, scene, false);
+    else if (field.near) {
+      scatter(nearMaize, maizeMaterial, loose.filter((_, i) => i % 2), scene, true);
+      scatter(otherMaize, maizeMaterial, loose.filter((_, i) => !(i % 2)), scene, true);
+      scatter(nearMaize, maizeMaterial, lifted, block, true);
+    } else scatter(farMaize, maizeMaterial, loose, scene, field.area[2] > -5);
 
-    const pin = add(pinGeometry(COLOR.navy), parent);
-    pin.position.set(cx, 0, cz);
-    pin.scale.setScalar(1.7);
-    return { def, ground, material, crops, pin, base: new THREE.Color(def.color), status: new THREE.Color(def.status) };
+    // Status colour, shown at the last step
+    const colour = new THREE.Color(STATUS[field.status]);
+    const fill = new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+    const edge = new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0, toneMapped: false });
+    const height = { maize: 2.2, young: 1, beans: 0.6 }[field.crop];
+    const group = new THREE.Group();
+    const [cx, cz, w, d] = [(x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0];
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), fill);
+    top.renderOrder = 4;
+    group.add(top);
+    for (const s of [-1, 1]) {
+      const a = new THREE.Mesh(new THREE.BoxGeometry(w + 0.16, 0.16, 0.16).translate(0, 0, (s * d) / 2), edge);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, d + 0.16).translate((s * w) / 2, 0, 0), edge);
+      a.renderOrder = b.renderOrder = 5;
+      group.add(a, b);
+    }
+    group.position.set(cx, height, cz);
+    scene.add(group);
+    return { group, fill, edge, height, cx, cz };
   });
 
-  // Boundary walk --------------------------------------------------------------------
-  const boundary = new THREE.Group();
-  block.add(boundary);
-  const lineMaterial = new THREE.MeshBasicMaterial({ color: COLOR.white });
-  const postMaterial = new THREE.MeshBasicMaterial({ color: COLOR.blue });
-  // Starts and ends at the corner nearest the visitor.
-  const path = [2, 3, 0, 1, 2].map((i): P2 => [MAPPED[i][0] * 1.02, MAPPED[i][1] * 1.02]);
-  const segments = path.slice(1).map((b, i) => {
-    const a = path[i];
-    const mesh = new THREE.Mesh(box(1, 0.09, 0.09).translate(0.5, 0, 0), lineMaterial);
-    mesh.position.set(a[0], 0.2, a[1]);
-    mesh.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]);
-    const post = new THREE.Mesh(ball(0.17, 2), postMaterial);
-    post.position.set(a[0], 0.22, a[1]);
-    boundary.add(mesh, post);
-    return { a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]), mesh, post };
+  // Grass tufts on the open ground near the visitor
+  const tufts: [number, number, number][] = [];
+  while (tufts.length < (lowPower ? 700 : 1800)) {
+    const x = -18 + rnd() * 36;
+    const z = -18 + rnd() * 34;
+    if ((x > 5.15 && x < 6.75) || (z > 4.95 && z < 6) || FIELDS.some((f) => inside(f.area, x, z, 0.05))) continue;
+    tufts.push([x, z, 0.6 + rnd() * 0.8]);
+  }
+  for (let i = 0; i < 60; i++) {
+    // ...and round the edge of the block
+    const s = rnd();
+    const edge: [number, number] = i % 2 ? [lerp(BLOCK[0], BLOCK[2], s), BLOCK[3] - 0.06] : [BLOCK[2] - 0.06, lerp(BLOCK[1], BLOCK[3], s)];
+    tufts.push([edge[0], edge[1], 0.5 + rnd() * 0.4]);
+  }
+  const blade = sway(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 0.2);
+  scatter(grassGeometry(), blade, tufts.slice(0, -60), scene, false);
+  scatter(grassGeometry(), blade, tufts.slice(-60), block, false);
+
+  // Trees and house
+  const tree = treeGeometry(5);
+  const treeSpots: [number, number, number][] = [
+    [9.2, -3.6, 1],
+    [16.4, 2.4, 1.15],
+    [17.5, -9, 1.2],
+    [-18.5, 1, 1.1],
+    [-5.4, -17, 1.2],
+    [6.2, -16.8, 1],
+    [-18, -15, 1.3],
+    [11, -18, 1.25],
+  ];
+  const barkMaterial = new THREE.MeshLambertMaterial({ map: bark });
+  const wood = new THREE.InstancedMesh(tree.wood, barkMaterial, treeSpots.length);
+  const crown = new THREE.InstancedMesh(tree.crown, leafy(leaves, 0.002, { alphaTest: 0.4 }), treeSpots.length);
+  wood.castShadow = crown.castShadow = true;
+  treeSpots.forEach(([x, z, s], i) => {
+    m4.compose(vec.set(x, 0, z), quat.setFromAxisAngle(up, i * 1.9), new THREE.Vector3(s, s, s));
+    wood.setMatrixAt(i, m4);
+    crown.setMatrixAt(i, m4);
   });
-  const total = segments.reduce((sum, s) => sum + s.length, 0);
-  const officer = add(personGeometry(), block);
-  officer.scale.setScalar(1.25);
-  const mapPin = add(pinGeometry(COLOR.blue), block);
-  mapPin.scale.setScalar(1.6);
+  scene.add(wood, crown);
 
-  // Nitrogen, phosphorus and potassium markers beside the lifted field
-  const nutrients = [letterSprite("N", COLOR.blue), letterSprite("P", COLOR.approved), letterSprite("K", "#b45309")];
-  nutrients.forEach((n) => block.add(n));
+  const house = new THREE.Group();
+  const shape = houseGeometry();
+  add(shape.walls, new THREE.MeshLambertMaterial({ map: plaster, color: "#f1e2c8" }), house);
+  iron.repeat.set(2, 1);
+  add(shape.roof, new THREE.MeshLambertMaterial({ map: iron, color: "#b9c2cc" }), house);
+  add(shape.openings, new THREE.MeshLambertMaterial({ color: "#3b4a63" }), house);
+  house.position.set(12.6, 0, -1.2);
+  house.rotation.y = -0.25;
+  scene.add(house);
 
-  // Scanned plant ----------------------------------------------------------------------
-  const plant = new THREE.Group();
-  plant.position.set(...SCANNED);
-  plant.scale.setScalar(1.25);
-  root.add(plant);
-  const onLeaf = (t: number, side: number, up = 0.006): V3 => {
-    const p = leafPoint(t, side, LEAF.length, LEAF.width, LEAF.base);
-    return [p[0], p[1] + up, p[2]];
+  // People ----------------------------------------------------------------------------
+  const skin = (map: THREE.Texture, normalMap?: THREE.Texture, hair = false) => {
+    for (const t of [map, normalMap]) if (t) t.flipY = true;
+    return new THREE.MeshStandardMaterial({ map, normalMap: normalMap ?? null, roughness: 0.8, metalness: 0, ...(hair ? { alphaTest: 0.4, side: THREE.DoubleSide } : {}) });
   };
-  const marks = ([[0.3, 0.3, 1], [0.4, -0.4, 1.3], [0.5, 0.35, 1.1], [0.66, -0.2, 1.2], [0.75, 0.3, 0.8]] as const).map(([t, side, k]) =>
-    at(ball(0.02), "#8a4b1f", onLeaf(t, side), [1.5 * k, 0.35, k]),
-  );
-  // A fall armyworm, the common maize pest
-  const larva = Array.from({ length: 6 }, (_, i) =>
-    at(ball(i === 5 ? 0.024 : 0.021), i === 5 ? "#3b2a1a" : i % 2 ? "#b79a52" : "#a4874a", onLeaf(0.5 + i * 0.026, 0.05, 0.024 + (i % 2) * 0.004)),
-  );
-  const sickLeaf = merge([paint(leafGeometry(LEAF.length, LEAF.width, LEAF.base, 14), "#86bf55"), ...marks, ...larva]);
-  sickLeaf.rotateY(LEAF.turn);
-  add(merge([maizeGeometry("high"), sickLeaf]), plant);
+  const person = (file: typeof officerFile, materials: Record<string, THREE.Material>, position: V3): Person => {
+    const group = new THREE.Group();
+    const model = file.scene;
+    model.scale.multiplyScalar(0.01);
+    model.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      o.castShadow = o.receiveShadow = true;
+      o.frustumCulled = false;
+      const name = (o.material as THREE.Material).name.split("_")[1];
+      o.material = materials[name] ?? o.material;
+    });
+    group.add(model);
+    group.position.set(...position);
+    scene.add(group);
+    const mixer = new THREE.AnimationMixer(model);
+    const actions = Object.fromEntries(file.animations.map((clip) => [clip.name, mixer.clipAction(clip).play()]));
+    return { group, mixer, actions, bone: (name) => model.getObjectByName(name) };
+  };
+  const officer = person(officerFile, { body: skin(oBody, oBumps), head: skin(oHead), opacity: skin(oHair, undefined, true) }, OFFICER);
+  const farmer = person(farmerFile, { body: skin(fBody, fBumps), head: skin(fHead) }, FARMER);
+
+  const phone = new THREE.Mesh(new THREE.BoxGeometry(7.4, 15, 0.9), new THREE.MeshStandardMaterial({ color: "#16181d", roughness: 0.35 }));
+  phone.position.set(9, -4, 3);
+  phone.rotation.set(0.3, 0.2, 1.4);
+  officer.bone("Bip01_R_Hand")?.add(phone);
+  const hat = new THREE.Mesh(hatGeometry(), new THREE.MeshLambertMaterial({ color: "#cda765", side: THREE.DoubleSide }));
+  hat.castShadow = true;
+  hat.position.set(12.5, 1.5, 0);
+  hat.rotation.z = -Math.PI / 2 - 0.1;
+  farmer.bone("Bip01_Head")?.add(hat);
+
+  // Boundary walk ---------------------------------------------------------------------
+  const boundary = new THREE.Group();
+  scene.add(boundary);
+  const tape = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true });
+  const post = new THREE.MeshBasicMaterial({ color: "#1d4ed8", transparent: true, toneMapped: false });
+  const legs = WALK.slice(1).map((b, i) => {
+    const a = WALK[i];
+    const line = new THREE.Mesh(new THREE.BoxGeometry(1, 0.05, 0.08).translate(0.5, 0, 0), tape);
+    line.position.set(a[0], 0.12, a[2]);
+    line.rotation.y = -Math.atan2(b[2] - a[2], b[0] - a[0]);
+    const marker = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 14), post);
+    marker.position.set(a[0], 0.14, a[2]);
+    boundary.add(line, marker);
+    return { a, b, length: Math.hypot(b[0] - a[0], b[2] - a[2]), line, marker };
+  });
+  const distance = legs.reduce((sum, l) => sum + l.length, 0);
+
+  // The scanned plant -------------------------------------------------------------------
+  const plant = new THREE.Group();
+  plant.position.set(...PLANT);
+  scene.add(plant);
+  const clear = new THREE.MeshLambertMaterial({ map: maize, vertexColors: true, side: THREE.DoubleSide });
+  // Leave out the leaves that would hide the sick one.
+  add(maizeGeometry(1, "near", (h, turn) => h > 0.5 && h < 1.3 && Math.cos(turn - SICK_TURN) > 0), clear, plant);
+  const sick = new THREE.Group();
+  sick.position.y = SICK_HEIGHT;
+  sick.rotation.y = SICK_TURN;
+  plant.add(sick);
+  add(leafGeometry(SICK, 40, 8), new THREE.MeshStandardMaterial({ map: maizeSick, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.75 }), sick);
+  const onLeaf = (t: number, side: number, lift: number): V3 => {
+    const [x, y, z] = leafPoint(SICK, t, side);
+    return [x, y + lift, z];
+  };
+  const larva = [0.5, 0.515, 0.53, 0.545, 0.56].map((t, i) => onLeaf(t, 0.18 + i * 0.04, i === 2 ? 0.014 : 0.007));
+  add(larvaGeometry(larva), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }), sick);
 
   const frame = new THREE.Group();
-  frame.position.set(...onLeaf(0.52, 0)).applyAxisAngle(new THREE.Vector3(0, 1, 0), LEAF.turn);
-  plant.add(frame);
-  const frameMaterial = new THREE.MeshBasicMaterial({ color: COLOR.white, depthTest: false, transparent: true });
-  const sweepMaterial = new THREE.MeshBasicMaterial({ color: "#7fd0ff", depthTest: false, transparent: true });
-  const bar = (w: number, h: number, x: number, y: number, material: THREE.Material = frameMaterial) => {
+  frame.position.set(...onLeaf(0.54, 0, 0.02));
+  sick.add(frame);
+  const bracket = new THREE.MeshBasicMaterial({ color: "#ffffff", depthTest: false, transparent: true, toneMapped: false });
+  const sweepMaterial = new THREE.MeshBasicMaterial({ color: "#7fd0ff", depthTest: false, transparent: true, toneMapped: false });
+  const bar = (w: number, h: number, x: number, y: number, material = bracket) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
     m.position.set(x, y, 0);
     m.renderOrder = 10;
     frame.add(m);
     return m;
   };
-  const FW = 0.27;
-  const FH = 0.2;
+  const [FW, FH] = [0.2, 0.15];
   for (const x of [-1, 1])
     for (const y of [-1, 1]) {
-      bar(0.11, 0.016, x * (FW - 0.047), y * FH);
-      bar(0.016, 0.11, x * FW, y * (FH - 0.047));
+      bar(0.07, 0.009, x * (FW - 0.03), y * FH);
+      bar(0.009, 0.07, x * FW, y * (FH - 0.03));
     }
-  const sweep = bar(FW * 2, 0.012, 0, 0, sweepMaterial);
+  const sweep = bar(FW * 2, 0.006, 0, 0, sweepMaterial);
 
-  // Clouds
-  const cloudMaterial = new THREE.MeshLambertMaterial({ color: COLOR.white, flatShading: true });
-  const clouds = (
-    [
-      [-5, 5.4, -4, 1],
-      [4.5, 6, -5.5, 0.8],
-      [-7, 5.2, 4.5, 0.65],
-    ] as const
-  ).map(([x, y, z, size]) => {
-    const mesh = add(cloudGeometry(), root, cloudMaterial);
-    mesh.receiveShadow = false;
-    mesh.position.set(x, y, z);
-    return { mesh, x, size };
-  });
-
-  // Animation ----------------------------------------------------------------------------
+  // Animation ------------------------------------------------------------------------------
   let target = 0;
   let p = 0;
   let paused = false;
@@ -343,103 +462,136 @@ export function createFarmScene(canvas: HTMLCanvasElement, options: Options): Fa
   let raf = 0;
   let last = 0;
   let clock = 0;
+  let count = 0;
+  let walking = 0;
+  let walked = 0;
   const pointer = new THREE.Vector2();
   const drift = new THREE.Vector2();
   const look = new THREE.Vector3();
   const eye = new THREE.Vector3();
   const turn = new THREE.Quaternion();
+  const spot = new THREE.Vector3();
 
-  /** Opening view on phones: fit the farm into the space above the text. */
-  function openingView() {
-    if (shift !== "up") return 1;
-    const w = canvas.clientWidth || 1;
-    const h = canvas.clientHeight || 1;
-    const space = Math.min(options.openingSpace?.() ?? h * 0.6, h);
-    const open = 1 - smooth(0.16, 0.84, p);
-    camera.setViewOffset(w, h, 0, h * lerp(0.2, 0.5 - space / h / 2, open), w, h);
-    return lerp(1, Math.min(1.8, Math.max(1, (0.78 * Math.min(w, 1.25 * h)) / space)), open);
+  /** How far back a shot must be for its subject to fit the free space. */
+  function reach(step: number, w: number, h: number) {
+    const shot = SHOTS[step];
+    if (text !== "below") return Math.max(1, shot.wide / (w / h));
+    const space = Math.max(120, Math.min(h, options.space?.(step) ?? h * 0.6));
+    return Math.max(shot.tall / (w / h), (0.8 * h) / space);
   }
 
-  function pose() {
-    const opening = openingView();
+  function aim(w: number, h: number) {
     // The camera rests at each stop and travels between them.
     const i = Math.min(SHOTS.length - 2, Math.floor(p));
-    const f = smooth(0.16, 0.84, p - i);
+    const f = smooth(0.14, 0.86, p - i);
     const a = SHOTS[i];
     const b = SHOTS[i + 1];
     look.set(lerp(a.look[0], b.look[0], f), lerp(a.look[1], b.look[1], f), lerp(a.look[2], b.look[2], f));
     eye.set(lerp(a.pos[0], b.pos[0], f), lerp(a.pos[1], b.pos[1], f), lerp(a.pos[2], b.pos[2], f)).sub(look);
-    // A narrow picture needs more distance to show the same width.
-    const close = smooth(2.4, 2.9, p) * (1 - smooth(3.1, 3.6, p));
-    const fit = shift === "right" ? Math.max(1, 1.6 / camera.aspect) * lerp(1.45, 1.34, smooth(0.16, 0.84, p)) : Math.max(1, 1.25 / camera.aspect) * 1.05 * opening;
-    camera.position.copy(eye.multiplyScalar(lerp(fit, Math.min(fit, Math.max(1.35, 0.95 / camera.aspect)), close))).add(look);
+    eye.multiplyScalar(lerp(reach(i, w, h), reach(i + 1, w, h), f));
+    // Sways gently, and holds still for the close view.
+    const free = 1 - 0.85 * smooth(2.4, 2.9, p) * (1 - smooth(3.1, 3.6, p));
+    eye.applyAxisAngle(up, (Math.sin(clock * 0.2) * 0.05 + drift.x * 0.05) * free);
+    eye.y += drift.y * 0.15 * free;
+    camera.position.copy(eye).add(look);
     camera.lookAt(look);
+    if (text === "left") camera.setViewOffset(w, h, -w * 0.17, 0, w, h);
+    else if (text === "below") {
+      const space = lerp(options.space?.(i) ?? h * 0.6, options.space?.(i + 1) ?? h * 0.6, f);
+      camera.setViewOffset(w, h, 0, (h - Math.min(h, space)) / 2, w, h);
+    } else camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  }
 
-    // The farm turns gently, and holds still when the camera is near.
-    const free = (1 - 0.8 * smooth(0.2, 0.8, p) * (1 - smooth(3.4, 4, p))) * (1 - close);
-    root.rotation.y = (Math.sin(clock * 0.22) * 0.16 + drift.x * 0.12) * free;
-    root.rotation.x = drift.y * 0.03 * free;
-    root.position.y = Math.sin(clock * 0.7) * 0.08 * free;
+  function label(name: Anchor, w: number, h: number, show: number) {
+    if (!options.onAnchor) return;
+    spot.project(camera);
+    options.onAnchor(name, ((spot.x + 1) / 2) * w, ((1 - spot.y) / 2) * h, show);
+  }
 
-    const status = smooth(3.35, 3.9, p);
+  function pose(dt: number) {
+    const w = canvas.clientWidth || 1;
+    const h = canvas.clientHeight || 1;
+    aim(w, h);
+    const status = smooth(3.4, 3.9, p);
+    const close = smooth(2.5, 2.8, p) * (1 - smooth(3.2, 3.5, p));
 
-    // 1: the officer walks the boundary, then the pin drops
-    const walk = smooth(0.4, 0.92, p);
-    boundary.visible = walk > 0.001 && status < 0.5;
-    let left = walk * total;
-    for (const s of segments) {
-      const done = Math.min(Math.max(left, 0), s.length);
-      s.mesh.scale.x = Math.max(done, 0.001);
-      s.post.scale.setScalar(left > 0 ? Math.min(1, left * 2) : 0.001);
-      if (left >= 0 && left <= s.length + 0.001) {
-        officer.position.set(lerp(s.a[0], s.b[0], done / s.length), 0.06 + Math.abs(Math.sin(left * 5)) * 0.05, lerp(s.a[1], s.b[1], done / s.length));
-        officer.rotation.y = walk >= 1 ? 0.6 : Math.atan2(s.b[0] - s.a[0], s.b[1] - s.a[1]);
+    // 1: the officer walks round the field
+    const along = smooth(0.3, 0.94, p) * distance;
+    tape.opacity = post.opacity = 1 - smooth(1.25, 1.5, p);
+    boundary.visible = along > 0.001 && p < 1.5;
+    let left = along;
+    const person = officer.group;
+    for (const l of legs) {
+      const done = Math.min(Math.max(left, 0), l.length);
+      l.line.scale.x = Math.max(done, 0.001);
+      l.line.visible = done > 0.001;
+      l.marker.visible = left > 0;
+      if (left > 0 && left < l.length) {
+        person.position.set(lerp(l.a[0], l.b[0], done / l.length), 0, lerp(l.a[2], l.b[2], done / l.length));
+        person.rotation.y = Math.atan2(l.b[0] - l.a[0], l.b[2] - l.a[2]);
       }
-      left -= s.length;
+      left -= l.length;
     }
-    officer.visible = status < 0.2;
-    const drop = smooth(0.86, 1.02, p);
-    mapPin.visible = drop > 0 && status < 0.5;
-    mapPin.position.set(-0.35, 0.7 + (1 - drop) * 4, -0.2);
+    if (along <= 0.001 || along >= distance - 0.001) {
+      person.position.set(...OFFICER);
+      person.rotation.y = Math.atan2(FARMER[0] - OFFICER[0], FARMER[2] - OFFICER[2]) - 0.5;
+    }
+    const step = along - walked;
+    walked = along;
+    walking = lerp(walking, Math.abs(step) > 0.002 ? 1 : 0, 1 - Math.exp(-dt * 8));
+    officer.actions.walk.setEffectiveWeight(walking).setEffectiveTimeScale(0);
+    officer.actions.walk.time = (((along / 1.25) % 1) + 1) % 1 * officer.actions.walk.getClip().duration;
+    officer.actions.phone.setEffectiveWeight(1 - walking);
+    const listening = smooth(0.2, 0.5, p);
+    farmer.actions.talk.setEffectiveWeight(1 - listening);
+    farmer.actions.idle.setEffectiveWeight(Math.max(listening, 0.001));
+    farmer.group.rotation.y = lerp(Math.atan2(OFFICER[0] - FARMER[0], OFFICER[2] - FARMER[2]) + 0.35, -2.2, smooth(0.9, 1.2, p));
+    if (!paused) {
+      officer.mixer.update(dt);
+      farmer.mixer.update(dt);
+    } else officer.mixer.update(0);
 
-    // 2: the field lifts out of the ground
-    block.position.y = smooth(1.5, 1.95, p) * (1 - smooth(2.3, 2.75, p)) * 2.1;
-    nutrients.forEach((n, k) => {
-      const show = smooth(1.75 + k * 0.06, 1.95 + k * 0.06, p) * (1 - smooth(2.25, 2.45, p));
-      n.visible = show > 0.01;
-      n.scale.setScalar(0.75 * show + 0.001);
-      n.position.set(2.75, -0.45 - k * 0.3 + Math.sin(clock * 1.4 + k) * 0.06, 1.6 - k * 1.1);
-    });
+    // 2: the soil lifts out of the field
+    const lift = smooth(1.45, 1.95, p) * (1 - smooth(2.25, 2.65, p));
+    block.position.y = lift * 1.75;
 
     // 3: the leaf is scanned
-    const scan = smooth(2.6, 2.95, p) * (1 - smooth(3.2, 3.4, p));
+    const scan = smooth(2.72, 2.97, p) * (1 - smooth(3.12, 3.3, p));
     frame.visible = scan > 0.01;
-    frame.scale.setScalar(lerp(1.9, 1, scan));
-    frame.quaternion.copy(root.getWorldQuaternion(turn).invert()).multiply(camera.quaternion);
-    frameMaterial.opacity = scan;
-    sweepMaterial.opacity = scan;
-    sweep.position.y = Math.sin(clock * 2) * (FH - 0.02);
+    frame.scale.setScalar(lerp(1.7, 1, scan));
+    frame.quaternion.copy(sick.getWorldQuaternion(turn).invert()).multiply(camera.quaternion);
+    bracket.opacity = sweepMaterial.opacity = scan;
+    sweep.position.y = Math.sin(clock * 1.8) * (FH - 0.01);
 
-    // 4: fields take the colour of their status and rise like a chart
-    for (const fd of fields) {
-      const h = lerp(0.06, fd.def.height * 0.65, status);
-      fd.material.color.copy(fd.base).lerp(fd.status, status);
-      fd.ground.scale.y = h;
-      fd.crops.position.y = h;
-      fd.crops.scale.y = Math.max(0.001, 1 - status);
-      fd.crops.visible = status < 0.95;
-      fd.pin.visible = status > 0.4;
-      fd.pin.position.y = h + 0.1 + (1 - smooth(0.4, 1, status)) * 2;
+    // 4: status colours
+    for (const b of borders) {
+      b.group.visible = status > 0.01;
+      b.fill.opacity = status * 0.62;
+      b.edge.opacity = status;
+      b.group.position.y = b.height * lerp(0.2, 1, status);
     }
 
-    const cloudSize = 1 - smooth(0.3, 0.8, p);
-    clouds.forEach(({ mesh, x, size }, k) => {
-      const s = size * cloudSize;
-      mesh.visible = s > 0.02;
-      mesh.position.x = x + Math.sin(clock * 0.12 + k * 2) * 1.4;
-      mesh.scale.set(s, s * 0.7, s);
-    });
+    // The shadow picture covers what is in view, so it stays sharp up close.
+    const reachOfShadow = lerp(lerp(13, 1.6, close), 24, status);
+    const s = sun.shadow.camera;
+    if (Math.abs(s.right - reachOfShadow) > 0.01) {
+      Object.assign(s, { left: -reachOfShadow, right: reachOfShadow, top: reachOfShadow, bottom: -reachOfShadow, near: 1, far: 90 });
+      s.updateProjectionMatrix();
+    }
+    sun.target.position.copy(look);
+    sun.position.copy(SUN).multiplyScalar(45).add(look);
     time.value = clock;
+
+    // Labels on the page follow their place in the scene
+    const at = (step: number) => smooth(step - 0.14, step - 0.02, p) * (step === 4 ? 1 : 1 - smooth(step + 0.08, step + 0.2, p));
+    label((spot.set(0, 2.3, 0), "area"), w, h, at(1));
+    const face = block.position.y;
+    label((spot.set(BLOCK[0] + 0.75, face - 0.2, BLOCK[3] + 0.05), "n"), w, h, at(2));
+    label((spot.set(BLOCK[0] + 1.75, face - 0.62, BLOCK[3] + 0.05), "p"), w, h, at(2));
+    label((spot.set(BLOCK[0] + 2.75, face - 1.06, BLOCK[3] + 0.05), "k"), w, h, at(2));
+    label((frame.getWorldPosition(spot).add(vec.set(0, FH, 0).applyQuaternion(camera.quaternion)), "pest"), w, h, at(3));
+    borders.forEach((b, k) => label((spot.set(b.cx, b.height, b.cz), `field${k}`), w, h, at(4)));
   }
 
   // Frame rate guard: on slow devices lower the sharpness, then drop the shadows.
@@ -451,8 +603,9 @@ export function createFarmScene(canvas: HTMLCanvasElement, options: Options): Fa
     if (dt > 0.034) slow++;
     if (frames < 50) return;
     if (slow > 25) {
-      if (maxRatio > 1) {
-        maxRatio = 1;
+      const next = [1.2, 1, 0.75].find((r) => r < Math.min(maxRatio, window.devicePixelRatio || 1));
+      if (next && (next >= 1 || !sun.castShadow)) {
+        maxRatio = next;
         resize();
       } else sun.castShadow = false;
     }
@@ -467,12 +620,14 @@ export function createFarmScene(canvas: HTMLCanvasElement, options: Options): Fa
     const dt = Math.min(raw, 0.05);
     last = now;
     guard(raw);
-    p = Math.abs(target - p) < 0.0004 ? target : lerp(p, target, 1 - Math.exp(-dt * 7));
+    p = Math.abs(target - p) < 0.0004 ? target : lerp(p, target, 1 - Math.exp(-dt * 6));
     if (!paused) {
       clock += dt;
       drift.lerp(pointer, 1 - Math.exp(-dt * 3));
     }
-    pose();
+    pose(dt);
+    // Shadows change slowly: redraw them every second frame.
+    renderer.shadowMap.needsUpdate = count++ % 2 === 0;
     renderer.render(scene, camera);
     if (!ready) {
       ready = true;
@@ -492,8 +647,6 @@ export function createFarmScene(canvas: HTMLCanvasElement, options: Options): Fa
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxRatio));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    if (shift === "right") camera.setViewOffset(w, h, -w * 0.2, 0, w, h);
-    camera.updateProjectionMatrix();
     request();
   }
 
@@ -538,14 +691,16 @@ export function createFarmScene(canvas: HTMLCanvasElement, options: Options): Fa
       document.removeEventListener("visibilitychange", onVisibility);
       canvas.removeEventListener("webglcontextlost", onLost);
       scene.traverse((o) => {
-        if (o instanceof THREE.Mesh || o instanceof THREE.Sprite) {
-          o.geometry.dispose();
-          for (const mat of [o.material].flat()) {
-            if (mat instanceof THREE.SpriteMaterial) mat.map?.dispose();
-            mat.dispose();
-          }
+        if (!(o instanceof THREE.Mesh)) return;
+        o.geometry.dispose();
+        for (const material of [o.material].flat()) {
+          for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose();
+          material.dispose();
         }
       });
+      environment.dispose();
+      pmrem.dispose();
+      light.dispose();
       renderer.dispose();
     },
   };

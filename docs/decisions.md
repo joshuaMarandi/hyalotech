@@ -322,11 +322,17 @@ It is an operational notice, not a security boundary: if the status cannot
 be read the app stays open, and RLS still governs all data.
 
 ## D-042 3D farm on the landing page
-The landing page opens with a 3D farm that changes as the visitor scrolls:
-the whole farm, a mapped field, the soil under it, a scanned maize leaf, and
-fields coloured by review status. It is plain three.js, drawn in code with
-flat colours and no downloaded models, loaded only after the page itself
-(about 155 KB compressed).
+The landing page is a 3D farm that changes as the visitor scrolls, then one
+last screen (features, sign-in, footer). The steps are: an officer and a
+farmer, a mapped field, a block of soil, a scanned maize leaf, and fields
+coloured by review status. Each step shows a small table with an example of
+what the platform records. The examples are invented, never real records.
+
+It is plain three.js, loaded only after the page itself. The client asked for
+realistic people, soil and plants, so it uses photo textures and two scanned
+people (about 3 MB in `web/public/landing/3d`). All of it is free for
+commercial use; sources and licences are in `web/public/landing/3d/CREDITS.txt`,
+which must stay with the files.
 
 The server always sends a version with still pictures
 (`web/public/landing/farm-*.webp`). Visitors keep it when they ask for less

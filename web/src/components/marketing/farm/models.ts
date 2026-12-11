@@ -1,36 +1,13 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-// Shapes for the landing page farm (scene.ts). Everything is built in code in
-// flat colours, so there is no model file to download.
+// Shapes for the landing page farm (scene.ts), in metres. Surfaces come from
+// the photo textures in public/landing/3d.
 
-export type P2 = readonly [number, number];
 export type V3 = readonly [number, number, number];
-
-export const COLOR = {
-  grass: "#6fae58",
-  grassDark: "#4c8f45",
-  topsoil: "#553521",
-  laterite: "#b4592f",
-  rock: "#7b6a60",
-  road: "#c98655",
-  maize: "#3f8f3a",
-  maizeLight: "#63b04a",
-  tassel: "#e2bd62",
-  trunk: "#6f4a2f",
-  leaf: "#3d7f3f",
-  wall: "#f3ead9",
-  blue: "#1d4ed8",
-  navy: "#0c1d4e",
-  white: "#ffffff",
-  skin: "#6b4226",
-  straw: "#e3c46b",
-  mountain: "#7f8fb0",
-  water: "#4f9be8",
-  approved: "#16a34a",
-  waiting: "#d97706",
-  correction: "#dc2626",
-} as const;
+/** x from, z from, x to, z to */
+export type Rect = readonly [number, number, number, number];
+type Geo = THREE.BufferGeometry;
 
 export const clamp = (x: number) => Math.min(1, Math.max(0, x));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -50,233 +27,308 @@ export function random(seed: number) {
   };
 }
 
-/** Solid colour as vertex colours, so many parts merge into one mesh. */
-export function paint(geo: THREE.BufferGeometry, color: string): THREE.BufferGeometry {
-  const g = geo.index ? geo.toNonIndexed() : geo;
-  g.deleteAttribute("uv");
-  const c = new THREE.Color(color);
-  const n = g.getAttribute("position").count;
-  const arr = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) c.toArray(arr, i * 3);
-  g.setAttribute("color", new THREE.BufferAttribute(arr, 3));
-  return g;
+/** Same colour on every corner; values above 1 brighten the texture. */
+export function tint(geo: Geo, r: number, g: number, b: number): Geo {
+  const n = geo.getAttribute("position").count;
+  const c = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) c.set([r, g, b], i * 3);
+  return geo.setAttribute("color", new THREE.BufferAttribute(c, 3));
 }
 
-export function at(geo: THREE.BufferGeometry, color: string, pos: V3, scale: V3 = [1, 1, 1], rot: V3 = [0, 0, 0]) {
-  const m = new THREE.Matrix4().compose(
-    new THREE.Vector3(...pos),
-    new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)),
-    new THREE.Vector3(...scale),
-  );
-  return paint(geo, color).applyMatrix4(m);
+/** One point of the texture for the whole shape. */
+function pinUv(geo: Geo, u: number, v: number): Geo {
+  const uv = geo.getAttribute("uv");
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, u, v);
+  return geo;
 }
 
-export const merge = (parts: THREE.BufferGeometry[]) => mergeGeometries(parts);
-export const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
-export const ball = (r: number, detail = 1) => new THREE.IcosahedronGeometry(r, detail);
-export const cyl = (a: number, b: number, h: number, n = 7) => new THREE.CylinderGeometry(a, b, h, n);
+export const merge = (parts: Geo[]) => {
+  const g = mergeGeometries(parts.map((p) => (p.index ? p.toNonIndexed() : p)));
+  return mergeVertices(g);
+};
 
-const outline = (points: readonly P2[]) => points.map(([x, z]) => new THREE.Vector2(x, -z));
+// Maize -----------------------------------------------------------------------
 
-/** A slab with the given ground outline, from height `top` down by `depth`. */
-export function slab(points: readonly P2[] | THREE.Shape, top: number, depth: number, hole?: readonly P2[]) {
-  const shape = points instanceof THREE.Shape ? points.clone() : new THREE.Shape(outline(points));
-  if (hole) shape.holes.push(new THREE.Path(outline(hole)));
-  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 6 });
-  g.rotateX(-Math.PI / 2);
-  g.translate(0, top - depth, 0);
-  return g;
-}
+export type LeafShape = { length: number; width: number; rise: number; fall: number; wave?: number };
 
-export function islandShape(half: number, r: number) {
-  const s = new THREE.Shape();
-  s.moveTo(-half + r, -half);
-  s.lineTo(half - r, -half);
-  s.quadraticCurveTo(half, -half, half, -half + r);
-  s.lineTo(half, half - r);
-  s.quadraticCurveTo(half, half, half - r, half);
-  s.lineTo(-half + r, half);
-  s.quadraticCurveTo(-half, half, -half, half - r);
-  s.lineTo(-half, -half + r);
-  s.quadraticCurveTo(-half, -half, -half + r, -half);
-  return s;
-}
-
-/** A point on an arching leaf: t along it, side -1..1 across it. */
-export function leafPoint(t: number, side: number, length: number, width: number, base: number): V3 {
-  const w = width * Math.sin(Math.PI * Math.pow(t * 0.96 + 0.04, 0.6)) * side;
-  const y = base + length * (1.15 * t - 1.35 * t * t) + Math.abs(side) * width * 0.35;
-  return [length * t * 0.95, y, w];
-}
-
-export function leafGeometry(length: number, width: number, base: number, segments: number) {
-  const v: number[] = [];
-  const point = (t: number, s: number) => leafPoint(t, s, length, width, base);
-  for (let i = 0; i < segments; i++) {
-    const a = i / segments;
-    const b = (i + 1) / segments;
-    for (const s of [-1, 1]) {
-      const quad = [point(a, 0), point(b, 0), point(b, s), point(a, 0), point(b, s), point(a, s)];
-      // Keep both halves facing up.
-      const faces = s > 0 ? [quad[0], quad[2], quad[1], quad[3], quad[5], quad[4]] : quad;
-      for (const q of faces) v.push(...q);
-    }
+/** A point on an arching leaf that grows from the origin towards +x. */
+export function leafPoint({ length, width, rise, fall, wave = 0 }: LeafShape, t: number, side: number): V3 {
+  let x = 0;
+  let y = 0;
+  const steps = 14;
+  for (let i = 0; i < steps; i++) {
+    const a = lerp(rise, fall, Math.pow(((i + 0.5) / steps) * t, 0.85));
+    x += (Math.cos(a) * length * t) / steps;
+    y += (Math.sin(a) * length * t) / steps;
   }
+  const w = width * Math.pow(Math.sin(Math.PI * (0.14 + 0.86 * t)), 0.75) * side;
+  const fold = Math.abs(side) * width * 0.3 * (1 - t * 0.6);
+  return [x, y + fold + Math.sin(t * 17 + side * 2) * wave * Math.abs(side), w];
+}
+
+export function leafGeometry(shape: LeafShape, along: number, across: number): Geo {
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const index: number[] = [];
+  for (let i = 0; i <= along; i++)
+    for (let k = 0; k <= across; k++) {
+      const t = i / along;
+      const s = (k / across) * 2 - 1;
+      pos.push(...leafPoint(shape, t * 0.995, s));
+      uv.push(0.5 + s * 0.48, 1 - t);
+      if (i < along && k < across) {
+        const a = i * (across + 1) + k;
+        index.push(a, a + 1, a + across + 2, a, a + across + 2, a + across + 1);
+      }
+    }
   const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(index);
   g.computeVertexNormals();
   return g;
 }
 
-export function maizeGeometry(detail: "low" | "high") {
-  const high = detail === "high";
-  const leaves = high ? 8 : 5;
-  const parts = [at(cyl(0.022, 0.035, 0.9, high ? 8 : 5), COLOR.maizeLight, [0, 0.45, 0])];
-  for (let i = 0; i < leaves; i++) {
-    const g = leafGeometry(0.46 - i * 0.02, 0.055, 0.16 + (i * 0.6) / leaves, high ? 9 : 3);
-    g.rotateY(i * 2.4);
-    parts.push(paint(g, i % 2 ? COLOR.maize : COLOR.maizeLight));
+/** A maize plant about two metres tall. */
+export function maizeGeometry(seed: number, detail: "near" | "far", skip?: (height: number, turn: number) => boolean): Geo {
+  const rnd = random(seed);
+  const near = detail === "near";
+  const n = near ? 10 : 7;
+  const parts: Geo[] = [tint(pinUv(new THREE.CylinderGeometry(0.01, 0.019, 1.75, near ? 8 : 4, 1, true).translate(0, 0.875, 0), 0.3, 0.6), 1.15, 1.1, 1)];
+  for (let i = 0; i < n; i++) {
+    const h = 0.15 + (1.4 * i) / n;
+    const middle = 1 - Math.abs(i / (n - 1) - 0.45);
+    // Maize leaves grow left and right in turn.
+    const turn = i * Math.PI + (rnd() - 0.5) * 0.9;
+    if (skip?.(h, turn)) continue;
+    const g = leafGeometry({ length: 0.55 + middle * 0.35, width: 0.026 + middle * 0.018, rise: 1.15 - rnd() * 0.2, fall: -0.9 - rnd() * 0.5 + (i / n) * 0.8, wave: near ? 0.012 : 0 }, near ? 9 : 4, 2);
+    const shade = 0.85 + rnd() * 0.3;
+    const old = i < 2 ? 1.5 : 1; // the lowest leaves turn yellow
+    parts.push(tint(g.rotateY(turn).translate(0, h, 0), shade * old, shade * (i < 2 ? 1.1 : 1), shade));
   }
-  parts.push(at(new THREE.ConeGeometry(0.05, 0.22, 5), COLOR.tassel, [0, 0.98, 0]));
-  parts.push(at(ball(0.055, 0), COLOR.tassel, [0.06, 0.5, 0.02], [0.8, 2, 0.8]));
+  // Tassel
+  for (let i = 0; i < (near ? 7 : 3); i++) {
+    const g = new THREE.CylinderGeometry(0.002, 0.005, 0.3, 4, 1, true).translate(0, 0.15, 0).rotateZ(i ? 0.25 + rnd() * 0.5 : 0);
+    parts.push(tint(pinUv(g.rotateY(i * 2.4).translate(0, 1.72, 0), 0.3, 0.6), 2.4, 1.5, 1.8));
+  }
+  // Cob with silk
+  if (near) {
+    parts.push(tint(new THREE.SphereGeometry(0.03, 8, 8).scale(1, 3.6, 1).rotateZ(-0.3).translate(0.045, 0.92, 0), 1.2, 1.15, 1));
+    parts.push(tint(pinUv(new THREE.ConeGeometry(0.014, 0.07, 5).rotateZ(-0.3).translate(0.085, 1.05, 0), 0.3, 0.6), 1.5, 0.55, 0.6));
+  }
   return merge(parts);
 }
 
-export function sunflowerGeometry() {
-  return merge([
-    at(cyl(0.018, 0.024, 0.5, 5), COLOR.leaf, [0, 0.25, 0]),
-    at(ball(0.1, 0), COLOR.leaf, [0.07, 0.2, 0], [1, 0.3, 0.6]),
-    at(ball(0.1, 0), COLOR.leaf, [-0.07, 0.28, 0], [1, 0.3, 0.6]),
-    at(cyl(0.13, 0.13, 0.03, 9), "#f2b632", [0, 0.53, 0.02], [1, 1, 1], [0.6, 0, 0]),
-    at(cyl(0.065, 0.065, 0.045, 7), COLOR.trunk, [0, 0.535, 0.025], [1, 1, 1], [0.6, 0, 0]),
-  ]);
-}
-
-export function cabbageGeometry() {
-  return merge([at(ball(0.15, 0), "#8fcb6b", [0, 0.1, 0], [1, 0.75, 1]), at(ball(0.2, 0), "#5aa04e", [0, 0.04, 0], [1, 0.4, 1])]);
-}
-
-export function coffeeGeometry() {
-  return merge([
-    at(ball(0.24, 0), "#2f6f3c", [0, 0.22, 0]),
-    at(ball(0.15, 0), "#3f8547", [0.1, 0.38, 0.05]),
-    at(ball(0.03, 0), COLOR.correction, [0.18, 0.3, 0.15]),
-    at(ball(0.03, 0), COLOR.correction, [-0.05, 0.36, 0.2]),
-  ]);
-}
-
-export function acaciaParts() {
-  return [
-    at(cyl(0.06, 0.12, 1, 6), COLOR.trunk, [0, 0.5, 0]),
-    at(cyl(0.035, 0.06, 0.75, 5), COLOR.trunk, [0.22, 1.2, 0], [1, 1, 1], [0, 0, -0.65]),
-    at(cyl(0.035, 0.06, 0.75, 5), COLOR.trunk, [-0.22, 1.2, 0.05], [1, 1, 1], [0.15, 0, 0.65]),
-    at(ball(0.75), COLOR.leaf, [0.35, 1.55, 0], [1.15, 0.28, 1]),
-    at(ball(0.6), "#4e9549", [-0.45, 1.62, 0.1], [1.15, 0.28, 1]),
-    at(ball(0.45), "#5fa653", [0.02, 1.78, -0.1], [1.1, 0.3, 1]),
-  ];
-}
-
-export function bananaParts() {
-  const parts = [at(cyl(0.06, 0.1, 0.8, 6), "#86a352", [0, 0.4, 0])];
-  for (let i = 0; i < 6; i++) {
-    const g = leafGeometry(0.75, 0.17, 0.75, 4);
-    g.rotateY((i * Math.PI) / 3 + 0.3);
-    parts.push(paint(g, i % 2 ? "#4f9d4a" : "#6fbb58"));
+/** A fall armyworm, following the given points. Colours are on the corners. */
+export function larvaGeometry(points: readonly V3[]): Geo {
+  const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
+  const rings = 44;
+  const round = 14;
+  const g = new THREE.TubeGeometry(curve, rings, 1, round, false);
+  const pos = g.getAttribute("position");
+  const colour: number[] = [];
+  const c = new THREE.Color();
+  const centre = new THREE.Vector3();
+  for (let i = 0; i <= rings; i++) {
+    const t = i / rings;
+    curve.getPointAt(t, centre);
+    const body = 0.0085 * Math.pow(Math.sin(Math.PI * (0.1 + 0.85 * t)), 0.4) * (1 + 0.09 * Math.sin(t * Math.PI * 24));
+    for (let k = 0; k <= round; k++) {
+      const j = i * (round + 1) + k;
+      const dx = pos.getX(j) - centre.x;
+      const dy = pos.getY(j) - centre.y;
+      const dz = pos.getZ(j) - centre.z;
+      pos.setXYZ(j, centre.x + dx * body, centre.y + dy * body, centre.z + dz * body);
+      // Brown head, pale lines along the back, a dark band on each side
+      if (t > 0.91) c.set("#3a2414");
+      else if (dy > 0.9) c.set("#c9b184");
+      else if (dy > 0.55) c.set("#8d7147");
+      else if (dy > 0.1) c.set("#4b3826");
+      else c.set("#b49a68");
+      if (t < 0.91 && Math.sin(t * Math.PI * 24) < -0.75) c.multiplyScalar(0.7);
+      colour.push(c.r, c.g, c.b);
+    }
   }
-  return parts;
-}
-
-export function houseParts() {
-  const gable = new THREE.Shape([new THREE.Vector2(-0.88, 0), new THREE.Vector2(0.88, 0), new THREE.Vector2(0, 0.7)]);
-  const roof = new THREE.ExtrudeGeometry(gable, { depth: 2.4, bevelEnabled: false });
-  roof.translate(0, 0, -1.2);
-  roof.rotateY(Math.PI / 2);
-  return [
-    at(box(2, 0.85, 1.3), COLOR.wall, [0, 0.425, 0]),
-    at(roof, COLOR.blue, [0, 0.82, 0]),
-    at(box(0.34, 0.6, 0.05), COLOR.navy, [0.15, 0.3, 0.66]),
-    at(box(0.34, 0.3, 0.05), "#7fb2ea", [0.68, 0.5, 0.66]),
-    at(box(0.34, 0.3, 0.05), "#7fb2ea", [-0.45, 0.5, 0.66]),
-    at(box(0.05, 0.3, 0.4), "#7fb2ea", [1.01, 0.5, 0]),
-    at(box(2.2, 0.06, 1.9), "#d9c6a5", [0, 0.03, 0.15]),
-  ];
-}
-
-export function personGeometry() {
-  return merge([
-    at(cyl(0.05, 0.05, 0.24, 6), COLOR.navy, [0.06, 0.12, 0]),
-    at(cyl(0.05, 0.05, 0.24, 6), COLOR.navy, [-0.06, 0.12, 0]),
-    at(cyl(0.09, 0.13, 0.32, 8), COLOR.blue, [0, 0.4, 0]),
-    at(cyl(0.032, 0.032, 0.24, 6), COLOR.skin, [0.12, 0.43, 0.09], [1, 1, 1], [-1.1, 0, 0]),
-    at(cyl(0.032, 0.032, 0.24, 6), COLOR.skin, [-0.13, 0.4, 0.02], [1, 1, 1], [-0.2, 0, 0]),
-    at(box(0.08, 0.13, 0.02), COLOR.white, [0.12, 0.5, 0.21], [1, 1, 1], [-0.5, 0, 0]),
-    at(ball(0.095), COLOR.skin, [0, 0.66, 0]),
-    at(cyl(0.18, 0.18, 0.02, 12), COLOR.straw, [0, 0.72, 0]),
-    at(cyl(0.07, 0.1, 0.09, 10), COLOR.straw, [0, 0.77, 0]),
-  ]);
-}
-
-export function pinGeometry(color: string) {
-  return merge([
-    at(new THREE.ConeGeometry(0.19, 0.42, 14), color, [0, 0.21, 0], [1, 1, 1], [Math.PI, 0, 0]),
-    at(ball(0.25, 2), color, [0, 0.5, 0]),
-    at(ball(0.14), COLOR.white, [0.08, 0.53, 0.14]),
-  ]);
-}
-
-export function cloudGeometry() {
-  return merge([
-    paint(ball(0.7), COLOR.white),
-    at(ball(0.5), COLOR.white, [0.75, -0.1, 0.1]),
-    at(ball(0.45), COLOR.white, [-0.7, -0.12, 0]),
-    at(ball(0.4), COLOR.white, [0.15, -0.1, 0.5]),
-  ]);
-}
-
-/** A snow-capped mountain standing on y = 0. */
-export function mountainGeometry() {
-  const cone = new THREE.ConeGeometry(2.5, 3.9, 9, 5);
-  const pos = cone.getAttribute("position");
-  for (let i = 0; i < pos.count; i++) {
-    // The cone has doubled points along its seam, so shift by angle to keep it closed.
-    const a = Math.atan2(pos.getZ(i), pos.getX(i));
-    const r = Math.hypot(pos.getX(i), pos.getZ(i));
-    const k = 1 + 0.14 * Math.sin(a * 3 + pos.getY(i) * 2) * (r / 2.5);
-    pos.setXYZ(i, pos.getX(i) * k, pos.getY(i), pos.getZ(i) * k);
-  }
-  const g = paint(cone, COLOR.mountain);
+  g.setAttribute("color", new THREE.Float32BufferAttribute(colour, 3));
   g.computeVertexNormals();
-  const p = g.getAttribute("position");
-  const c = g.getAttribute("color");
-  const snow = new THREE.Color(COLOR.white);
-  const rock = new THREE.Color(COLOR.mountain);
-  const forest = new THREE.Color("#5f8a56");
-  for (let i = 0; i < p.count; i += 3) {
-    const y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3;
-    const tone = y > 0.85 ? snow : y > -0.9 ? rock : forest;
-    for (let k = 0; k < 3; k++) c.setXYZ(i + k, tone.r, tone.g, tone.b);
-  }
-  g.translate(0, 1.95, 0);
   return g;
 }
 
-/** A round marker with a letter, for the soil nutrients. */
-export function letterSprite(letter: string, color: string) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 128;
-  const ctx = c.getContext("2d");
-  if (ctx) {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(64, 64, 62, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = COLOR.white;
-    ctx.font = "700 72px Inter, Arial, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(letter, 64, 68);
+// Other plants ----------------------------------------------------------------
+
+/** Crossed cards of real leaves, lit as one rounded crown. */
+function leafCards(count: number, size: number, radius: V3, seed: number): Geo {
+  const rnd = random(seed);
+  const parts: Geo[] = [];
+  for (let i = 0; i < count; i++) {
+    const dir = new THREE.Vector3().randomDirection();
+    dir.set(rnd() * 2 - 1, rnd() * 1.7 - 0.7, rnd() * 2 - 1).normalize();
+    const r = Math.cbrt(0.25 + 0.75 * rnd());
+    // One row of leaves in the picture
+    const row = rnd() < 0.6 ? 0.5 : 0;
+    const g = new THREE.PlaneGeometry(size * 1.6, size);
+    const uv = g.getAttribute("uv");
+    for (let k = 0; k < 4; k++) uv.setXY(k, uv.getX(k) * (row ? 0.82 : 0.6), uv.getY(k) * 0.5 + row);
+    g.rotateZ(rnd() * 6.3).rotateX(rnd() * 3).rotateY(rnd() * 6.3).translate(dir.x * r * radius[0], dir.y * r * radius[1], dir.z * r * radius[2]);
+    const n = g.getAttribute("normal");
+    for (let k = 0; k < 4; k++) n.setXYZ(k, dir.x, dir.y * 0.8 + 0.35, dir.z);
+    const depth = 0.5 + 0.6 * r * (0.65 + 0.35 * dir.y);
+    parts.push(tint(g, depth, depth, depth * 0.85));
   }
-  const texture = new THREE.CanvasTexture(c);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false }));
+  return mergeGeometries(parts);
+}
+
+function lighten(g: Geo, k: number) {
+  const c = g.getAttribute("color");
+  for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * k * 0.8, c.getY(i) * k, c.getZ(i) * k * 0.8);
+  return g;
+}
+
+export const beanGeometry = () => lighten(leafCards(16, 0.17, [0.17, 0.17, 0.17], 4), 2).translate(0, 0.16, 0);
+
+/** A shade tree: `wood` and `crown`, about five metres tall. */
+export function treeGeometry(seed: number) {
+  const rnd = random(seed);
+  const wood: Geo[] = [new THREE.CylinderGeometry(0.15, 0.26, 2.2, 9, 1, true).translate(0, 1.1, 0)];
+  const crown: Geo[] = [];
+  for (let i = 0; i < 6; i++) {
+    const turn = i * 1.05 + rnd() * 0.5;
+    const lean = 0.5 + rnd() * 0.45;
+    const length = 1.5 + rnd() * 0.7;
+    wood.push(new THREE.CylinderGeometry(0.04, 0.11, length, 6, 1, true).translate(0, length / 2, 0).rotateZ(-lean).rotateY(turn).translate(0, 1.95, 0));
+    const x = Math.sin(lean) * length;
+    crown.push(leafCards(70, 0.5, [1.1, 0.65, 1.1], seed + i).translate(x * Math.cos(turn), 2.1 + Math.cos(lean) * length, -x * Math.sin(turn)));
+  }
+  crown.push(leafCards(90, 0.5, [1.3, 0.8, 1.3], seed + 9).translate(0, 4, 0));
+  return { wood: mergeGeometries(wood.map((g) => g.toNonIndexed())), crown: mergeGeometries(crown) };
+}
+
+/** A tuft of grass blades. */
+export function grassGeometry(): Geo {
+  const rnd = random(3);
+  const pos: number[] = [];
+  const colour: number[] = [];
+  for (let i = 0; i < 12; i++) {
+    const a = rnd() * 6.3;
+    const r = rnd() * 0.1;
+    const h = 0.1 + rnd() * 0.17;
+    const lean = 0.04 + rnd() * 0.1;
+    const [x, z] = [Math.cos(a) * r, Math.sin(a) * r];
+    const [wx, wz] = [-Math.sin(a) * 0.006, Math.cos(a) * 0.006];
+    pos.push(x - wx, 0, z - wz, x + wx, 0, z + wz, x + Math.cos(a) * lean, h, z + Math.sin(a) * lean);
+    const dry = rnd() < 0.3;
+    for (let k = 0; k < 3; k++) colour.push(...(dry ? [0.5, 0.44, 0.2] : [0.2, 0.29, 0.06]).map((c) => c * (k === 2 ? 1.7 : 1)));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(colour, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  return g;
+}
+
+// Ground ----------------------------------------------------------------------
+
+/** A flat patch with slightly uneven edges; texture size in metres. */
+export function patch([x0, z0, x1, z1]: Rect, y: number, metres: number, hole?: Rect, rough = 0.12): Geo {
+  const rnd = random(Math.round(x0 * 31 + z0 * 17 + 500));
+  const edge: THREE.Vector2[] = [];
+  const corners = [
+    [x0, z0],
+    [x1, z0],
+    [x1, z1],
+    [x0, z1],
+  ];
+  corners.forEach(([x, z], i) => {
+    const [nx, nz] = corners[(i + 1) % 4];
+    const n = Math.max(2, Math.round(Math.hypot(nx - x, nz - z) / 0.5));
+    for (let k = 0; k < n; k++) edge.push(new THREE.Vector2(lerp(x, nx, k / n) + (rnd() - 0.5) * rough * 2, -lerp(z, nz, k / n) + (rnd() - 0.5) * rough * 2));
+  });
+  const shape = new THREE.Shape(edge);
+  if (hole) shape.holes.push(rectPath(hole));
+  const g = new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, y, 0);
+  return scaleUv(g, metres);
+}
+
+const rectPath = ([x0, z0, x1, z1]: Rect) => new THREE.Path([new THREE.Vector2(x0, -z0), new THREE.Vector2(x1, -z0), new THREE.Vector2(x1, -z1), new THREE.Vector2(x0, -z1)]);
+
+function scaleUv(g: Geo, metres: number) {
+  const uv = g.getAttribute("uv");
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / metres, uv.getY(i) / metres);
+  return g;
+}
+
+/** Open land around the farm. */
+export function landGeometry(radius: number, metres: number, hole: Rect): Geo {
+  const shape = new THREE.Shape().absarc(0, 0, radius, 0, Math.PI * 2);
+  shape.holes.push(rectPath(hole));
+  return scaleUv(new THREE.ShapeGeometry(shape, 48).rotateX(-Math.PI / 2), metres);
+}
+
+/** The cut sides of a block of ground, or of the pit it leaves behind. */
+export function soilWalls([x0, z0, x1, z1]: Rect, depth: number, kind: "block" | "pit"): Geo {
+  const rnd = random(12);
+  const block = kind === "block";
+  const corners: [number, number][] = [
+    [x0, z1],
+    [x1, z1],
+    [x1, z0],
+    [x0, z0],
+  ];
+  const parts: Geo[] = [];
+  let walked = 0;
+  for (let i = 0; i < 4; i++) {
+    const [ax, az] = corners[i];
+    const [bx, bz] = corners[(i + 1) % 4];
+    const length = Math.hypot(bx - ax, bz - az);
+    const [ox, oz] = [(bz - az) / -length, (bx - ax) / length]; // outwards
+    const cols = block ? Math.round(length * 14) : 1;
+    const rows = block ? 22 : 1;
+    const g = new THREE.PlaneGeometry(1, 1, cols, rows);
+    const pos = g.getAttribute("position");
+    const uv = g.getAttribute("uv");
+    for (let k = 0; k < pos.count; k++) {
+      const s = pos.getX(k) + 0.5;
+      const d = 0.5 - pos.getY(k);
+      const inner = s > 0.001 && s < 0.999;
+      // Crumbly surface, rougher and a little narrower towards the bottom
+      const out = block ? (inner ? (rnd() - 0.5) * 0.07 * (0.3 + d) : 0) - d * 0.06 : 0;
+      const low = block && d > 0.999 && inner ? (rnd() - 0.3) * 0.16 : 0;
+      const pull = block && !inner ? d * 0.06 * (s < 0.5 ? 1 : -1) : 0;
+      pos.setXYZ(k, lerp(ax, bx, s) + ox * out + ((bx - ax) / length) * pull, -d * depth + low, lerp(az, bz, s) + oz * out + ((bz - az) / length) * pull);
+      uv.setXY(k, (walked + s * length) / (depth * 2), 1 - d);
+    }
+    g.computeVertexNormals();
+    parts.push(g);
+    walked += length;
+  }
+  return mergeGeometries(parts);
+}
+
+// Buildings -------------------------------------------------------------------
+
+export function houseGeometry() {
+  const [w, d, h, rise] = [5.6, 4, 2.5, 1.15];
+  const gable = new THREE.Shape([new THREE.Vector2(-d / 2, 0), new THREE.Vector2(d / 2, 0), new THREE.Vector2(0, rise)]);
+  const gables = new THREE.ExtrudeGeometry(gable, { depth: w, bevelEnabled: false }).rotateY(Math.PI / 2).translate(-w / 2, h, 0);
+  const walls = mergeGeometries([new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0).toNonIndexed(), gables.index ? gables.toNonIndexed() : gables].map(box));
+  const slope = Math.hypot(d / 2 + 0.45, rise * ((d / 2 + 0.45) / (d / 2)));
+  const side = (s: number) => new THREE.BoxGeometry(w + 0.8, 0.04, slope).translate(0, 0, (slope / 2) * s).rotateX(Math.atan2(rise, d / 2) * s).translate(0, h + rise + 0.03, 0);
+  const roof = mergeGeometries([side(1), side(-1)]);
+  const block = (bw: number, bh: number, x: number, y: number) => new THREE.BoxGeometry(bw, bh, 0.08).translate(x, y, d / 2 + 0.01);
+  const openings = mergeGeometries([block(0.95, 2, 0.3, 1), block(0.9, 0.8, 1.8, 1.5), block(0.9, 0.8, -1.6, 1.5)]);
+  return { walls, roof, openings };
+}
+
+function box(g: Geo) {
+  const pos = g.getAttribute("position");
+  const n = g.getAttribute("normal");
+  const uv = g.getAttribute("uv");
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, (Math.abs(n.getX(i)) > 0.5 ? pos.getZ(i) : pos.getX(i)) / 2, pos.getY(i) / 2);
+  return g;
+}
+
+/** Woven straw hat, in centimetres, crown pointing up +y. */
+export function hatGeometry(): Geo {
+  const outline = [[0.1, 11.5], [5, 11.3], [8, 9.5], [9.6, 4], [10.4, 0.6], [14, -0.3], [19, -1.6], [19.3, -2], [14, -0.9], [10.2, 0]];
+  return new THREE.LatheGeometry(outline.map(([r, y]) => new THREE.Vector2(r, y)), 28);
 }

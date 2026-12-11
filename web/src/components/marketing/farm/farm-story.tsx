@@ -1,32 +1,42 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { FarmScene } from "./scene";
+import type { Anchor, FarmScene } from "./scene";
 
-type Step = { title: string; text: string; legend?: readonly { label: string; className: string }[] };
+export type Tone = "success" | "warning" | "destructive" | "blue" | "brown";
+type Cell = string | { text: string; tone: Tone; chip?: string };
+/** An example of what the platform records, shown as a small table. */
+type Example = { caption: string; head?: readonly string[]; rows: readonly (readonly Cell[])[] };
+type Step = { title: string; text: string; example: Example; tags: readonly { anchor: Anchor; text: string; tone: Tone; chip?: string }[] };
+
+const FILL: Record<Tone, string> = { success: "bg-success", warning: "bg-warning", destructive: "bg-destructive", blue: "bg-brand-accent", brown: "bg-amber-700" };
 
 /**
- * Landing page opening: the hero, then four short steps beside a 3D farm that
- * changes as the visitor scrolls. The server sends a version with still
- * pictures; it stays that way for visitors who prefer less motion and on weak
- * devices or slow connections. Elsewhere the 3D code is loaded after the page.
+ * Landing page opening: the hero, then four steps, each with an example
+ * record, over a 3D farm that changes as the visitor scrolls. The server sends
+ * a version with still pictures; it stays that way for visitors who prefer less
+ * motion and on weak devices or slow connections. Elsewhere the 3D code is
+ * loaded after the page.
  */
-export function FarmStory({ hero, steps, labels }: { hero: React.ReactNode; steps: readonly Step[]; labels: { pause: string; play: string } }) {
+export function FarmStory({ hero, steps, labels }: { hero: React.ReactNode; steps: readonly Step[]; labels: { pause: string; play: string; start: string; steps: string } }) {
   const capable = useSyncExternalStore(watchMotion, canRun3d, () => false);
   const wide = useSyncExternalStore(watchWidth, isWide, () => true);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [active, setActive] = useState(0);
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const opening = useRef<HTMLDivElement>(null);
   const scene = useRef<FarmScene>(null);
+  const panels = useRef<(HTMLDivElement | null)[]>([]);
+  const tags = useRef(new Map<Anchor, HTMLElement>());
   const live = capable && !failed;
+  const count = steps.length;
 
   useEffect(() => {
     const sectionEl = section.current;
@@ -36,14 +46,15 @@ export function FarmStory({ hero, steps, labels }: { hero: React.ReactNode; step
     let stopped = false;
 
     const progress = () => {
-      // How far the stage has travelled, measured in steps.
+      const length = sectionEl.offsetHeight - stageEl.offsetHeight;
       const y = stageEl.getBoundingClientRect().top - sectionEl.getBoundingClientRect().top;
-      const tops = [...sectionEl.querySelectorAll<HTMLElement>("[data-step]")].map((el) => el.offsetTop);
-      let i = 0;
-      while (i < tops.length - 2 && y >= tops[i + 1]) i++;
-      return i + Math.min(1, Math.max(0, (y - tops[i]) / (tops[i + 1] - tops[i])));
+      return Math.min(1, Math.max(0, y / Math.max(1, length))) * count;
     };
-    const onScroll = () => scene.current?.setProgress(progress());
+    const onScroll = () => {
+      const p = progress();
+      scene.current?.setProgress(p);
+      setActive(Math.round(p));
+    };
     const onPointer = (e: PointerEvent) => {
       if (e.pointerType === "mouse") scene.current?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
     };
@@ -52,15 +63,22 @@ export function FarmStory({ hero, steps, labels }: { hero: React.ReactNode; step
     const load = async () => {
       try {
         const { createFarmScene } = await import("./scene");
-        if (stopped) return;
-        scene.current = createFarmScene(canvasEl, {
-          shift: wide ? "right" : "up",
-          openingSpace: () => opening.current?.offsetTop ?? stageEl.clientHeight * 0.6,
+        const made = await createFarmScene(canvasEl, {
+          text: wide ? "left" : "below",
+          space: (step) => panels.current[step]?.offsetTop ?? stageEl.clientHeight * 0.6,
+          onAnchor: (name, x, y, show) => {
+            const el = tags.current.get(name);
+            if (!el) return;
+            el.style.opacity = String(show);
+            el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -50%)`;
+          },
           lowPower: !wide,
           onReady: () => setReady(true),
           onLost: () => setFailed(true),
         });
-        scene.current.setProgress(progress(), true);
+        if (stopped) return made.dispose();
+        scene.current = made;
+        made.setProgress(progress(), true);
         observer.observe(sectionEl);
       } catch {
         // No 3D after all: the still pictures take over.
@@ -80,26 +98,34 @@ export function FarmStory({ hero, steps, labels }: { hero: React.ReactNode; step
       sectionEl.removeEventListener("pointermove", onPointer);
       scene.current?.dispose();
       scene.current = null;
+      setReady(false);
     };
-  }, [live, wide]);
+  }, [live, wide, count]);
 
   const togglePaused = () => {
     scene.current?.setPaused(!paused);
     setPaused(!paused);
   };
+  const goTo = (step: number) => {
+    const el = section.current;
+    const stageEl = stage.current;
+    if (!el || !stageEl) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - (window.innerHeight - stageEl.offsetHeight);
+    window.scrollTo({ top: top + ((el.offsetHeight - stageEl.offsetHeight) * step) / count, behavior: "smooth" });
+  };
 
   if (!live) {
     return (
       <section className="border-b bg-accent">
-        <div className={cn("mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_1.1fr]", SCREEN)}>
-          <Still index={0} eager className="lg:order-2" />
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_1.1fr]">
+          <Still index={0} eager className="rounded-xl lg:order-2" />
           {hero}
         </div>
-        <ol className="mx-auto grid max-w-6xl gap-4 px-4 pb-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+        <ol className="mx-auto grid max-w-6xl gap-4 px-4 pb-12 sm:px-6 md:grid-cols-2">
           {steps.map((step, i) => (
             <li key={step.title} className="overflow-hidden rounded-xl border bg-card">
-              <Still index={i + 1} className="bg-accent" />
-              <div className="p-5">
+              <Still index={i + 1} />
+              <div className="p-4">
                 <StepText step={step} />
               </div>
             </li>
@@ -110,44 +136,75 @@ export function FarmStory({ hero, steps, labels }: { hero: React.ReactNode; step
   }
 
   return (
-    <section ref={section} className="relative border-b bg-accent">
+    <section ref={section} className="relative h-[calc(340svh-4rem)] border-b bg-accent">
       <div ref={stage} className="sticky top-16 h-[calc(100svh-4rem)] overflow-hidden">
         {ready ? null : (
-          <div className="mx-auto grid h-full max-w-6xl content-start px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:content-center">
-            <Still index={0} eager className="lg:col-start-2" />
-          </div>
+          // eslint-disable-next-line @next/next/no-img-element -- plain background picture while the 3D loads
+          <img src="/landing/farm-0.webp" alt="" className="absolute inset-0 size-full object-cover" />
         )}
-        <canvas ref={canvas} aria-hidden className={cn("absolute inset-0 size-full transition-opacity duration-700", ready ? "opacity-100" : "opacity-0")} />
-      </div>
-      <div className="pointer-events-none relative -mt-[calc(100svh-4rem)]">
-        {/* On phones the text has its own ground, so it stays readable when it scrolls over the farm */}
-        <div data-step className={cn("flex items-end pt-52 lg:items-center lg:pt-0", SCREEN)}>
-          <div ref={opening} className="w-full bg-accent pb-8 lg:bg-transparent lg:pb-0">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6">
-              <div className="pointer-events-auto w-full lg:max-w-sm">{hero}</div>
-            </div>
-          </div>
+        {/* A lost or replaced 3D context cannot be used again: a new size class gets a new canvas. */}
+        <canvas key={String(wide)} ref={canvas} aria-hidden className={cn("absolute inset-0 size-full transition-opacity duration-700", ready ? "opacity-100" : "opacity-0")} />
+
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          {steps.flatMap((step) =>
+            step.tags.map((tag) => (
+              <span
+                key={tag.anchor}
+                ref={(el) => {
+                  if (el) tags.current.set(tag.anchor, el);
+                  else tags.current.delete(tag.anchor);
+                }}
+                className="absolute top-0 left-0 flex items-center gap-1.5 rounded-md border bg-card px-2 py-1 text-xs font-semibold whitespace-nowrap text-primary tabular-nums opacity-0 shadow-sm"
+              >
+                <Chip tone={tag.tone} text={tag.chip} />
+                {tag.text}
+              </span>
+            )),
+          )}
         </div>
-        {steps.map((step) => (
-          <div key={step.title} data-step className={cn("mx-auto flex max-w-6xl items-end px-4 pb-20 sm:px-6 lg:items-center lg:pb-0", SCREEN)}>
-            <div className="pointer-events-auto w-full rounded-xl border bg-card p-6 shadow-sm sm:max-w-sm lg:p-8">
-              <StepText step={step} large />
+
+        <div className="pointer-events-none absolute inset-0 mx-auto max-w-6xl">
+          {[null, ...steps].map((step, i) => (
+            <div
+              key={i}
+              ref={(el) => {
+                panels.current[i] = el;
+              }}
+              inert={active !== i}
+              className={cn(
+                "absolute inset-x-3 bottom-14 rounded-xl border bg-card p-4 shadow-sm transition-opacity duration-300 sm:inset-x-6 sm:p-6 lg:top-1/2 lg:right-auto lg:bottom-auto lg:w-[25rem] lg:-translate-y-1/2",
+                active === i ? "pointer-events-auto opacity-100" : "opacity-0",
+              )}
+            >
+              {step ? <StepText step={step} large /> : hero}
             </div>
-          </div>
-        ))}
-      </div>
-      {/* Stays in the corner of the stage */}
-      <div className="pointer-events-none sticky bottom-0 -mt-16 flex h-16 items-center justify-end px-4 sm:px-6">
-        <Button type="button" variant="outline" size="icon" className="pointer-events-auto bg-card" onClick={togglePaused} aria-label={paused ? labels.play : labels.pause} title={paused ? labels.play : labels.pause}>
-          {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
-        </Button>
+          ))}
+        </div>
+
+        <div className="absolute inset-x-3 bottom-2 flex items-center justify-between sm:inset-x-6">
+          <nav aria-label={labels.steps} className="flex items-center rounded-full border bg-card px-1.5">
+            {[labels.start, ...steps.map((s) => s.title)].map((title, i) => (
+              <button
+                key={title}
+                type="button"
+                onClick={() => goTo(i)}
+                aria-label={title}
+                title={title}
+                aria-current={active === i ? "step" : undefined}
+                className="flex size-9 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-brand-accent"
+              >
+                <span className={cn("h-2.5 rounded-full transition-all", active === i ? "w-6 bg-brand-accent" : "w-2.5 bg-muted-foreground/40")} />
+              </button>
+            ))}
+          </nav>
+          <Button type="button" variant="outline" size="icon" className="bg-card" onClick={togglePaused} aria-label={paused ? labels.play : labels.pause} title={paused ? labels.play : labels.pause}>
+            {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+          </Button>
+        </div>
       </div>
     </section>
   );
 }
-
-/** One step fills the screen below the header. */
-const SCREEN = "min-h-[calc(100svh-4rem)]";
 
 function Still({ index, eager = false, className }: { index: number; eager?: boolean; className?: string }) {
   return (
@@ -164,21 +221,61 @@ function Still({ index, eager = false, className }: { index: number; eager?: boo
   );
 }
 
+function Chip({ tone, text }: { tone: Tone; text?: string }) {
+  return text ? (
+    <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white", FILL[tone])}>{text}</span>
+  ) : (
+    <span className={cn("size-2.5 shrink-0 rounded-full", FILL[tone])} aria-hidden />
+  );
+}
+
 function StepText({ step, large = false }: { step: Step; large?: boolean }) {
+  const { caption, head, rows } = step.example;
   return (
     <>
-      <h2 className={cn("font-semibold tracking-tight text-primary text-balance", large ? "text-2xl lg:text-3xl" : "text-base")}>{step.title}</h2>
-      <p className={cn("mt-2 leading-relaxed text-muted-foreground text-pretty", large ? "text-base" : "text-sm")}>{step.text}</p>
-      {step.legend ? (
-        <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
-          {step.legend.map((l) => (
-            <li key={l.label} className="flex items-center gap-2 text-sm">
-              <span className={cn("size-3 rounded-sm", l.className)} aria-hidden />
-              {l.label}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <h2 className={cn("font-semibold tracking-tight text-primary text-balance", large ? "text-xl lg:text-2xl" : "text-base")}>{step.title}</h2>
+      <p className={cn("mt-1.5 text-sm leading-relaxed text-muted-foreground text-pretty", large && "lg:text-base [@media(max-height:620px)]:hidden")}>{step.text}</p>
+      <div className="mt-3 overflow-hidden rounded-lg border">
+        <table className="w-full text-sm tabular-nums max-[380px]:text-xs">
+          <caption className="border-b bg-muted px-2.5 py-1.5 text-left text-xs font-medium text-muted-foreground">{caption}</caption>
+          {head ? (
+            <thead>
+              <tr className="border-b text-left text-xs text-muted-foreground">
+                {head.map((h) => (
+                  <th key={h} scope="col" className="px-2.5 py-1.5 font-medium">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+          ) : null}
+          <tbody>
+            {rows.map((row, r) => (
+              <tr key={r} className="border-b last:border-0">
+                {row.map((cell, c) => {
+                  const content = typeof cell === "string" ? cell : (
+                    <span className="flex items-center gap-2">
+                      <Chip tone={cell.tone} text={cell.chip} />
+                      {cell.text}
+                    </span>
+                  );
+                  return (
+                    <Fragment key={c}>
+                      {c === 0 ? (
+                        <th scope="row" className="px-2.5 py-1.5 text-left font-normal whitespace-nowrap text-muted-foreground">
+                          {content}
+                        </th>
+                      ) : (
+                        <td className="px-2.5 py-1.5 font-medium whitespace-nowrap">{content}</td>
+                      )}
+                    </Fragment>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

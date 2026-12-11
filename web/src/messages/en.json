@@ -1123,12 +1123,6 @@
     }
   },
   "landing": {
-    "nav": {
-      "features": "Features",
-      "how": "How it works",
-      "mobile": "Mobile app",
-      "roles": "Who it is for"
-    },
     "openDashboard": "Open dashboard",
     "hero": {
       "title": "Every farmer, farm and field visit in one place",
@@ -1138,22 +1132,32 @@
     "story": {
       "map": {
         "title": "Put every farm on the map",
-        "text": "Walk the boundary with a phone, and the farm's shape and size are saved."
+        "text": "Walk the boundary with a phone, and the farm's shape and size are saved.",
+        "example": "Example: a mapped farm"
       },
       "soil": {
         "title": "Know what the soil needs",
-        "text": "Lab results become a fertilizer plan that an agronomist approves."
+        "text": "Lab results become a fertilizer plan that an agronomist approves.",
+        "example": "Example: a soil test result"
       },
       "pests": {
         "title": "Catch pests early",
-        "text": "Take a photo of a sick plant to see the likely cause. When it is unclear, an agronomist checks it."
+        "text": "Take a photo of a sick plant to see the likely cause. When it is unclear, an agronomist checks it.",
+        "example": "Example: a pest scan",
+        "armyworm": "Fall armyworm"
       },
       "decide": {
         "title": "See where help is needed",
-        "text": "Field work comes together on one dashboard, so the team knows what to do next."
+        "text": "Field work comes together on one dashboard, so the team knows what to do next.",
+        "example": "Example: farms on the dashboard"
       },
       "pause": "Pause animation",
-      "play": "Play animation"
+      "play": "Play animation",
+      "maize": "Maize",
+      "measure": "Nutrient",
+      "result": "Result",
+      "level": "Level",
+      "steps": "Steps of the story"
     },
     "highlights": {
       "offline": "Works offline in the field",
@@ -1162,128 +1166,43 @@
       "secure": "Private, secure farmer data"
     },
     "preview": {
-      "label": "Example of the dashboard",
-      "farmers": "Farmers",
-      "farms": "Farms mapped",
-      "responses": "Responses this week",
-      "byRegion": "Responses by region",
-      "recent": "Recent responses",
-      "survey": "Baseline household survey",
-      "visit": "Farm visit",
       "approved": "Approved",
       "waiting": "Waiting for review",
       "correction": "Needs correction"
     },
-    "phone": {
-      "label": "Example of the Android app",
-      "title": "Assignments",
-      "synced": "All synced",
-      "survey": "Baseline household survey",
-      "visit": "Farm visit",
-      "due": "Due 14 Dec",
-      "progress": "12 of 20 done",
-      "sync": "Sent for review"
-    },
     "features": {
-      "eyebrow": "Features",
       "title": "Built for agricultural field work",
-      "text": "From the first farmer registration to the reviewed survey, every step is recorded, checked and ready to report.",
       "farmers": {
         "title": "Farmer registry",
-        "text": "Register farmers with location, crops, contacts and photo. Each farmer gets a unique code, and duplicates are flagged."
+        "text": "Register farmers with a unique code and photo."
       },
       "farms": {
         "title": "Farm mapping",
-        "text": "Capture each farm's GPS point and walk its boundary to measure the area. See every farm on the map."
+        "text": "Map each farm and measure its area."
       },
       "surveys": {
         "title": "Survey builder",
-        "text": "Design surveys with sections, ten question types and conditional questions. Publish a version and it stays fixed."
+        "text": "Build surveys for the field."
       },
       "assignments": {
         "title": "Assignments",
-        "text": "Assign surveys and farm visits to field officers with targets and due dates, and follow progress as it happens."
+        "text": "Give officers tasks and follow progress."
       },
       "review": {
         "title": "Data review",
-        "text": "Agronomists approve responses or send them back with a note. Officers correct them on their phones."
+        "text": "Approve work or send it back with a note."
       },
       "exports": {
         "title": "Search, filter and export",
-        "text": "Every list can be searched, filtered and sorted, and exported to Excel or CSV for further analysis."
+        "text": "Find any record and export it."
       },
       "soil": {
         "title": "Soil health and fertilizer plans",
-        "text": "Samples tracked through the lab, soil reports, and fertilizer plans with a task calendar, approved by agronomists before farmers see them."
+        "text": "Lab results and fertilizer plans."
       },
       "pests": {
         "title": "Pest and disease scans",
-        "text": "Photo diagnosis from the phone, confirmed by agronomists, with prevention and registered treatment advice."
-      }
-    },
-    "roadmap": {
-      "title": "Coming in the next releases",
-      "badge": "Coming soon",
-      "finance": {
-        "title": "Farm records and finance",
-        "text": "Activities, costs and yields for each farm and season."
-      },
-      "marketplace": {
-        "title": "Marketplace",
-        "text": "Agro-dealers, inputs and orders close to each farm."
-      },
-      "knowledge": {
-        "title": "Knowledge library",
-        "text": "Guides and training material in Kiswahili and English."
-      },
-      "reports": {
-        "title": "Reports and dashboards",
-        "text": "Management dashboards and a report builder for programme results."
-      }
-    },
-    "how": {
-      "title": "How it works",
-      "text": "Three steps from the field to a decision.",
-      "step1": {
-        "title": "Collect in the field",
-        "text": "Field officers register farmers, map farms and fill surveys on the Android app, with or without internet."
-      },
-      "step2": {
-        "title": "Sync when connected",
-        "text": "Work is sent automatically once there is a connection. Nothing is lost and nothing is sent twice."
-      },
-      "step3": {
-        "title": "Review and decide",
-        "text": "Agronomists and managers check the data on the dashboard, follow progress and export results."
-      }
-    },
-    "mobile": {
-      "eyebrow": "Android app",
-      "title": "The field office in a pocket",
-      "text": "Designed for long days in the field: large buttons, clear text in bright sun and a status that always shows what has reached the server.",
-      "point1": "Full use without internet after the first sign-in",
-      "point2": "GPS points, boundary walking and photos",
-      "point3": "Step-by-step surveys with checks on every answer",
-      "point4": "Kiswahili or English, chosen by each officer"
-    },
-    "roles": {
-      "title": "One platform, every team",
-      "text": "Each person sees and does only what their role allows.",
-      "officers": {
-        "title": "Field officers",
-        "text": "Register farmers, map farms and complete assignments in the field."
-      },
-      "agronomists": {
-        "title": "Agronomists",
-        "text": "Review survey data and, soon, soil results and recommendations."
-      },
-      "managers": {
-        "title": "Managers",
-        "text": "Follow progress by region, assign work and export results."
-      },
-      "admins": {
-        "title": "Administrators",
-        "text": "Manage users, roles, permissions and reference data."
+        "text": "Photo diagnosis, checked by agronomists."
       }
     },
     "cta": {

@@ -1123,12 +1123,6 @@
     }
   },
   "landing": {
-    "nav": {
-      "features": "Huduma",
-      "how": "Jinsi inavyofanya kazi",
-      "mobile": "Programu ya simu",
-      "roles": "Ni kwa ajili ya nani"
-    },
     "openDashboard": "Fungua dashibodi",
     "hero": {
       "title": "Kila mkulima, shamba na ziara ya shambani mahali pamoja",
@@ -1138,22 +1132,32 @@
     "story": {
       "map": {
         "title": "Weka kila shamba kwenye ramani",
-        "text": "Tembea kuzunguka mpaka ukiwa na simu, na umbo na ukubwa wa shamba vitahifadhiwa."
+        "text": "Tembea kuzunguka mpaka ukiwa na simu, na umbo na ukubwa wa shamba vitahifadhiwa.",
+        "example": "Mfano: shamba lililopimwa"
       },
       "soil": {
         "title": "Jua udongo unahitaji nini",
-        "text": "Majibu ya maabara huwa mpango wa mbolea unaoidhinishwa na mtaalamu wa kilimo."
+        "text": "Majibu ya maabara huwa mpango wa mbolea unaoidhinishwa na mtaalamu wa kilimo.",
+        "example": "Mfano: majibu ya kipimo cha udongo"
       },
       "pests": {
         "title": "Gundua wadudu mapema",
-        "text": "Piga picha ya mmea unaoumwa uone sababu inayowezekana. Isipokuwa wazi, mtaalamu wa kilimo huikagua."
+        "text": "Piga picha ya mmea unaoumwa uone sababu inayowezekana. Isipokuwa wazi, mtaalamu wa kilimo huikagua.",
+        "example": "Mfano: skani ya wadudu",
+        "armyworm": "Viwavijeshi vamizi"
       },
       "decide": {
         "title": "Ona wapi msaada unahitajika",
-        "text": "Kazi za shambani hukusanyika kwenye dashibodi moja, ili timu ijue hatua inayofuata."
+        "text": "Kazi za shambani hukusanyika kwenye dashibodi moja, ili timu ijue hatua inayofuata.",
+        "example": "Mfano: mashamba kwenye dashibodi"
       },
       "pause": "Simamisha uhuishaji",
-      "play": "Endeleza uhuishaji"
+      "play": "Endeleza uhuishaji",
+      "maize": "Mahindi",
+      "measure": "Kirutubisho",
+      "result": "Jibu",
+      "level": "Kiwango",
+      "steps": "Hatua za maelezo"
     },
     "highlights": {
       "offline": "Inafanya kazi bila mtandao shambani",
@@ -1162,128 +1166,43 @@
       "secure": "Taarifa za wakulima ziko salama na faragha"
     },
     "preview": {
-      "label": "Mfano wa dashibodi",
-      "farmers": "Wakulima",
-      "farms": "Mashamba yaliyopimwa",
-      "responses": "Majibu wiki hii",
-      "byRegion": "Majibu kwa mkoa",
-      "recent": "Majibu ya karibuni",
-      "survey": "Dodoso la msingi la kaya",
-      "visit": "Ziara ya shamba",
       "approved": "Imeidhinishwa",
       "waiting": "Inasubiri kukaguliwa",
       "correction": "Inahitaji marekebisho"
     },
-    "phone": {
-      "label": "Mfano wa programu ya Android",
-      "title": "Kazi",
-      "synced": "Yote yamesawazishwa",
-      "survey": "Dodoso la msingi la kaya",
-      "visit": "Ziara ya shamba",
-      "due": "Mwisho 14 Des",
-      "progress": "12 kati ya 20 yamekamilika",
-      "sync": "Limetumwa kukaguliwa"
-    },
     "features": {
-      "eyebrow": "Huduma",
       "title": "Imejengwa kwa kazi za ugani shambani",
-      "text": "Kuanzia usajili wa kwanza wa mkulima hadi dodoso lililokaguliwa, kila hatua inarekodiwa, inakaguliwa na iko tayari kwa ripoti.",
       "farmers": {
         "title": "Daftari la wakulima",
-        "text": "Sajili wakulima pamoja na mahali, mazao, mawasiliano na picha. Kila mkulima anapata namba yake, na wanaojirudia wanaonyeshwa."
+        "text": "Sajili wakulima kwa namba ya kipekee na picha."
       },
       "farms": {
         "title": "Upimaji wa mashamba",
-        "text": "Chukua alama ya GPS ya kila shamba na tembea mpakani kupima eneo. Ona kila shamba kwenye ramani."
+        "text": "Pima kila shamba na ujue ukubwa wake."
       },
       "surveys": {
         "title": "Mtengenezaji wa dodoso",
-        "text": "Tengeneza dodoso lenye sehemu, aina kumi za maswali na maswali ya masharti. Ukichapisha toleo, linabaki bila kubadilika."
+        "text": "Tengeneza dodoso za shambani."
       },
       "assignments": {
         "title": "Ugawaji wa kazi",
-        "text": "Wape maafisa ugani dodoso na ziara za mashamba zenye malengo na tarehe za mwisho, na fuatilia maendeleo papo hapo."
+        "text": "Wape maafisa kazi na fuatilia maendeleo."
       },
       "review": {
         "title": "Ukaguzi wa taarifa",
-        "text": "Wataalamu wa kilimo huidhinisha majibu au huyarudisha pamoja na maelezo. Maafisa huyasahihisha kwenye simu zao."
+        "text": "Idhinisha kazi au irudishe na maelezo."
       },
       "exports": {
         "title": "Tafuta, chuja na pakua",
-        "text": "Kila orodha inaweza kutafutwa, kuchujwa na kupangwa, na kupakuliwa kwa Excel au CSV kwa uchambuzi zaidi."
+        "text": "Tafuta kumbukumbu yoyote na uipakue."
       },
       "soil": {
         "title": "Afya ya udongo na mipango ya mbolea",
-        "text": "Sampuli hufuatiliwa maabara, ripoti za udongo, na mipango ya mbolea yenye kalenda ya kazi, huidhinishwa na wataalamu wa kilimo kabla wakulima hawajaiona."
+        "text": "Majibu ya maabara na mipango ya mbolea."
       },
       "pests": {
         "title": "Skani za wadudu na magonjwa",
-        "text": "Utambuzi kwa picha kutoka simuni, huthibitishwa na wataalamu wa kilimo, pamoja na ushauri wa kinga na tiba zilizosajiliwa."
-      }
-    },
-    "roadmap": {
-      "title": "Zinakuja katika matoleo yajayo",
-      "badge": "Inakuja hivi karibuni",
-      "finance": {
-        "title": "Kumbukumbu za shamba na fedha",
-        "text": "Shughuli, gharama na mavuno kwa kila shamba na msimu."
-      },
-      "marketplace": {
-        "title": "Soko",
-        "text": "Mawakala wa pembejeo, bidhaa na oda karibu na kila shamba."
-      },
-      "knowledge": {
-        "title": "Maktaba ya maarifa",
-        "text": "Miongozo na mafunzo kwa Kiswahili na Kiingereza."
-      },
-      "reports": {
-        "title": "Ripoti na dashibodi",
-        "text": "Dashibodi za uongozi na mjenzi wa ripoti kwa matokeo ya mradi."
-      }
-    },
-    "how": {
-      "title": "Jinsi inavyofanya kazi",
-      "text": "Hatua tatu kutoka shambani hadi uamuzi.",
-      "step1": {
-        "title": "Kusanya ukiwa shambani",
-        "text": "Maafisa ugani husajili wakulima, hupima mashamba na kujaza dodoso kwenye programu ya Android, kukiwa na intaneti au bila."
-      },
-      "step2": {
-        "title": "Sawazisha ukiunganishwa",
-        "text": "Kazi hutumwa yenyewe mara mtandao unapopatikana. Hakuna kinachopotea na hakuna kinachotumwa mara mbili."
-      },
-      "step3": {
-        "title": "Kagua na amua",
-        "text": "Wataalamu wa kilimo na mameneja hukagua taarifa kwenye dashibodi, hufuatilia maendeleo na kupakua matokeo."
-      }
-    },
-    "mobile": {
-      "eyebrow": "Programu ya Android",
-      "title": "Ofisi ya shambani mfukoni",
-      "text": "Imeundwa kwa siku ndefu shambani: vitufe vikubwa, maandishi yanayosomeka kwenye jua kali na hali inayoonyesha kila wakati kilichofika kwenye seva.",
-      "point1": "Inatumika kikamilifu bila intaneti baada ya kuingia mara ya kwanza",
-      "point2": "Alama za GPS, kutembea mpakani na picha",
-      "point3": "Dodoso hatua kwa hatua lenye ukaguzi wa kila jibu",
-      "point4": "Kiswahili au Kiingereza, kwa chaguo la kila afisa"
-    },
-    "roles": {
-      "title": "Mfumo mmoja, kila timu",
-      "text": "Kila mtu anaona na kufanya kile tu jukumu lake linaruhusu.",
-      "officers": {
-        "title": "Maafisa ugani",
-        "text": "Husajili wakulima, hupima mashamba na kukamilisha kazi shambani."
-      },
-      "agronomists": {
-        "title": "Wataalamu wa kilimo",
-        "text": "Hukagua taarifa za dodoso na, hivi karibuni, matokeo ya udongo na mapendekezo."
-      },
-      "managers": {
-        "title": "Mameneja",
-        "text": "Hufuatilia maendeleo kwa mkoa, hugawa kazi na kupakua matokeo."
-      },
-      "admins": {
-        "title": "Wasimamizi wa mfumo",
-        "text": "Husimamia watumiaji, majukumu, ruhusa na taarifa za msingi."
+        "text": "Utambuzi kwa picha, unaohakikiwa na wataalamu."
       }
     },
     "cta": {

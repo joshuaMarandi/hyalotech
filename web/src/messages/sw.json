@@ -1135,6 +1135,26 @@
       "text": "Hyalotech inaunganisha maafisa ugani, wataalamu wa kilimo na mameneja. Sajili wakulima na pima mashamba ukiwa shambani, hata bila intaneti, kisha kagua taarifa na uzifanyie kazi kutoka dashibodi moja.",
       "secondary": "Angalia huduma"
     },
+    "story": {
+      "map": {
+        "title": "Weka kila shamba kwenye ramani",
+        "text": "Tembea kuzunguka mpaka ukiwa na simu, na umbo na ukubwa wa shamba vitahifadhiwa."
+      },
+      "soil": {
+        "title": "Jua udongo unahitaji nini",
+        "text": "Majibu ya maabara huwa mpango wa mbolea unaoidhinishwa na mtaalamu wa kilimo."
+      },
+      "pests": {
+        "title": "Gundua wadudu mapema",
+        "text": "Piga picha ya mmea unaoumwa uone sababu inayowezekana. Isipokuwa wazi, mtaalamu wa kilimo huikagua."
+      },
+      "decide": {
+        "title": "Ona wapi msaada unahitajika",
+        "text": "Kazi za shambani hukusanyika kwenye dashibodi moja, ili timu ijue hatua inayofuata."
+      },
+      "pause": "Simamisha uhuishaji",
+      "play": "Endeleza uhuishaji"
+    },
     "highlights": {
       "offline": "Inafanya kazi bila mtandao shambani",
       "languages": "Kiingereza na Kiswahili",

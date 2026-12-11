@@ -320,3 +320,17 @@ sign-in so public pages can check it.
 
 It is an operational notice, not a security boundary: if the status cannot
 be read the app stays open, and RLS still governs all data.
+
+## D-042 3D farm on the landing page
+The landing page opens with a 3D farm that changes as the visitor scrolls:
+the whole farm, a mapped field, the soil under it, a scanned maize leaf, and
+fields coloured by review status. It is plain three.js, drawn in code with
+flat colours and no downloaded models, loaded only after the page itself
+(about 155 KB compressed).
+
+The server always sends a version with still pictures
+(`web/public/landing/farm-*.webp`). Visitors keep it when they ask for less
+motion, save data, are on 2G, hold a phone sideways, or have a weak device.
+"3G" does not count as slow, because browsers report it for any long delay to
+the server. The scene lowers its own quality when frames are slow, and has a
+pause button. After changing the scene, remake the still pictures.

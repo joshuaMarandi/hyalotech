@@ -1135,6 +1135,26 @@
       "text": "Hyalotech connects field officers, agronomists and managers. Register farmers and map farms in the field, even without internet, then review the data and act on it from one dashboard.",
       "secondary": "See features"
     },
+    "story": {
+      "map": {
+        "title": "Put every farm on the map",
+        "text": "Walk the boundary with a phone, and the farm's shape and size are saved."
+      },
+      "soil": {
+        "title": "Know what the soil needs",
+        "text": "Lab results become a fertilizer plan that an agronomist approves."
+      },
+      "pests": {
+        "title": "Catch pests early",
+        "text": "Take a photo of a sick plant to see the likely cause. When it is unclear, an agronomist checks it."
+      },
+      "decide": {
+        "title": "See where help is needed",
+        "text": "Field work comes together on one dashboard, so the team knows what to do next."
+      },
+      "pause": "Pause animation",
+      "play": "Play animation"
+    },
     "highlights": {
       "offline": "Works offline in the field",
       "languages": "English and Kiswahili",

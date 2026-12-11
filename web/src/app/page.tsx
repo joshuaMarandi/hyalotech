@@ -28,6 +28,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { BrandMark, FieldPattern } from "@/components/marketing/brand";
+import { FarmStory } from "@/components/marketing/farm/farm-story";
 import { DashboardPreview, PhonePreview } from "@/components/marketing/previews";
 import { MaintenanceScreen } from "@/components/maintenance/maintenance-screen";
 import { getMaintenance } from "@/lib/maintenance";
@@ -102,16 +103,16 @@ export default async function LandingPage() {
       </header>
 
       <main id="main">
-        {/* Hero */}
-        <section className="border-b">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:py-24">
-            <div className="space-y-6">
+        {/* Hero and the 3D farm */}
+        <FarmStory
+          hero={
+            <div className="space-y-5 lg:space-y-6">
               <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-medium text-brand-accent">
                 <span className="size-1.5 rounded-full bg-brand-accent" />
                 {t("auth.brandTagline")}
               </p>
-              <h1 className="text-4xl font-semibold tracking-tight text-primary text-balance sm:text-5xl">{t("landing.hero.title")}</h1>
-              <p className="max-w-xl text-lg leading-relaxed text-muted-foreground text-pretty">{t("landing.hero.text")}</p>
+              <h1 className="text-3xl font-semibold tracking-tight text-primary text-balance sm:text-5xl">{t("landing.hero.title")}</h1>
+              <p className="max-w-xl leading-relaxed text-foreground/75 text-pretty lg:text-lg">{t("landing.hero.text")}</p>
               <div className="flex flex-wrap gap-3">
                 <Button asChild className="h-11 px-5 text-base">
                   <Link href={primaryHref}>
@@ -119,29 +120,29 @@ export default async function LandingPage() {
                     <ArrowRight aria-hidden />
                   </Link>
                 </Button>
-                <Button asChild variant="outline" className="h-11 px-5 text-base">
+                <Button asChild variant="outline" className="h-11 bg-card px-5 text-base">
                   <a href="#features">{t("landing.hero.secondary")}</a>
                 </Button>
               </div>
-              <p className="text-sm text-muted-foreground">{t("common.company")}</p>
+              <p className="hidden text-sm text-muted-foreground sm:block">{t("common.company")}</p>
             </div>
-            <DashboardPreview
-              text={{
-                label: t("landing.preview.label"),
-                farmers: t("landing.preview.farmers"),
-                farms: t("landing.preview.farms"),
-                responses: t("landing.preview.responses"),
-                byRegion: t("landing.preview.byRegion"),
-                recent: t("landing.preview.recent"),
-                survey: t("landing.preview.survey"),
-                visit: t("landing.preview.visit"),
-                approved: t("landing.preview.approved"),
-                waiting: t("landing.preview.waiting"),
-                correction: t("landing.preview.correction"),
-              }}
-            />
-          </div>
-        </section>
+          }
+          steps={[
+            { title: t("landing.story.map.title"), text: t("landing.story.map.text") },
+            { title: t("landing.story.soil.title"), text: t("landing.story.soil.text") },
+            { title: t("landing.story.pests.title"), text: t("landing.story.pests.text") },
+            {
+              title: t("landing.story.decide.title"),
+              text: t("landing.story.decide.text"),
+              legend: [
+                { label: t("landing.preview.approved"), className: "bg-success" },
+                { label: t("landing.preview.waiting"), className: "bg-warning" },
+                { label: t("landing.preview.correction"), className: "bg-destructive" },
+              ],
+            },
+          ]}
+          labels={{ pause: t("landing.story.pause"), play: t("landing.story.play") }}
+        />
 
         {/* Highlights strip */}
         <section className="border-b bg-card">
@@ -215,6 +216,23 @@ export default async function LandingPage() {
                 </li>
               ))}
             </ol>
+            <div className="mx-auto mt-14 max-w-3xl">
+              <DashboardPreview
+                text={{
+                  label: t("landing.preview.label"),
+                  farmers: t("landing.preview.farmers"),
+                  farms: t("landing.preview.farms"),
+                  responses: t("landing.preview.responses"),
+                  byRegion: t("landing.preview.byRegion"),
+                  recent: t("landing.preview.recent"),
+                  survey: t("landing.preview.survey"),
+                  visit: t("landing.preview.visit"),
+                  approved: t("landing.preview.approved"),
+                  waiting: t("landing.preview.waiting"),
+                  correction: t("landing.preview.correction"),
+                }}
+              />
+            </div>
           </div>
         </section>
 

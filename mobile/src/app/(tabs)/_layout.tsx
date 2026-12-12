@@ -6,6 +6,7 @@ import { font } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { useSession } from "@/lib/session";
 import { useSync } from "@/lib/sync-provider";
+import { withBackdrop } from "@/components/glass";
 import { colors, minTouchTarget } from "@/theme";
 
 const tabIcon =
@@ -19,15 +20,16 @@ export default function TabsLayout() {
   const farmer = profile?.role_key === "farmer";
   return (
     <Tabs
+      screenLayout={withBackdrop}
       screenOptions={{
-        headerStyle: { backgroundColor: colors.primary },
+        headerStyle: { backgroundColor: colors.header },
         headerTintColor: colors.primaryForeground,
         headerTitleStyle: { fontFamily: font.semibold },
         headerRight: () => <SyncStatus />,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.mutedForeground,
         tabBarLabelStyle: { fontFamily: font.medium, fontSize: 12 },
-        tabBarStyle: { minHeight: minTouchTarget + 16, borderTopColor: colors.border },
+        tabBarStyle: { minHeight: minTouchTarget + 16, borderTopColor: colors.border, backgroundColor: colors.tabBar },
         sceneStyle: { backgroundColor: colors.background },
       }}
     >

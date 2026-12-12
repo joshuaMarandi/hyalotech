@@ -87,8 +87,8 @@ export default function SignIn() {
 }
 
 const st = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1, backgroundColor: "transparent" },
   content: { flexGrow: 1, justifyContent: "center", padding: 16, gap: 16 },
-  brand: { backgroundColor: colors.primary, borderRadius: 8, padding: 20, gap: 4 },
+  brand: { backgroundColor: colors.header, borderRadius: 16, borderWidth: 1, borderColor: colors.glassBorder, padding: 20, gap: 4 },
   card: { backgroundColor: colors.card, borderRadius: 8, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 16 },
 });

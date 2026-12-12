@@ -18,6 +18,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, minTouchTarget, radius, typography } from "@/theme";
 import { useI18n } from "@/i18n";
 import { Icon, type IconName } from "./icon";
+import { glassSurface } from "./glass";
 
 // Typography -----------------------------------------------------------------
 export const font = {
@@ -477,10 +478,11 @@ export function ConfirmModal({
 }
 
 export const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  // Transparent so the glass backdrop drawn by the navigator shows through.
+  screen: { flex: 1, backgroundColor: "transparent" },
   screenContent: { padding: 16, gap: 16 },
   footer: { padding: 16, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.card, gap: 8 },
-  card: { backgroundColor: colors.card, borderRadius: radius, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 8 },
+  card: { ...glassSurface, borderRadius: radius, padding: 16, gap: 8 },
   pressed: { opacity: 0.7 },
   disabled: { opacity: 0.5 },
   sectionTitle: { flexDirection: "row", alignItems: "center", marginTop: 4 },
@@ -510,7 +512,7 @@ export const s = StyleSheet.create({
     backgroundColor: colors.card,
   },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  banner: { flexDirection: "row", gap: 12, padding: 12, borderWidth: 1, borderLeftWidth: 4, borderRadius: radius, backgroundColor: colors.card },
+  banner: { flexDirection: "row", gap: 12, padding: 12, borderWidth: 1, borderLeftWidth: 4, borderRadius: radius, backgroundColor: colors.glass },
   empty: { alignItems: "center", gap: 8, paddingVertical: 48, paddingHorizontal: 24 },
   emptyIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.muted, alignItems: "center", justifyContent: "center", marginBottom: 4 },
   field: { gap: 6 },
@@ -542,7 +544,7 @@ export const s = StyleSheet.create({
     borderBottomColor: colors.border,
     backgroundColor: colors.card,
   },
-  backdrop: { flex: 1, backgroundColor: "rgba(15, 23, 42, 0.5)", justifyContent: "center", padding: 24 },
-  dialog: { backgroundColor: colors.card, borderRadius: radius, padding: 20, gap: 12 },
+  backdrop: { flex: 1, backgroundColor: colors.overlay, justifyContent: "center", padding: 24 },
+  dialog: { backgroundColor: colors.card, borderRadius: radius + 4, borderWidth: 1, borderColor: colors.glassBorder, padding: 20, gap: 12 },
   dialogActions: { flexDirection: "row", gap: 8, marginTop: 8 },
 });

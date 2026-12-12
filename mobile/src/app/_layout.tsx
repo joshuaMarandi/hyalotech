@@ -15,6 +15,7 @@ import { I18nProvider, useI18n } from "@/i18n";
 import { envReady } from "@/lib/env";
 import { SessionProvider, useSession } from "@/lib/session";
 import { SyncProvider } from "@/lib/sync-provider";
+import { withBackdrop } from "@/components/glass";
 import { colors } from "@/theme";
 
 void SplashScreen.preventAutoHideAsync();
@@ -61,8 +62,9 @@ function Navigator() {
 
   return (
     <Stack
+      screenLayout={withBackdrop}
       screenOptions={{
-        headerStyle: { backgroundColor: colors.primary },
+        headerStyle: { backgroundColor: colors.header },
         headerTintColor: colors.primaryForeground,
         headerTitleStyle: { fontFamily: font.semibold },
         contentStyle: { backgroundColor: colors.background },

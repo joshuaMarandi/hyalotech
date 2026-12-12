@@ -307,7 +307,11 @@
     "wipeText": "Use this before giving the phone to someone else. Everything is already on the server.",
     "wipeUnsynced": "Not yet sent: {count}. This work will be lost for good if you continue.",
     "version": "Hyalotech {version}",
-    "knowledge": "Learn and get help"
+    "knowledge": "Learn and get help",
+    "appearance": "Appearance",
+    "dark": "Dark",
+    "light": "Light",
+    "appearanceNote": "The app restarts to change its colours. Unsent work stays on the phone."
   },
   "samples": {
     "title": "Soil samples",

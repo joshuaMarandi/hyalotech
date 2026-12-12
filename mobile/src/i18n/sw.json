@@ -307,7 +307,11 @@
     "wipeText": "Tumia hii kabla ya kumpa mtu mwingine simu. Kila kitu tayari kipo kwenye seva.",
     "wipeUnsynced": "Bado hayajatumwa: {count}. Kazi hii itapotea kabisa ukiendelea.",
     "version": "Hyalotech {version}",
-    "knowledge": "Jifunze na pata msaada"
+    "knowledge": "Jifunze na pata msaada",
+    "appearance": "Mwonekano",
+    "dark": "Giza",
+    "light": "Mwanga",
+    "appearanceNote": "Programu itajifungua upya kubadilisha rangi. Kazi ambayo haijatumwa inabaki kwenye simu."
   },
   "samples": {
     "title": "Sampuli za udongo",

@@ -7,7 +7,7 @@ import { Banner, Button, Card, Chip, ConfirmModal, InfoRow, Row, Screen, Section
 import { useI18n } from "@/i18n";
 import { getReference, useLocal } from "@/lib/repo";
 import { unsyncedCount, useSession } from "@/lib/session";
-import { colors } from "@/theme";
+import { colors, setThemeMode, themeMode } from "@/theme";
 
 export default function More() {
   const { t, locale, setLocale } = useI18n();
@@ -45,6 +45,15 @@ export default function More() {
         <Chip label="Kiswahili" selected={locale === "sw"} onPress={() => setLocale("sw")} />
         <Chip label="English" selected={locale === "en"} onPress={() => setLocale("en")} />
       </Row>
+
+      <SectionTitle>{t("more.appearance")}</SectionTitle>
+      <Row style={{ flexWrap: "wrap" }}>
+        <Chip label={t("more.dark")} selected={themeMode === "dark"} onPress={() => themeMode !== "dark" && void setThemeMode("dark")} />
+        <Chip label={t("more.light")} selected={themeMode === "light"} onPress={() => themeMode !== "light" && void setThemeMode("light")} />
+      </Row>
+      <T variant="caption" color={colors.mutedForeground}>
+        {t("more.appearanceNote")}
+      </T>
 
       <SectionTitle>{t("more.knowledge")}</SectionTitle>
       <View style={{ gap: 8 }}>

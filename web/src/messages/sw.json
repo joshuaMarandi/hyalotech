@@ -336,7 +336,8 @@
     "thresholdOrder": "Kiwango cha upungufu kiwe chini ya kiwango cha chini kinachofaa, na cha chini kiwe chini ya cha juu.",
     "compositionRequired": "Weka angalau asilimia moja ya kirutubisho.",
     "codeSlug": "Tumia herufi ndogo, namba au mstari wa chini, kati ya 2 na 60.",
-    "notFuture": "Tarehe haiwezi kuwa ya baadaye."
+    "notFuture": "Tarehe haiwezi kuwa ya baadaye.",
+    "endAfterStart": "Tarehe ya mwisho iwe sawa au baada ya tarehe ya kuanza"
   },
   "table": {
     "search": "Tafuta",
@@ -1950,6 +1951,97 @@
       "ml": "ml",
       "bags": "mifuko",
       "other": "nyingine"
+    }
+  },
+  "irrigation": {
+    "description": "Ratiba za kumwagilia mashamba na umwagiliaji uliofanyika.",
+    "count": "{count, plural, =0 {Hakuna ratiba} one {Ratiba #} other {Ratiba #}}",
+    "add": "Ongeza ratiba",
+    "addTitle": "Ongeza ratiba ya umwagiliaji",
+    "editTitle": "Hariri ratiba ya umwagiliaji",
+    "formDescription": "Shamba linamwagiliwa vipi na mara ngapi. Mpe mtoa huduma ili afanye umwagiliaji.",
+    "searchPlaceholder": "Tafuta mkulima, shamba, kijiji au mtoa huduma",
+    "emptyTitle": "Bado hakuna ratiba za umwagiliaji",
+    "emptyDescription": "Ongeza ratiba kupanga lini shamba litamwagiliwa.",
+    "created": "Ratiba imeongezwa",
+    "updated": "Ratiba imesasishwa",
+    "archived": "Ratiba imehifadhiwa kwenye kumbukumbu",
+    "archiveTitle": "Hifadhi ratiba hii kwenye kumbukumbu?",
+    "archiveText": "Haitaonekana tena kama inadaiwa. Umwagiliaji wake unabaki.",
+    "notSet": "Haijawekwa",
+    "noProvider": "Hakuna mtoa huduma",
+    "providerHint": "Mtoa huduma anaona ratiba hii na kurekodi kila umwagiliaji. Hawezi kuona taarifa nyingine za mkulima.",
+    "everyNDays": "{count, plural, one {kila siku} other {kila siku #}}",
+    "minutes": "{count, plural, one {dakika #} other {dakika #}}",
+    "pause": "Simamisha",
+    "resume": "Endelea",
+    "statusChanged": "Ratiba sasa ni {status}",
+    "runsTitle": "Umwagiliaji",
+    "recordRun": "Rekodi umwagiliaji",
+    "runRecorded": "Umwagiliaji umerekodiwa",
+    "runDeleted": "Umwagiliaji umefutwa",
+    "deleteRun": "Futa umwagiliaji",
+    "deleteRunTitle": "Futa umwagiliaji huu?",
+    "deleteRunText": "Tarehe inayofuata itahesabiwa upya kutoka umwagiliaji uliobaki.",
+    "history": "Umwagiliaji uliopita",
+    "noRuns": "Bado hakuna umwagiliaji uliorekodiwa.",
+    "tiles": {
+      "overdue": "Imechelewa",
+      "today": "Leo",
+      "upcoming": "Inakuja",
+      "active": "Ratiba hai"
+    },
+    "due": {
+      "overdue": "Imechelewa",
+      "today": "Leo",
+      "upcoming": "Inakuja"
+    },
+    "statuses": {
+      "active": "Hai",
+      "paused": "Imesimamishwa",
+      "completed": "Imekamilika",
+      "cancelled": "Imeghairiwa"
+    },
+    "methods": {
+      "drip": "Matone",
+      "sprinkler": "Vinyunyizio",
+      "furrow": "Mifereji",
+      "flood": "Kutuamisha maji",
+      "hose": "Mpira wa maji",
+      "bucket": "Ndoo au keni",
+      "other": "Nyingine"
+    },
+    "sources": {
+      "borehole": "Kisima kirefu",
+      "well": "Kisima kifupi",
+      "river": "Mto au kijito",
+      "dam": "Bwawa",
+      "rainwater": "Tangi la maji ya mvua",
+      "piped": "Maji ya bomba",
+      "other": "Nyingine"
+    },
+    "fields": {
+      "farmer": "Mkulima",
+      "farmerCode": "Namba ya mkulima",
+      "farm": "Shamba",
+      "village": "Kijiji",
+      "region": "Mkoa",
+      "crop": "Zao",
+      "method": "Njia",
+      "source": "Chanzo cha maji",
+      "everyDays": "Kila (siku)",
+      "duration": "Dakika kila mara",
+      "volume": "Lita kila mara",
+      "startsOn": "Tarehe ya kuanza",
+      "endsOn": "Tarehe ya mwisho",
+      "lastDone": "Mara ya mwisho",
+      "nextDue": "Umwagiliaji ujao",
+      "due": "Muda",
+      "status": "Hali",
+      "provider": "Mtoa huduma",
+      "runs": "Umwagiliaji",
+      "notes": "Maelezo",
+      "doneOn": "Tarehe ya kumwagilia"
     }
   }
 }

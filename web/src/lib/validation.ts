@@ -515,3 +515,43 @@ export const activitySchema = z
   .refine((d) => d.quantity === "" || d.unit !== "", { path: ["unit"], message: msg("required") });
 
 export type ActivityInput = z.infer<typeof activitySchema>;
+
+// Irrigation (FR-FIN-03)
+export const IRRIGATION_METHODS = ["drip", "sprinkler", "furrow", "flood", "hose", "bucket", "other"] as const;
+export type IrrigationMethod = (typeof IRRIGATION_METHODS)[number];
+export const WATER_SOURCES = ["borehole", "well", "river", "dam", "rainwater", "piped", "other"] as const;
+export type WaterSource = (typeof WATER_SOURCES)[number];
+export const IRRIGATION_STATUSES = ["active", "paused", "completed", "cancelled"] as const;
+export type IrrigationStatus = (typeof IRRIGATION_STATUSES)[number];
+export const DUE_STATES = ["overdue", "today", "upcoming"] as const;
+export type DueState = (typeof DUE_STATES)[number];
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, msg("date"));
+const notAfterTomorrow = (d: string) => d <= new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+
+export const irrigationSchema = z
+  .object({
+    farm_id: z.string().uuid(msg("required")),
+    provider_id: z.string(),
+    method: z.enum(IRRIGATION_METHODS, msg("required")),
+    water_source: z.string(),
+    starts_on: isoDate,
+    ends_on: z.union([z.literal(""), isoDate]),
+    every_days: requiredNumber(1, 60).refine((v) => v === "" || Number.isInteger(Number(v)), msg("wholeNumber")),
+    duration_minutes: boundedNumber(1, 1440).refine((v) => v === "" || Number.isInteger(Number(v)), msg("wholeNumber")),
+    volume_litres: boundedNumber(0.1, 10_000_000),
+    status: z.enum(IRRIGATION_STATUSES),
+    notes: z.string().trim().max(1000, msg("maxLength", { max: 1000 })),
+  })
+  .refine((d) => d.ends_on === "" || d.ends_on >= d.starts_on, { path: ["ends_on"], message: msg("endAfterStart") });
+
+export type IrrigationInput = z.infer<typeof irrigationSchema>;
+
+export const irrigationRunSchema = z.object({
+  done_on: isoDate.refine(notAfterTomorrow, msg("notFuture")),
+  duration_minutes: boundedNumber(1, 1440).refine((v) => v === "" || Number.isInteger(Number(v)), msg("wholeNumber")),
+  volume_litres: boundedNumber(0.1, 10_000_000),
+  notes: z.string().trim().max(500, msg("maxLength", { max: 500 })),
+});
+
+export type IrrigationRunInput = z.infer<typeof irrigationRunSchema>;

@@ -336,7 +336,8 @@
     "thresholdOrder": "Keep deficient below the optimal minimum, and the minimum below the maximum.",
     "compositionRequired": "Give at least one nutrient percentage.",
     "codeSlug": "Use 2 to 60 lowercase letters, numbers or underscores.",
-    "notFuture": "The date cannot be in the future."
+    "notFuture": "The date cannot be in the future.",
+    "endAfterStart": "The end date must be on or after the start date"
   },
   "table": {
     "search": "Search",
@@ -1950,6 +1951,97 @@
       "ml": "ml",
       "bags": "bags",
       "other": "other"
+    }
+  },
+  "irrigation": {
+    "description": "Watering schedules for farms and the waterings done.",
+    "count": "{count, plural, =0 {No schedules} one {# schedule} other {# schedules}}",
+    "add": "Add schedule",
+    "addTitle": "Add irrigation schedule",
+    "editTitle": "Edit irrigation schedule",
+    "formDescription": "How the farm is watered and how often. Give it to a service provider to have them do the watering.",
+    "searchPlaceholder": "Search farmer, farm, village or provider",
+    "emptyTitle": "No irrigation schedules yet",
+    "emptyDescription": "Add a schedule to plan when a farm is watered.",
+    "created": "Schedule added",
+    "updated": "Schedule updated",
+    "archived": "Schedule archived",
+    "archiveTitle": "Archive this schedule?",
+    "archiveText": "It stops showing as due. Its waterings are kept.",
+    "notSet": "Not set",
+    "noProvider": "No provider",
+    "providerHint": "The provider sees this schedule and records each watering. They cannot see other farmer details.",
+    "everyNDays": "{count, plural, one {every day} other {every # days}}",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "pause": "Pause",
+    "resume": "Resume",
+    "statusChanged": "Schedule is now {status}",
+    "runsTitle": "Waterings",
+    "recordRun": "Record watering",
+    "runRecorded": "Watering recorded",
+    "runDeleted": "Watering deleted",
+    "deleteRun": "Delete watering",
+    "deleteRunTitle": "Delete this watering?",
+    "deleteRunText": "The next due date is worked out again from the remaining waterings.",
+    "history": "Earlier waterings",
+    "noRuns": "No waterings recorded yet.",
+    "tiles": {
+      "overdue": "Overdue",
+      "today": "Due today",
+      "upcoming": "Coming up",
+      "active": "Active schedules"
+    },
+    "due": {
+      "overdue": "Overdue",
+      "today": "Due today",
+      "upcoming": "Coming up"
+    },
+    "statuses": {
+      "active": "Active",
+      "paused": "Paused",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "methods": {
+      "drip": "Drip",
+      "sprinkler": "Sprinkler",
+      "furrow": "Furrow",
+      "flood": "Flood",
+      "hose": "Hose pipe",
+      "bucket": "Bucket or can",
+      "other": "Other"
+    },
+    "sources": {
+      "borehole": "Borehole",
+      "well": "Shallow well",
+      "river": "River or stream",
+      "dam": "Dam or pond",
+      "rainwater": "Rainwater tank",
+      "piped": "Piped water",
+      "other": "Other"
+    },
+    "fields": {
+      "farmer": "Farmer",
+      "farmerCode": "Farmer ID",
+      "farm": "Farm",
+      "village": "Village",
+      "region": "Region",
+      "crop": "Crop",
+      "method": "Method",
+      "source": "Water source",
+      "everyDays": "Every (days)",
+      "duration": "Minutes each time",
+      "volume": "Litres each time",
+      "startsOn": "Start date",
+      "endsOn": "End date",
+      "lastDone": "Last watered",
+      "nextDue": "Next watering",
+      "due": "Due",
+      "status": "Status",
+      "provider": "Service provider",
+      "runs": "Waterings",
+      "notes": "Notes",
+      "doneOn": "Date watered"
     }
   }
 }

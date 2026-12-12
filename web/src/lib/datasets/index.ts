@@ -9,7 +9,7 @@ import {
   samplesDataset,
   scansDataset,
 } from "./soil";
-import { activitiesDataset } from "./farm-management";
+import { activitiesDataset, irrigationDataset } from "./farm-management";
 import { allQuestions, answerText, localized, parseDefinition, type Answers } from "@/lib/survey/logic";
 
 // Row types come from the list views (generated types).
@@ -333,6 +333,7 @@ export const exportableDatasets = {
   "pest-library": pestLibraryDataset,
   pesticides: pesticidesDataset,
   "farm-activities": activitiesDataset,
+  irrigation: irrigationDataset,
 } as const satisfies Record<string, DatasetDef<never>>;
 
 export type ExportableDataset = keyof typeof exportableDatasets;

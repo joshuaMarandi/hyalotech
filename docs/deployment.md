@@ -308,3 +308,116 @@ When Supabase moves to this VPS, or to any new server:
 3. Rebuild the Android app with the new `EXPO_PUBLIC_SUPABASE_URL`.
 
 The web app itself does not move.
+
+---
+
+## 13. Backups and restore
+
+[scripts/backup.sh](../scripts/backup.sh) runs on the **Supabase VPS** every
+night. It saves:
+
+- the whole database, as one compressed `pg_dump` file (`db-<date>.dump`),
+  checked with `pg_restore --list` before it is kept;
+- the stored files (farmer and farm photos, scan photos, lab files, training
+  and learning materials), as `files-<date>.tar.gz`.
+
+It keeps 14 days and can copy everything to a second server.
+
+### Set it up (once, on the Supabase VPS, as root)
+
+1. Find the storage folder of the Supabase stack. It is the `storage` volume
+   next to Supabase's `docker-compose.yml`, for example
+   `/opt/supabase/docker/volumes/storage`:
+   ```bash
+   docker inspect supabase-storage --format '{{range .Mounts}}{{.Source}} {{end}}'
+   ```
+2. Copy the script and write its settings:
+   ```bash
+   install -m 700 /path/to/hyalotech/scripts/backup.sh /usr/local/bin/hyalotech-backup
+   mkdir -p /etc/hyalotech
+   cat > /etc/hyalotech/backup.env <<'CONF'
+   DB_CONTAINER=supabase-db
+   STORAGE_DIR=/opt/supabase/docker/volumes/storage
+   BACKUP_DIR=/var/backups/hyalotech
+   KEEP_DAYS=14
+   # OFFSITE=backup@<other-host>:/srv/hyalotech
+   CONF
+   chmod 600 /etc/hyalotech/backup.env
+   ```
+3. Run it once by hand and check the files:
+   ```bash
+   /usr/local/bin/hyalotech-backup
+   ls -lh /var/backups/hyalotech
+   ```
+4. Schedule it for 02:30 every night:
+   ```bash
+   echo '30 2 * * * root /usr/local/bin/hyalotech-backup >> /var/log/hyalotech-backup.log 2>&1' > /etc/cron.d/hyalotech-backup
+   ```
+
+A backup on the same server is lost with the server. Set `OFFSITE` to a
+second machine (with an SSH key for root), or download the newest files
+weekly from your PC:
+
+```bash
+scp root@<supabase-vps-ip>:/var/backups/hyalotech/db-*.dump .
+```
+
+### Check that a backup restores (monthly)
+
+This restores into a scratch database and counts farmers, without touching
+the live data:
+
+```bash
+F=$(ls -t /var/backups/hyalotech/db-*.dump | head -1)
+docker exec supabase-db psql -U postgres -c 'drop database if exists restore_check' -c 'create database restore_check'
+docker exec -i supabase-db pg_restore -U postgres -d restore_check --no-owner < "$F" 2>/dev/null
+docker exec supabase-db psql -U postgres -d restore_check -tAc 'select count(*) from public.farmers'
+docker exec supabase-db psql -U postgres -c 'drop database restore_check'
+```
+
+Some messages about roles or extensions are normal; the farmer count is what
+matters.
+
+### Restore after a disaster
+
+Only do this when the live database is lost or damaged beyond repair. Every
+change made after the backup is lost, except records still waiting on the
+phones, which sync again.
+
+1. Switch on maintenance mode, or stop the web app:
+   `sudo systemctl stop hyalotech-web` on the web VPS.
+2. On the Supabase VPS, restore the newest good dump over the live database:
+   ```bash
+   F=/var/backups/hyalotech/db-<date>.dump
+   docker exec -i supabase-db pg_restore -U postgres -d postgres --clean --if-exists --no-owner < "$F"
+   ```
+3. Put the stored files back (stop Supabase storage first):
+   ```bash
+   docker stop supabase-storage
+   tar -xzf /var/backups/hyalotech/files-<date>.tar.gz -C /opt/supabase/docker/volumes/storage
+   docker start supabase-storage
+   ```
+4. Start the web app again (`sudo systemctl start hyalotech-web`), sign in as
+   Super Admin and check a few farmers, a soil report and a photo.
+
+---
+
+## 14. Releases with new migrations
+
+Apply the database migrations before deploying web code that uses them (step 8).
+The Phase 5 to 7 release needs `0017` to `0024`, in order:
+
+| Migration | Adds |
+|---|---|
+| `0017_live_walks.sql` | Live boundary walks (off by default) |
+| `0018_farm_activities.sql` | Farm activity log with photos |
+| `0019_irrigation.sql` | Irrigation schedules and the service provider's runs |
+| `0020_finance.sql` | Expenses, harvests, sales, loans, profit and loss |
+| `0021_prices_marketplace.sql` | Price references, agro-dealers, products, orders |
+| `0022_financial_providers.sql` | Financial institutions and consent links |
+| `0023_knowledge.sql` | Trainings, learning centre, support tickets, news |
+| `0024_reports.sql` | Saved reports and the reports page figures |
+
+`npm run migrate` applies only those not yet applied, so running it again is
+safe. Then build a new Android APK, because the app's sync now carries farm
+records, news and learning resources.

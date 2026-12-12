@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
-import type { GeoJSONSource, Map as MapLibreMap, MapGeoJSONFeature } from "maplibre-gl";
+import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import type { FeatureCollection, LineString, Point, Polygon } from "geojson";
 import type { LiveWalk } from "./use-live-walks";
 import { BaseMap, MAP_COLORS } from "./base-map";
@@ -18,7 +18,6 @@ export type FarmMapPoint = {
   boundary: Polygon | null;
 };
 
-const BOUNDARY_MIN_ZOOM = 12;
 
 function walkLines(walks: LiveWalk[]): FeatureCollection<LineString> {
   return {
@@ -78,7 +77,7 @@ function popupContent(farm: FarmMapPoint, openLabel: string, onOpen: (id: string
   return root;
 }
 
-/** Clustered farm map. Cluster counts are HTML markers, so no glyph server is needed. */
+/** Farm map: every farm as a dot at every zoom, boundaries when big enough, and walks in progress. */
 export function FarmMapView({
   farms,
   ariaLabel,
@@ -147,40 +146,30 @@ export function FarmMapView({
   const onReady = useCallback(
     (map: MapLibreMap) => {
       mapRef.current = map;
-      map.addSource("farms", { type: "geojson", data: toPoints(farmsRef.current), cluster: true, clusterRadius: 48, clusterMaxZoom: 13 });
+      map.addSource("farms", { type: "geojson", data: toPoints(farmsRef.current) });
       map.addSource("boundaries", { type: "geojson", data: toBoundaries(farmsRef.current) });
-      map.addLayer({
-        id: "boundary-fill",
-        type: "fill",
-        source: "boundaries",
-        minzoom: BOUNDARY_MIN_ZOOM,
-        paint: { "fill-color": MAP_COLORS.accent, "fill-opacity": 0.15 },
-      });
+      // Boundaries at every zoom: too small to see from far away, but drawn as soon as they are big enough.
+      map.addLayer({ id: "boundary-fill", type: "fill", source: "boundaries", paint: { "fill-color": MAP_COLORS.accent, "fill-opacity": 0.15 } });
       map.addLayer({
         id: "boundary-line",
         type: "line",
         source: "boundaries",
-        minzoom: BOUNDARY_MIN_ZOOM,
-        paint: { "line-color": MAP_COLORS.accent, "line-width": 2 },
+        paint: { "line-color": MAP_COLORS.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1, 14, 2] },
       });
-      map.addLayer({
-        id: "clusters",
-        type: "circle",
-        source: "farms",
-        filter: ["has", "point_count"],
-        paint: {
-          "circle-color": MAP_COLORS.primary,
-          "circle-radius": ["step", ["get", "point_count"], 16, 25, 20, 100, 26],
-          "circle-stroke-width": 2,
-          "circle-stroke-color": MAP_COLORS.white,
-        },
-      });
+      // Every farm is a dot at every zoom. Zoomed out, the dots are small and
+      // see-through, so places with many farms build up darker than places
+      // with few, and empty places stay empty.
       map.addLayer({
         id: "farm-points",
         type: "circle",
         source: "farms",
-        filter: ["!", ["has", "point_count"]],
-        paint: { "circle-color": MAP_COLORS.accent, "circle-radius": 6, "circle-stroke-width": 2, "circle-stroke-color": MAP_COLORS.white },
+        paint: {
+          "circle-color": MAP_COLORS.accent,
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 3.5, 9, 4, 13, 6, 16, 7],
+          "circle-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.5, 11, 0.8, 13, 1],
+          "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 10, 0, 13, 2],
+          "circle-stroke-color": MAP_COLORS.white,
+        },
       });
 
       map.addSource("walk-lines", { type: "geojson", data: walkLines(walksRef.current) });
@@ -198,38 +187,6 @@ export function FarmMapView({
         },
       });
 
-      // Count labels for clusters as HTML markers, refreshed after each render.
-      const markers = new globalThis.Map<number, maplibregl.Marker>();
-      const syncMarkers = () => {
-        if (!map.isSourceLoaded("farms")) return;
-        const seen = new Set<number>();
-        for (const f of map.querySourceFeatures("farms")) {
-          const props = f.properties as { cluster?: boolean; cluster_id?: number; point_count?: number };
-          if (!props.cluster || props.cluster_id === undefined) continue;
-          seen.add(props.cluster_id);
-          if (markers.has(props.cluster_id)) continue;
-          const el = document.createElement("div");
-          el.className = "pointer-events-none text-xs font-semibold text-white tabular-nums";
-          el.textContent = String(props.point_count ?? "");
-          const [lng, lat] = (f.geometry as Point).coordinates;
-          markers.set(props.cluster_id, new maplibregl.Marker({ element: el }).setLngLat([lng, lat]).addTo(map));
-        }
-        for (const [id, marker] of markers) {
-          if (!seen.has(id)) {
-            marker.remove();
-            markers.delete(id);
-          }
-        }
-      };
-      map.on("render", syncMarkers);
-
-      map.on("click", "clusters", async (e) => {
-        const feature = e.features?.[0] as MapGeoJSONFeature | undefined;
-        if (!feature) return;
-        const zoom = await (map.getSource("farms") as GeoJSONSource).getClusterExpansionZoom(feature.properties.cluster_id as number);
-        map.easeTo({ center: (feature.geometry as Point).coordinates as [number, number], zoom });
-      });
-
       const openPopup = (id: string, lngLat: maplibregl.LngLatLike) => {
         const farm = farmsRef.current.find((f) => f.id === id);
         if (!farm) return;
@@ -243,11 +200,11 @@ export function FarmMapView({
         if (id) openPopup(id, e.lngLat);
       });
       map.on("click", "boundary-fill", (e) => {
-        if (map.queryRenderedFeatures(e.point, { layers: ["farm-points", "clusters"] }).length) return;
+        if (map.queryRenderedFeatures(e.point, { layers: ["farm-points"] }).length) return;
         const id = e.features?.[0]?.properties.id as string | undefined;
         if (id) openPopup(id, e.lngLat);
       });
-      for (const layer of ["clusters", "farm-points", "boundary-fill"]) {
+      for (const layer of ["farm-points", "boundary-fill"]) {
         map.on("mouseenter", layer, () => (map.getCanvas().style.cursor = "pointer"));
         map.on("mouseleave", layer, () => (map.getCanvas().style.cursor = ""));
       }
@@ -256,7 +213,6 @@ export function FarmMapView({
       if (pendingFocus.current) showWalk(map, pendingFocus.current.id);
       pendingFocus.current = null;
       return () => {
-        markers.forEach((m) => m.remove());
         mapRef.current = null;
       };
     },

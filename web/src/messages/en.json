@@ -501,7 +501,7 @@
     "shown": "{count, plural, one {# farm on map} other {# farms on map}}",
     "limited": "Showing the first {shown} of {total} farms. Narrow the filters to see the rest.",
     "openFarm": "Open farm",
-    "hint": "Click a cluster to zoom in. Boundaries appear from zoom level 12.",
+    "hint": "Each dot is a farm; darker areas have more farms. Click a dot or a boundary to see the farm.",
     "live": {
       "title": "Boundary walks in progress",
       "walking": "Walking",

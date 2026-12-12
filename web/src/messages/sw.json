@@ -501,7 +501,7 @@
     "shown": "{count, plural, one {Shamba # kwenye ramani} other {Mashamba # kwenye ramani}}",
     "limited": "Yanaonyeshwa mashamba {shown} ya kwanza kati ya {total}. Punguza vichujio kuona mengine.",
     "openFarm": "Fungua shamba",
-    "hint": "Bofya kundi kukuza ramani. Mipaka huonekana kuanzia kiwango cha kukuza 12.",
+    "hint": "Kila nukta ni shamba; maeneo yenye rangi nzito zaidi yana mashamba mengi. Bofya nukta au mpaka kuona shamba.",
     "live": {
       "title": "Upimaji wa mipaka unaoendelea",
       "walking": "Anatembea",

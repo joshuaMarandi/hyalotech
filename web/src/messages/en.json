@@ -1210,7 +1210,14 @@
       "text": "Sign in with the account your administrator created for you."
     },
     "footer": {
-      "rights": "All rights reserved."
+      "rights": "All rights reserved.",
+      "about": "Digital agriculture for Tanzania: farmer registry, farm mapping, field surveys, soil testing and crop protection in one platform.",
+      "platform": "Platform",
+      "features": "Features",
+      "modules": "Modules",
+      "app": "Field app",
+      "appText": "The Android app for field officers works without internet and sends the work when a connection returns.",
+      "contact": "Contact"
     }
   },
   "labs": {

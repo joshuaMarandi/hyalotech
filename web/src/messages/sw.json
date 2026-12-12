@@ -1210,7 +1210,14 @@
       "text": "Ingia kwa akaunti uliyofunguliwa na msimamizi wako."
     },
     "footer": {
-      "rights": "Haki zote zimehifadhiwa."
+      "rights": "Haki zote zimehifadhiwa.",
+      "about": "Kilimo cha kidijitali kwa Tanzania: daftari la wakulima, upimaji wa mashamba, dodoso za shambani, vipimo vya udongo na kinga ya mazao katika mfumo mmoja.",
+      "platform": "Mfumo",
+      "features": "Huduma",
+      "modules": "Moduli",
+      "app": "Programu ya shambani",
+      "appText": "Programu ya Android ya maafisa ugani inafanya kazi bila intaneti na hutuma kazi mtandao unaporudi.",
+      "contact": "Mawasiliano"
     }
   },
   "labs": {

@@ -173,18 +173,10 @@ export default async function LandingPage() {
         />
 
         {/* The rest of the site in one screen */}
-        <section id="features" className="flex min-h-[calc(100svh-4rem)] scroll-mt-16 flex-col">
-          <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-6 px-4 py-8 sm:px-6">
+        <section id="features" className="scroll-mt-16">
+          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 lg:py-14">
             <div className="text-center">
               <h2 className="text-2xl font-semibold tracking-tight text-primary text-balance lg:text-3xl">{t("landing.features.title")}</h2>
-              <ul className="mt-3 hidden flex-wrap justify-center gap-x-6 gap-y-2 sm:flex">
-                {highlights.map(([Icon, label]) => (
-                  <li key={label} className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Icon className="size-4 text-brand-accent" aria-hidden />
-                    {label}
-                  </li>
-                ))}
-              </ul>
             </div>
             <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
               {FEATURES.map(([key, Icon]) => (
@@ -212,14 +204,85 @@ export default async function LandingPage() {
               </Button>
             </div>
           </div>
-          <footer className="border-t bg-card">
-            <p className="mx-auto max-w-6xl px-4 py-4 text-center text-sm text-muted-foreground sm:px-6">
+        </section>
+      </main>
+
+      <footer className="bg-primary text-primary-foreground">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div className="col-span-2 space-y-4 lg:col-span-1">
+            <BrandMark name={t("common.appName")} inverted />
+            <p className="max-w-sm text-sm leading-relaxed text-sidebar-muted-foreground">{t("landing.footer.about")}</p>
+            <ul className="space-y-2">
+              {highlights.map(([Icon, label]) => (
+                <li key={label} className="flex items-center gap-2 text-sm text-sidebar-muted-foreground">
+                  <Icon className="size-4 shrink-0" aria-hidden />
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <FooterColumn title={t("landing.footer.platform")}>
+            <FooterLink href="#main">{t("common.home")}</FooterLink>
+            <FooterLink href="#features">{t("landing.footer.features")}</FooterLink>
+            <FooterLink href={primaryHref}>{primaryLabel}</FooterLink>
+          </FooterColumn>
+          <FooterColumn title={t("landing.footer.modules")}>
+            {(["peopleLand", "fieldOps", "soilLab", "cropProtection"] as const).map((key) => (
+              <li key={key} className="text-sm text-sidebar-muted-foreground">
+                {t(`nav.groups.${key}`)}
+              </li>
+            ))}
+          </FooterColumn>
+          <FooterColumn title={t("landing.footer.app")} className="col-span-2 lg:col-span-1">
+            <li className="text-sm leading-relaxed text-sidebar-muted-foreground">{t("landing.footer.appText")}</li>
+            {CONTACT.email || CONTACT.phone ? (
+              <>
+                <li className="pt-3 text-sm font-semibold text-primary-foreground">{t("landing.footer.contact")}</li>
+                {CONTACT.email ? <FooterLink href={`mailto:${CONTACT.email}`}>{CONTACT.email}</FooterLink> : null}
+                {CONTACT.phone ? <FooterLink href={`tel:${CONTACT.phone.replace(/\s/g, "")}`}>{CONTACT.phone}</FooterLink> : null}
+              </>
+            ) : null}
+          </FooterColumn>
+        </div>
+        <div className="border-t border-sidebar-border">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-sm text-sidebar-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <p>
               {`© ${new Date().getFullYear()} ${t("common.company")}. `}
               {t("landing.footer.rights")}
             </p>
-          </footer>
-        </section>
-      </main>
+            <p>hyalotech.hyalosustainers.com</p>
+          </div>
+        </div>
+      </footer>
     </div>
+  );
+}
+
+/** Company contact shown in the footer when filled in. Left empty until the company supplies it. */
+const CONTACT: { email?: string; phone?: string } = {};
+
+function FooterColumn({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={className}>
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <ul className="mt-4 space-y-2.5">{children}</ul>
+    </div>
+  );
+}
+
+function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const className = "text-sm text-sidebar-muted-foreground transition-colors hover:text-primary-foreground";
+  return (
+    <li>
+      {href.startsWith("/") ? (
+        <Link href={href} className={className}>
+          {children}
+        </Link>
+      ) : (
+        <a href={href} className={className}>
+          {children}
+        </a>
+      )}
+    </li>
   );
 }

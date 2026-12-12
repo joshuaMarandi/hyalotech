@@ -73,11 +73,11 @@ export function CropsSettings() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="text-primary">{t("settings.cropCode")}</TableHead>
-                <TableHead className="text-primary">{t("settings.nameEn")}</TableHead>
-                <TableHead className="text-primary">{t("settings.nameSw")}</TableHead>
-                <TableHead className="text-primary">{t("settings.sortOrder")}</TableHead>
-                <TableHead className="text-primary">{t("users.fields.status")}</TableHead>
+                <TableHead className="text-figure">{t("settings.cropCode")}</TableHead>
+                <TableHead className="text-figure">{t("settings.nameEn")}</TableHead>
+                <TableHead className="text-figure">{t("settings.nameSw")}</TableHead>
+                <TableHead className="text-figure">{t("settings.sortOrder")}</TableHead>
+                <TableHead className="text-figure">{t("users.fields.status")}</TableHead>
                 <TableHead className="w-12">
                   <span className="sr-only">{t("common.actions")}</span>
                 </TableHead>

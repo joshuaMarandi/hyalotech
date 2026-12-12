@@ -69,7 +69,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <div className="w-full max-w-sm space-y-8">
             <BrandMark name={t("common.appName")} className="lg:hidden" />
             <div className="space-y-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-primary">{t("auth.signInTitle")}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-figure">{t("auth.signInTitle")}</h1>
               <p className="text-sm text-muted-foreground">{t("auth.signInDescription")}</p>
             </div>
             {maintenance.enabled ? (

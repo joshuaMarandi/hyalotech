@@ -114,8 +114,8 @@ export function OfficerAssignmentsSheet({
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="text-primary">{t("farmers.fields.fullName")}</TableHead>
-                        <TableHead className="text-primary">{t("geo.location")}</TableHead>
+                        <TableHead className="text-figure">{t("farmers.fields.fullName")}</TableHead>
+                        <TableHead className="text-figure">{t("geo.location")}</TableHead>
                         {canEdit ? <TableHead className="w-12"><span className="sr-only">{t("common.actions")}</span></TableHead> : null}
                       </TableRow>
                     </TableHeader>

@@ -28,10 +28,10 @@ export async function MaintenanceScreen({
       <main className="flex flex-1 items-center justify-center py-10">
         <div className="w-full max-w-md space-y-6 rounded-xl border bg-card p-8 text-center shadow-sm">
           <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted">
-            <Wrench className="size-6 text-primary" aria-hidden />
+            <Wrench className="size-6 text-figure" aria-hidden />
           </div>
           <div className="space-y-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-primary">{t("maintenance.title")}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-figure">{t("maintenance.title")}</h1>
             <p className="text-sm text-muted-foreground">{t("maintenance.text")}</p>
           </div>
           {status.message ? <p className="rounded-lg border bg-muted px-4 py-3 text-sm text-foreground">{status.message}</p> : null}

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Enforces the non-negotiable rules that can be checked mechanically:
-// no emoji, no gradients, no blur, no browser alert/confirm/prompt,
-// and identical i18n keys in every language file.
+// no emoji, no browser alert/confirm/prompt, no heavy shadows, gradients and
+// blur only in the central glass style files (D-051), and identical i18n keys
+// in every language file.
 // Usage (from the repo root): node scripts/check-rules.mjs
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, extname, relative } from "node:path";
@@ -11,6 +12,11 @@ const skipDirs = new Set(["node_modules", ".next", ".git", ".expo", "dist", "bui
 const textExt = new Set([".ts", ".tsx", ".js", ".mjs", ".css", ".json", ".md", ".sql", ".sh", ".html"]);
 // Generated files that are allowed to contain these words in comments.
 const skipFiles = new Set(["scripts/check-rules.mjs", "web/package-lock.json"]);
+
+// The glass look (D-051) is defined once in these files; everywhere else uses
+// their tokens and classes, so gradients and blur stay out of components.
+const glassFiles = new Set(["web/src/app/globals.css", "mobile/src/components/glass.tsx", "mobile/src/theme.ts"]);
+const glassRules = new Set(["gradient", "blur"]);
 
 const emoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{1F1E6}-\u{1F1FF}]/u;
 const codeRules = [
@@ -37,7 +43,11 @@ for (const file of walk(root)) {
   const isCode = /\.(tsx?|css|mjs|js)$/.test(rel);
   lines.forEach((line, i) => {
     if (emoji.test(line)) problems.push(`${rel}:${i + 1} emoji`);
-    if (isCode) for (const r of codeRules) if (r.re.test(line)) problems.push(`${rel}:${i + 1} ${r.name}`);
+    if (isCode)
+      for (const r of codeRules) {
+        if (glassFiles.has(rel) && glassRules.has(r.name)) continue;
+        if (r.re.test(line)) problems.push(`${rel}:${i + 1} ${r.name}`);
+      }
   });
 }
 
@@ -75,4 +85,4 @@ if (problems.length) {
   console.error(`Rule check failed (${problems.length}):\n` + problems.join("\n"));
   process.exit(1);
 }
-console.log(`Rule check passed: ${base.size} i18n keys in ${files.length} languages, no emoji, gradients, blur, heavy shadows or browser dialogs.`);
+console.log(`Rule check passed: ${base.size} i18n keys in ${files.length} languages, no emoji, heavy shadows, browser dialogs, or gradients and blur outside the glass style files.`);

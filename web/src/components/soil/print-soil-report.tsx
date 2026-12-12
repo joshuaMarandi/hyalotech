@@ -43,7 +43,7 @@ export function PrintSoilReport({ id }: { id: string }) {
       </div>
       <header className="mb-6 flex items-start justify-between border-b pb-4">
         <div>
-          <p className="text-sm font-semibold text-primary">{t("common.company")}</p>
+          <p className="text-sm font-semibold text-figure">{t("common.company")}</p>
           <h1 className="text-2xl font-semibold">{t("soil.print.title")}</h1>
         </div>
         <div className="text-right text-sm">

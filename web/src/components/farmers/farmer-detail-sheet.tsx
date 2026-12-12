@@ -164,9 +164,9 @@ export function FarmerDetailSheet({
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead className="text-primary">{t("farms.fields.farmId")}</TableHead>
-                          <TableHead className="text-primary">{t("farms.fields.crop")}</TableHead>
-                          <TableHead className="text-right text-primary">{t("farms.fields.sizeHa")}</TableHead>
+                          <TableHead className="text-figure">{t("farms.fields.farmId")}</TableHead>
+                          <TableHead className="text-figure">{t("farms.fields.crop")}</TableHead>
+                          <TableHead className="text-right text-figure">{t("farms.fields.sizeHa")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>

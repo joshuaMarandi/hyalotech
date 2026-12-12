@@ -46,9 +46,9 @@ export function RolesPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="text-primary">{t("roles.role")}</TableHead>
-              <TableHead className="text-primary">{t("roles.users")}</TableHead>
-              <TableHead className="text-primary">{t("roles.granted")}</TableHead>
+              <TableHead className="text-figure">{t("roles.role")}</TableHead>
+              <TableHead className="text-figure">{t("roles.users")}</TableHead>
+              <TableHead className="text-figure">{t("roles.granted")}</TableHead>
               <TableHead className="w-48">
                 <span className="sr-only">{t("common.actions")}</span>
               </TableHead>

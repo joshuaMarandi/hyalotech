@@ -80,11 +80,11 @@ export function LabsSettings() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="text-primary">{t("labs.fields.name")}</TableHead>
-                <TableHead className="text-primary">{t("geo.region")}</TableHead>
-                <TableHead className="text-primary">{t("labs.fields.phone")}</TableHead>
-                <TableHead className="text-primary">{t("labs.fields.members")}</TableHead>
-                <TableHead className="text-primary">{t("users.fields.status")}</TableHead>
+                <TableHead className="text-figure">{t("labs.fields.name")}</TableHead>
+                <TableHead className="text-figure">{t("geo.region")}</TableHead>
+                <TableHead className="text-figure">{t("labs.fields.phone")}</TableHead>
+                <TableHead className="text-figure">{t("labs.fields.members")}</TableHead>
+                <TableHead className="text-figure">{t("users.fields.status")}</TableHead>
                 <TableHead className="w-12">
                   <span className="sr-only">{t("common.actions")}</span>
                 </TableHead>

@@ -116,7 +116,9 @@
     "noNotifications": "Huna arifa yoyote",
     "language": "Lugha",
     "profile": "Wasifu",
-    "signOut": "Toka"
+    "signOut": "Toka",
+    "lightMode": "Mwonekano mwanga",
+    "darkMode": "Mwonekano giza"
   },
   "language": {
     "en": "English",
@@ -226,7 +228,10 @@
     "queue": {
       "title": "Yanasubiri kukaguliwa",
       "note": "Majibu ya zamani zaidi kwanza",
-      "empty": "Hakuna majibu yanayosubiri kukaguliwa."
+      "empty": "Hakuna majibu yanayosubiri kukaguliwa.",
+      "survey": "Dodoso",
+      "farmer": "Mkulima",
+      "sent": "Imetumwa"
     },
     "overdue": {
       "title": "Kazi zilizochelewa",
@@ -251,6 +256,18 @@
       "scans": "Skani za wadudu za kuhakiki",
       "approvedPlans": "{count, plural, one {Mpango # ulioidhinishwa} other {Mipango # iliyoidhinishwa}}",
       "recentScans": "{count, plural, one {Skani #} other {Skani #}} katika siku 30 zilizopita"
+    },
+    "welcomeRich": "Karibu, <b>{name}</b>",
+    "glance": "Kwa muhtasari",
+    "hero": {
+      "title": "Wakulima waliosajiliwa",
+      "last30": "katika siku 30 zilizopita"
+    },
+    "range": {
+      "label": "Kipindi",
+      "m3": "Miezi 3",
+      "m6": "Miezi 6",
+      "m12": "Miezi 12"
     }
   },
   "module": {

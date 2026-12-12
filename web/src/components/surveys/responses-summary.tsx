@@ -189,7 +189,7 @@ export function ResponsesSummary({ state }: { state: ListState }) {
                   ).map(([key, value]) => (
                     <div key={key} className="rounded-lg border p-3">
                       <dt className="text-xs text-muted-foreground">{t(key)}</dt>
-                      <dd className="text-xl font-semibold tabular-nums text-primary">{num(value)}</dd>
+                      <dd className="text-xl font-semibold tabular-nums text-figure">{num(value)}</dd>
                     </div>
                   ))}
                 </dl>

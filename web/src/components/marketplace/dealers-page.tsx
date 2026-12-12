@@ -75,7 +75,7 @@ export function DealersPage() {
         <div className="text-sm">
           <div>{c.row.original.contact_name}</div>
           {c.getValue() ? (
-            <a href={`tel:${c.getValue()}`} className="text-xs text-primary underline-offset-2 hover:underline" onClick={(e) => e.stopPropagation()}>
+            <a href={`tel:${c.getValue()}`} className="text-xs text-figure underline-offset-2 hover:underline" onClick={(e) => e.stopPropagation()}>
               {c.getValue()}
             </a>
           ) : null}

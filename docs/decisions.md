@@ -412,3 +412,15 @@ every Export menu. The browser's "Save as PDF" makes the file, as with soil
 reports, so no PDF library or server-side renderer is needed and Swahili
 text prints correctly. Saved reports store a list's search, filters and sort
 and run through the same export and print routes, so RLS applies each time.
+
+## D-051 Glass style, dark by default
+The client asked for a professional dashboard look with glassmorphism across
+the web and Android apps, replacing the flat style of NFR-UI-01. Both apps
+now use translucent panels with a soft blur over a deep navy page with faint
+brand glows. Dark is the default; each user can switch to a light version
+(web: user menu, stored in a cookie; Android: More tab, stored on the phone).
+Gradients and blur are defined only in `web/src/app/globals.css` and
+`mobile/src/components/glass.tsx` / `mobile/src/theme.ts`; the rule check
+still rejects them anywhere else, so components use the shared tokens. The
+public landing page and printed pages stay light.
+

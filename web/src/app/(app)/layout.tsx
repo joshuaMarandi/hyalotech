@@ -17,9 +17,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     <SessionProvider value={{ userId: user.id, role: user.role.key, regionId: user.profile.region_id, permissions: user.permissions }}>
-    <SidebarProvider defaultOpen={defaultOpen}>
+    <SidebarProvider defaultOpen={defaultOpen} className="app-backdrop">
       <AppSidebar />
-      <SidebarInset className="bg-background">
+      <SidebarInset className="bg-transparent">
         {maintenance.enabled ? <MaintenanceBanner /> : null}
         <Topbar user={user} />
         <main className="flex-1 p-4 md:p-6">

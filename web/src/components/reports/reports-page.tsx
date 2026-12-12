@@ -179,7 +179,7 @@ function Overview() {
                   <span className="text-sm text-muted-foreground">{x.label}</span>
                   <x.icon className="size-4 text-muted-foreground" aria-hidden />
                 </div>
-                <p className="mt-2 text-xl font-semibold tracking-tight text-primary tabular-nums">{x.value}</p>
+                <p className="mt-2 text-xl font-semibold tracking-tight text-figure tabular-nums">{x.value}</p>
                 {x.note ? <p className="mt-1 text-xs text-muted-foreground">{x.note}</p> : null}
               </div>
             ))}

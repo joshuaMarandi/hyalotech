@@ -38,7 +38,7 @@ export default async function Page({ params, searchParams }: PageProps<"/print/r
       </div>
       <header className="mb-4 flex items-start justify-between gap-4 border-b pb-3">
         <div>
-          <p className="text-sm font-semibold text-primary">{t("common.company")}</p>
+          <p className="text-sm font-semibold text-figure">{t("common.company")}</p>
           <h1 className="text-xl font-semibold">{title}</h1>
         </div>
         <div className="text-right text-xs text-muted-foreground">

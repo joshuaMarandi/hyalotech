@@ -168,9 +168,9 @@ export function ImportDialog({
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="w-16 text-primary">{t("row")}</TableHead>
-                        <TableHead className="w-32 text-primary">{t("column")}</TableHead>
-                        <TableHead className="text-primary">{t("problem")}</TableHead>
+                        <TableHead className="w-16 text-figure">{t("row")}</TableHead>
+                        <TableHead className="w-32 text-figure">{t("column")}</TableHead>
+                        <TableHead className="text-figure">{t("problem")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>

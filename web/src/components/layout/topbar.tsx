@@ -9,7 +9,7 @@ import { UserMenu } from "./user-menu";
 
 export function Topbar({ user }: { user: SessionUser }) {
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-card px-4">
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/55 px-4 glass-bar">
       <SidebarTrigger className="-ml-1" />
       <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
       <div className="min-w-0 flex-1">

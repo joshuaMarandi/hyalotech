@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut, User } from "lucide-react";
+import { LogOut, Moon, Sun, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useTheme } from "@/components/providers/theme-provider";
 import { signOut } from "@/lib/actions/auth";
 import type { RoleKey } from "@/lib/types";
 
@@ -33,6 +34,7 @@ export function UserMenu({
   avatarUrl: string | null;
 }) {
   const t = useTranslations();
+  const { theme, setTheme } = useTheme();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -58,6 +60,10 @@ export function UserMenu({
             <User aria-hidden />
             {t("topbar.profile")}
           </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => setTheme(theme === "dark" ? "light" : "dark")}>
+          {theme === "dark" ? <Sun aria-hidden /> : <Moon aria-hidden />}
+          {theme === "dark" ? t("topbar.lightMode") : t("topbar.darkMode")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <form action={signOut}>

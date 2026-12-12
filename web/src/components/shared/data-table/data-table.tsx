@@ -95,11 +95,11 @@ export function DataTable<Row extends RowData>({
                   return (
                     <TableHead
                       key={header.id}
-                      className="h-10 font-semibold text-primary"
+                      className="h-10 font-semibold text-figure"
                       aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : undefined}
                     >
                       {header.isPlaceholder ? null : canSort ? (
-                        <Button variant="ghost" size="sm" className="-ml-2 h-8 px-2 font-semibold text-primary" onClick={() => toggleSort(id)}>
+                        <Button variant="ghost" size="sm" className="-ml-2 h-8 px-2 font-semibold text-figure" onClick={() => toggleSort(id)}>
                           <table.FlexRender header={header} />
                           {dir === "asc" ? <ArrowUp aria-hidden /> : dir === "desc" ? <ArrowDown aria-hidden /> : <ArrowUpDown aria-hidden className="opacity-50" />}
                         </Button>

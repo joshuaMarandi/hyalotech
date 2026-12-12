@@ -4,5 +4,5 @@ import { getMaintenance } from "@/lib/maintenance";
 export default async function PrintLayout({ children }: { children: React.ReactNode }) {
   const maintenance = await getMaintenance();
   if (maintenance.enabled && !maintenance.exempt) return <MaintenanceScreen status={maintenance} />;
-  return children;
+  return <div className="light min-h-screen bg-white text-foreground">{children}</div>;
 }

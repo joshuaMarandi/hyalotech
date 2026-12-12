@@ -34,7 +34,7 @@ export function NewsPage() {
       header: t("news.fields.title"),
       cell: (c) => (
         <div className="flex min-w-56 items-start gap-2">
-          {c.row.original.pinned ? <Pin className="mt-0.5 size-4 shrink-0 text-primary" aria-label={t("news.fields.pinned")} /> : null}
+          {c.row.original.pinned ? <Pin className="mt-0.5 size-4 shrink-0 text-figure" aria-label={t("news.fields.pinned")} /> : null}
           <div>
             <div className="font-medium">{title(c.row.original)}</div>
             <div className="line-clamp-1 text-xs text-muted-foreground">{locale === "sw" && c.row.original.body_sw ? c.row.original.body_sw : c.row.original.body_en}</div>

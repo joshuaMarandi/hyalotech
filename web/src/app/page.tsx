@@ -58,7 +58,7 @@ export default async function LandingPage() {
   const maize = t("landing.story.maize");
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="light min-h-screen bg-background text-foreground">
       {/* Header: solid surface, no blur */}
       <header className="sticky top-0 z-40 border-b bg-card">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">

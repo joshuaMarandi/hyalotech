@@ -205,7 +205,7 @@ export function ResponseSheet({ responseId, onOpenChange }: { responseId: string
                   if (shown.length === 0) return null;
                   return (
                     <section key={section.id} className="space-y-3">
-                      <h3 className="text-sm font-semibold text-primary">{localized(section.title, section.title_sw, locale)}</h3>
+                      <h3 className="text-sm font-semibold text-figure">{localized(section.title, section.title_sw, locale)}</h3>
                       <dl className="space-y-3">
                         {shown.map((q) => (
                           <div key={q.id} className="space-y-1">

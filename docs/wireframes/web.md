@@ -1,8 +1,9 @@
 # Web wireframes (low fidelity)
 
-Colours: sidebar `#0C1D4E`, active item `#1D4ED8`, page `#F8FAFC`, cards white
-with 1px `#E2E8F0` border, radius 8px. No gradients, no emoji. Icons from
-lucide-react.
+Colours: these wireframes show layout only. The current look is the glass
+style of D-051 (translucent panels over a deep navy page, dark by default
+with a light mode), defined in `web/src/app/globals.css`. No emoji. Icons
+from lucide-react.
 
 ## W1 App shell
 

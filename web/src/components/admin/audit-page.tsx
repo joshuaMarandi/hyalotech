@@ -151,14 +151,14 @@ export function AuditPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="text-primary">{t("audit.field")}</TableHead>
+                      <TableHead className="text-figure">{t("audit.field")}</TableHead>
                       {open?.action === "UPDATE" ? (
                         <>
-                          <TableHead className="text-primary">{t("audit.before")}</TableHead>
-                          <TableHead className="text-primary">{t("audit.after")}</TableHead>
+                          <TableHead className="text-figure">{t("audit.before")}</TableHead>
+                          <TableHead className="text-figure">{t("audit.after")}</TableHead>
                         </>
                       ) : (
-                        <TableHead className="text-primary">{t("audit.value")}</TableHead>
+                        <TableHead className="text-figure">{t("audit.value")}</TableHead>
                       )}
                     </TableRow>
                   </TableHeader>

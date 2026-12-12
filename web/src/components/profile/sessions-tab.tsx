@@ -87,10 +87,10 @@ export function SessionsTab() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="text-primary">{t("profile.device")}</TableHead>
-              <TableHead className="text-primary">{t("profile.ipAddress")}</TableHead>
-              <TableHead className="text-primary">{t("profile.signedIn")}</TableHead>
-              <TableHead className="text-primary">{t("profile.lastActive")}</TableHead>
+              <TableHead className="text-figure">{t("profile.device")}</TableHead>
+              <TableHead className="text-figure">{t("profile.ipAddress")}</TableHead>
+              <TableHead className="text-figure">{t("profile.signedIn")}</TableHead>
+              <TableHead className="text-figure">{t("profile.lastActive")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

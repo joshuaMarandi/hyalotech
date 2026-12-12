@@ -116,7 +116,9 @@
     "noNotifications": "You have no notifications",
     "language": "Language",
     "profile": "Profile",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "lightMode": "Light mode",
+    "darkMode": "Dark mode"
   },
   "language": {
     "en": "English",
@@ -226,7 +228,10 @@
     "queue": {
       "title": "Waiting for review",
       "note": "Oldest responses first",
-      "empty": "No responses are waiting for review."
+      "empty": "No responses are waiting for review.",
+      "survey": "Survey",
+      "farmer": "Farmer",
+      "sent": "Sent"
     },
     "overdue": {
       "title": "Overdue assignments",
@@ -251,6 +256,18 @@
       "scans": "Pest scans to review",
       "approvedPlans": "{count, plural, one {# approved plan} other {# approved plans}}",
       "recentScans": "{count, plural, one {# scan} other {# scans}} in the last 30 days"
+    },
+    "welcomeRich": "Welcome, <b>{name}</b>",
+    "glance": "At a glance",
+    "hero": {
+      "title": "Farmers registered",
+      "last30": "in the last 30 days"
+    },
+    "range": {
+      "label": "Period",
+      "m3": "3 months",
+      "m6": "6 months",
+      "m12": "12 months"
     }
   },
   "module": {

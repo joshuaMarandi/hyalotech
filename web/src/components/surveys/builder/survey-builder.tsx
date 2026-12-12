@@ -360,7 +360,7 @@ export function SurveyBuilder({ surveyId }: { surveyId: string }) {
         </Button>
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight text-primary">{title}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-figure">{title}</h1>
             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <StatusBadge tone={surveyStatusTone[status]}>{t(`surveys.status.${status}`)}</StatusBadge>
               {data.current ? <span>{t("builder.currentVersion", { version: data.current.version })}</span> : null}

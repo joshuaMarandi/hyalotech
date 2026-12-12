@@ -154,13 +154,13 @@ export function PermissionMatrixDialog({ role, onOpenChange }: { role: RoleOptio
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="min-w-44 text-primary">{t("roles.module")}</TableHead>
+                      <TableHead className="min-w-44 text-figure">{t("roles.module")}</TableHead>
                       {ACTIONS.map((a) => (
-                        <TableHead key={a} className="text-primary">
+                        <TableHead key={a} className="text-figure">
                           {t(`roles.actions.${a}`)}
                         </TableHead>
                       ))}
-                      {isSuper ? <TableHead className="w-24 text-primary">{t("roles.adminCanEdit")}</TableHead> : null}
+                      {isSuper ? <TableHead className="w-24 text-figure">{t("roles.adminCanEdit")}</TableHead> : null}
                     </TableRow>
                   </TableHeader>
                   <TableBody>

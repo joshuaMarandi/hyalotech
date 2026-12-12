@@ -8,6 +8,7 @@ import { CropsSettings } from "./crops-settings";
 import { GeographySettings } from "./geography-settings";
 import { LabsSettings } from "./labs-settings";
 import { MaintenanceSettings } from "./maintenance-settings";
+import { LiveWalksSettings } from "./live-walks-settings";
 import { SupportContactsForm } from "./support-contacts-form";
 
 const TABS = ["contacts", "crops", "geography", "labs", "system"];
@@ -41,7 +42,10 @@ export function SettingsPage({ initialTab }: { initialTab?: string }) {
         </TabsContent>
         {isSuperAdmin ? (
           <TabsContent value="system" className="pt-4">
-            <MaintenanceSettings />
+            <div className="space-y-6">
+              <MaintenanceSettings />
+              <LiveWalksSettings />
+            </div>
           </TabsContent>
         ) : null}
       </Tabs>

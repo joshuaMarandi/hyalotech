@@ -62,3 +62,24 @@ export const TZ_BOUNDS: [[number, number], [number, number]] = [
   [41, -0.5],
 ];
 export const TZ_CENTER: [number, number] = [35.0, -6.4];
+
+/** Distance in metres between two [lng, lat] points (haversine). Mirrors mobile/src/lib/geo.ts. */
+export function distanceM(a: [number, number], b: [number, number]): number {
+  const dLat = rad(b[1] - a[1]);
+  const dLng = rad(b[0] - a[0]);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+/** Closed ring approximating a circle of radiusM around [lng, lat], for GPS accuracy rings. */
+export function circleRing(center: [number, number], radiusM: number, steps = 48): [number, number][] {
+  const [lng, lat] = center;
+  const dLat = (radiusM / R) * (180 / Math.PI);
+  const dLng = dLat / Math.max(Math.cos(rad(lat)), 1e-6);
+  const ring: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * 2 * Math.PI;
+    ring.push([lng + dLng * Math.cos(a), lat + dLat * Math.sin(a)]);
+  }
+  return ring;
+}

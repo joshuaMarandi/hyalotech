@@ -501,7 +501,18 @@
     "shown": "{count, plural, one {Shamba # kwenye ramani} other {Mashamba # kwenye ramani}}",
     "limited": "Yanaonyeshwa mashamba {shown} ya kwanza kati ya {total}. Punguza vichujio kuona mengine.",
     "openFarm": "Fungua shamba",
-    "hint": "Bofya kundi kukuza ramani. Mipaka huonekana kuanzia kiwango cha kukuza 12."
+    "hint": "Bofya kundi kukuza ramani. Mipaka huonekana kuanzia kiwango cha kukuza 12.",
+    "live": {
+      "title": "Upimaji wa mipaka unaoendelea",
+      "walking": "Anatembea",
+      "paused": "Amesimama",
+      "unknownOfficer": "Afisa ugani",
+      "noFarmer": "Mkulima bado hajachaguliwa",
+      "points": "{count, plural, one {alama #} other {alama #}}",
+      "area": "ha {ha}",
+      "updated": "Imesasishwa {time}",
+      "show": "Onyesha"
+    }
   },
   "map": {
     "editorLabel": "Ramani ya mipaka ya shamba",
@@ -516,7 +527,32 @@
     "pointFromBoundary": "Weka nukta katikati ya mipaka",
     "points": "{n, plural, one {Kona #} other {Kona #}}",
     "area": "Eneo: ha {ha}",
-    "vertex": "Kona {n}"
+    "vertex": "Kona {n}",
+    "walk": {
+      "mode": "Tembea",
+      "hint": "Tembea kando ya shamba ukiwa umeshika simu. Mstari unakufuata; maliza pale ulipoanzia.",
+      "desktop": "Kutembea kunahitaji simu au kishikwambi chenye GPS, nje. Kwenye kompyuta, chora mpaka kwa kubofya pembe zake.",
+      "start": "Anza kutembea",
+      "continue": "Endelea kutembea",
+      "pause": "Simamisha",
+      "finish": "Maliza",
+      "addCorner": "Weka pembe hapa",
+      "follow": "Nifuate",
+      "walking": "Anatembea",
+      "paused": "Amesimama",
+      "shared": "Inaonekana moja kwa moja ofisini",
+      "waiting": "Inasubiri GPS...",
+      "accuracy": "Usahihi wa GPS: ±{m} m",
+      "weak": "GPS dhaifu (±{m} m). Alama zinarukwa hadi iimarike; simama mahali wazi.",
+      "toStart": "Mita {m} kurudi mwanzo",
+      "keepOpen": "Acha skrini iwake na ukurasa huu wazi unapotembea, la sivyo alama zitakosekana.",
+      "errors": {
+        "insecure": "Mahali kunahitaji muunganisho salama (https).",
+        "permission": "Ruhusa ya mahali imekataliwa. Ruhusu mahali kwa tovuti hii kwenye mipangilio ya kivinjari, kisha jaribu tena.",
+        "unavailable": "Mahali hakupatikani kwenye kifaa hiki.",
+        "timeout": "Bado hakuna GPS. Nenda mahali wazi na ujaribu tena."
+      }
+    }
   },
   "import": {
     "description": "Kila safu hukaguliwa kwanza. Hakuna kinachohifadhiwa hadi safu zote ziwe sahihi.",
@@ -796,7 +832,21 @@
     "maintenanceTurnOff": "Zima",
     "maintenanceSavedOn": "Hali ya matengenezo imewashwa",
     "maintenanceSavedOff": "Hali ya matengenezo imezimwa",
-    "maintenanceMessageSaved": "Ujumbe umehifadhiwa"
+    "maintenanceMessageSaved": "Ujumbe umehifadhiwa",
+    "liveWalksTitle": "Upimaji wa mipaka moja kwa moja",
+    "liveWalksStateOn": "Imewashwa",
+    "liveWalksStateOff": "Imezimwa",
+    "liveWalksDescription": "Ikiwashwa, mstari ambao afisa ugani anatembea kuzunguka shamba, na mahali alipo, unaonekana kwenye ramani ya mashamba kwa wasimamizi wakati upimaji unaendelea.",
+    "liveWalksSwitch": "Onyesha upimaji wa mipaka moja kwa moja",
+    "liveWalksPrivacy": "Mahali hutumwa kila sekunde 10 wakati wa kutembea na hufutwa upimaji ukimalizika, au baada ya saa 12. Maafisa ugani huona upimaji wao tu.",
+    "liveWalksConfirmOnTitle": "Kuonyesha upimaji wa mipaka moja kwa moja?",
+    "liveWalksConfirmOnText": "Wasimamizi wanaoweza kuona ramani ya mashamba wataona mahali maafisa ugani walipo wanapopima mpaka. Wajulishe maafisa ugani kabla ya kuwasha.",
+    "liveWalksConfirmOffTitle": "Kuacha kuonyesha upimaji wa mipaka?",
+    "liveWalksConfirmOffText": "Upimaji hautaonekana tena kwenye ramani ya mashamba. Maafisa bado wanaweza kutembea na kuhifadhi mipaka.",
+    "liveWalksTurnOn": "Washa",
+    "liveWalksTurnOff": "Zima",
+    "liveWalksSavedOn": "Upimaji wa mipaka moja kwa moja umewashwa",
+    "liveWalksSavedOff": "Upimaji wa mipaka moja kwa moja umezimwa"
   },
   "surveys": {
     "description": "Dodoso ambazo maafisa ugani hujaza kwenye programu ya Android.",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { List, TriangleAlert } from "lucide-react";
@@ -16,6 +16,8 @@ import { FilterSelect } from "@/components/shared/data-table/filter-select";
 import { useListState } from "@/components/shared/data-table/use-list";
 import { usePeopleLandDialogs } from "@/components/farmers/use-people-land-dialogs";
 import type { FarmMapPoint } from "@/components/map/farm-map-view";
+import { useLiveWalks } from "@/components/map/use-live-walks";
+import { LiveWalksPanel } from "./live-walks-panel";
 import { useCan } from "@/components/providers/session-provider";
 import { useCropNames, useCrops, useOfficerOptions, useRegions } from "@/hooks/use-reference";
 import { farmsDataset } from "@/lib/datasets";
@@ -41,6 +43,8 @@ export function FarmMapPage() {
   const crops = useCrops();
   const officers = useOfficerOptions(canSeeOfficers);
   const { region, crop, officer } = state.filters;
+  const live = useLiveWalks();
+  const [focusWalk, setFocusWalk] = useState<{ id: string } | null>(null);
 
   const query = useQuery({
     queryKey: ["farm-map", region, crop, officer],
@@ -119,6 +123,7 @@ export function FarmMapPage() {
           <AlertDescription>{t("farmMap.limited", { shown: MAP_LIMIT, total: query.data.total })}</AlertDescription>
         </Alert>
       ) : null}
+      <LiveWalksPanel walks={live.walks} onShow={(id) => setFocusWalk({ id })} />
       {query.isError ? (
         <Alert variant="destructive">
           <TriangleAlert aria-hidden />
@@ -126,7 +131,7 @@ export function FarmMapPage() {
         </Alert>
       ) : null}
       <div className="min-h-0 flex-1">
-        <FarmMapView farms={farms} ariaLabel={t("nav.farmMap")} openLabel={t("farmMap.openFarm")} onOpenFarm={actions.viewFarm} />
+        <FarmMapView farms={farms} ariaLabel={t("nav.farmMap")} openLabel={t("farmMap.openFarm")} onOpenFarm={actions.viewFarm} walks={live.walks} focusWalk={focusWalk} />
       </div>
       <p className="text-xs text-muted-foreground">{t("farmMap.hint")}</p>
       {dialogs}

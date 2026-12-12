@@ -270,6 +270,7 @@ export function FarmFormSheet({
                   key={editorKey}
                   value={{ boundary, lat, lng }}
                   focus={null}
+                  farmerId={form.watch("farmer_id") || null}
                   onChange={(next) => {
                     form.setValue("boundary", next.boundary, { shouldDirty: true });
                     form.setValue("lat", next.lat, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });

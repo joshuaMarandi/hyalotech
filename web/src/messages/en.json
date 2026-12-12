@@ -501,7 +501,18 @@
     "shown": "{count, plural, one {# farm on map} other {# farms on map}}",
     "limited": "Showing the first {shown} of {total} farms. Narrow the filters to see the rest.",
     "openFarm": "Open farm",
-    "hint": "Click a cluster to zoom in. Boundaries appear from zoom level 12."
+    "hint": "Click a cluster to zoom in. Boundaries appear from zoom level 12.",
+    "live": {
+      "title": "Boundary walks in progress",
+      "walking": "Walking",
+      "paused": "Paused",
+      "unknownOfficer": "Field officer",
+      "noFarmer": "Farmer not chosen yet",
+      "points": "{count, plural, one {# point} other {# points}}",
+      "area": "{ha} ha",
+      "updated": "Updated {time}",
+      "show": "Show"
+    }
   },
   "map": {
     "editorLabel": "Farm boundary map",
@@ -516,7 +527,32 @@
     "pointFromBoundary": "Set point to boundary centre",
     "points": "{n, plural, one {# corner} other {# corners}}",
     "area": "Area: {ha} ha",
-    "vertex": "Corner {n}"
+    "vertex": "Corner {n}",
+    "walk": {
+      "mode": "Walk",
+      "hint": "Walk along the edge of the farm holding the phone. The line follows you; finish back at the start.",
+      "desktop": "Walking needs a phone or tablet with GPS, used outdoors. On a computer, draw the boundary by clicking its corners instead.",
+      "start": "Start walking",
+      "continue": "Continue walking",
+      "pause": "Pause",
+      "finish": "Finish",
+      "addCorner": "Add corner here",
+      "follow": "Follow me",
+      "walking": "Walking",
+      "paused": "Paused",
+      "shared": "Shared live with the office",
+      "waiting": "Waiting for GPS...",
+      "accuracy": "GPS accuracy: ±{m} m",
+      "weak": "Weak GPS (±{m} m). Points are skipped until it improves; stand in the open.",
+      "toStart": "{m} m back to the start",
+      "keepOpen": "Keep the screen on and this page open while walking, or points will be missed.",
+      "errors": {
+        "insecure": "Location needs a secure (https) connection.",
+        "permission": "Location was refused. Allow location for this site in the browser settings, then try again.",
+        "unavailable": "Location is not available on this device.",
+        "timeout": "No GPS fix yet. Move to an open place and try again."
+      }
+    }
   },
   "import": {
     "description": "Check every row first. Nothing is saved unless all rows are valid.",
@@ -796,7 +832,21 @@
     "maintenanceTurnOff": "Turn off",
     "maintenanceSavedOn": "Maintenance mode is on",
     "maintenanceSavedOff": "Maintenance mode is off",
-    "maintenanceMessageSaved": "Message saved"
+    "maintenanceMessageSaved": "Message saved",
+    "liveWalksTitle": "Live boundary walks",
+    "liveWalksStateOn": "On",
+    "liveWalksStateOff": "Off",
+    "liveWalksDescription": "When on, the line a field officer walks around a farm, and where they are, is shown on the farm map for supervisors while the walk is in progress.",
+    "liveWalksSwitch": "Share boundary walks live",
+    "liveWalksPrivacy": "Positions are sent every 10 seconds while walking and deleted when the walk ends, or after 12 hours. Field officers see only their own walk.",
+    "liveWalksConfirmOnTitle": "Share boundary walks live?",
+    "liveWalksConfirmOnText": "Supervisors who can see the farm map will see where field officers are while they walk a boundary. Tell field officers before you switch this on.",
+    "liveWalksConfirmOffTitle": "Stop sharing boundary walks?",
+    "liveWalksConfirmOffText": "Walks will no longer be shown on the farm map. Officers can still walk and save boundaries.",
+    "liveWalksTurnOn": "Turn on",
+    "liveWalksTurnOff": "Turn off",
+    "liveWalksSavedOn": "Live boundary walks are on",
+    "liveWalksSavedOff": "Live boundary walks are off"
   },
   "surveys": {
     "description": "Questionnaires that field officers fill in on the Android app.",

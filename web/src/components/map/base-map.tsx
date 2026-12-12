@@ -7,6 +7,11 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { TZ_BOUNDS } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 
+// MapLibre's worker draws every shape (GeoJSON) on the map. The bundler
+// does not ship it, so it is copied to public/vendor before dev and build
+// (scripts/copy-map-worker.mjs).
+maplibregl.setWorkerUrl(`/vendor/maplibre-gl-worker.mjs?v=${maplibregl.getVersion()}`);
+
 /** Free OpenStreetMap raster tiles. Attribution is required by the tile policy. */
 export const OSM_STYLE: StyleSpecification = {
   version: 8,

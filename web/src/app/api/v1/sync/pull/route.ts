@@ -3,7 +3,12 @@ import { apiError, getApiContext, maintenanceBlock } from "@/lib/api/context";
 import {
   PULL_OVERLAP_MS,
   SYNC_PROTOCOL_VERSION,
+  type PullActivity,
   type PullAssignment,
+  type PullExpense,
+  type PullHarvest,
+  type PullLearning,
+  type PullNews,
   type PullFarm,
   type PullFarmer,
   type PullLibraryEntry,
@@ -300,8 +305,71 @@ export async function GET(request: NextRequest) {
     }));
   }
 
+  // Farm records: activities, expenses and harvests of the last 400 days.
+  const recordsFrom = new Date(serverTime.getTime() - 400 * 86_400_000).toISOString().slice(0, 10);
+  let activitiesQ = db
+    .from("farm_activities")
+    .select("id, client_uuid, farm_id, farmer_id, activity_type, done_on, crop, product, quantity, unit, area_ha, labour_days, notes, calendar_entry_id, updated_at")
+    .is("deleted_at", null)
+    .gte("done_on", recordsFrom)
+    .order("updated_at")
+    .limit(LIMIT);
+  let expensesQ = db
+    .from("farm_expenses")
+    .select("id, client_uuid, farmer_id, farm_id, category, amount_tzs, spent_on, crop, season, description, updated_at")
+    .is("deleted_at", null)
+    .gte("spent_on", recordsFrom)
+    .order("updated_at")
+    .limit(LIMIT);
+  let harvestsQ = db
+    .from("harvests")
+    .select("id, client_uuid, farmer_id, farm_id, harvested_on, quantity, unit, crop, season, grade, updated_at")
+    .is("deleted_at", null)
+    .gte("harvested_on", recordsFrom)
+    .order("updated_at")
+    .limit(LIMIT);
+  if (since) {
+    activitiesQ = activitiesQ.gt("updated_at", since);
+    expensesQ = expensesQ.gt("updated_at", since);
+    harvestsQ = harvestsQ.gt("updated_at", since);
+  }
+  // News for this role (RLS filters audience and expiry) and published learning resources.
+  const learningChanged = async () => {
+    if (!since) return true;
+    const { count } = await db.from("learning_resources").select("updated_at", { count: "exact", head: true }).gt("updated_at", since);
+    return (count ?? 0) > 0;
+  };
+  const [activityRows, expenseRows, harvestRows, newsRows, learningRows] = await Promise.all([
+    activitiesQ,
+    expensesQ,
+    harvestsQ,
+    db
+      .from("news_posts")
+      .select("id, title_en, title_sw, body_en, body_sw, pinned, published_at")
+      .eq("published", true)
+      .is("deleted_at", null)
+      .order("pinned", { ascending: false })
+      .order("published_at", { ascending: false })
+      .limit(50),
+    learningChanged().then((changed) =>
+      changed
+        ? db
+            .from("learning_resources")
+            .select("id, kind, category, title_en, title_sw, summary_en, summary_sw, body_en, body_sw, video_url, crops, published_at")
+            .eq("published", true)
+            .is("deleted_at", null)
+            .order("published_at", { ascending: false })
+            .limit(500)
+        : null,
+    ),
+  ]);
+  for (const r of [activityRows, expenseRows, harvestRows, newsRows]) if (r.error) return apiError(500, "server_error", r.error.message);
+  if (learningRows?.error) return apiError(500, "server_error", learningRows.error.message);
+  for (const rows of [activityRows.data, expenseRows.data, harvestRows.data]) if ((rows?.length ?? 0) >= LIMIT) truncated = true;
+  const num = (v: number | string | null) => (v === null ? null : Number(v));
+
   // A truncated pull continues from the earliest last row among the full lists.
-  const cutoffs = [farmers.data, farms.data, sampleRows.data]
+  const cutoffs = [farmers.data, farms.data, sampleRows.data, activityRows.data, expenseRows.data, harvestRows.data]
     .filter((rows) => (rows?.length ?? 0) >= LIMIT)
     .map((rows) => rows!.at(-1)!.updated_at as string)
     .sort();
@@ -324,6 +392,16 @@ export async function GET(request: NextRequest) {
     recommendation_ids: (recIds.data ?? []).map((r) => r.id),
     scans,
     library,
+    activities: (activityRows.data ?? []).map((a) => ({
+      ...a,
+      quantity: num(a.quantity),
+      area_ha: num(a.area_ha),
+      labour_days: num(a.labour_days),
+    })) as PullActivity[],
+    expenses: (expenseRows.data ?? []).map((e) => ({ ...e, amount_tzs: Number(e.amount_tzs) })) as PullExpense[],
+    harvests: (harvestRows.data ?? []).map((h) => ({ ...h, quantity: Number(h.quantity) })) as PullHarvest[],
+    news: (newsRows.data ?? []) as PullNews[],
+    learning: learningRows ? ((learningRows.data ?? []) as PullLearning[]) : null,
   };
   return NextResponse.json(body);
 }

@@ -19,7 +19,17 @@ const definition = {
 
 /** In-memory store that behaves like the database for the cases tested. */
 function memoryStore(opts: { forbidUpdates?: boolean } = {}) {
-  const tables: Record<StoreTable, StoredRow[]> = { farmers: [], farm_plots: [], farm_photos: [], survey_responses: [], soil_samples: [], pest_scans: [] };
+  const tables: Record<StoreTable, StoredRow[]> = {
+    farmers: [],
+    farm_plots: [],
+    farm_photos: [],
+    survey_responses: [],
+    soil_samples: [],
+    pest_scans: [],
+    farm_activities: [],
+    farm_expenses: [],
+    harvests: [],
+  };
   let seq = 0;
   const uuid = () => `00000000-0000-4000-8000-${String(++seq).padStart(12, "0")}`;
   const statusCalls: string[] = [];
@@ -272,4 +282,43 @@ test("calendar ticks go through set_calendar_done", async () => {
   ]);
   assert.equal(results[0].status, "applied");
   assert.deepEqual(statusCalls, [`${R1}:done`]);
+});
+
+test("activities, expenses and harvests recorded offline sync once, after their farm", async () => {
+  const { store, tables } = memoryStore();
+  const A1 = "66666666-6666-4666-8666-666666666666";
+  const E1 = "77777777-7777-4777-8777-777777777777";
+  const H1 = "88888888-8888-4888-8888-888888888888";
+  const items: PushItem[] = [
+    farmer(),
+    { item_id: "i2", client_ts: ts, table: "farm_plots", op: "insert", client_uuid: P1, payload: { farmer: { client_uuid: F1 }, size_ha: 1.5 } },
+    { item_id: "i3", client_ts: ts, table: "farm_activities", op: "insert", client_uuid: A1, payload: { farm: { client_uuid: P1 }, activity_type: "weeding", done_on: "2026-12-04", labour_days: 2 } },
+    { item_id: "i4", client_ts: ts, table: "farm_expenses", op: "insert", client_uuid: E1, payload: { farm: { client_uuid: P1 }, category: "labour", amount_tzs: 30000, spent_on: "2026-12-04" } },
+    { item_id: "i5", client_ts: ts, table: "harvests", op: "insert", client_uuid: H1, payload: { farm: { client_uuid: P1 }, harvested_on: "2026-12-04", quantity: 12, unit: "bags" } },
+  ];
+  const { results } = await processPush(store, items);
+  assert.deepEqual(results.map((r) => r.status), ["applied", "applied", "applied", "applied", "applied"]);
+  const farmId = tables.farm_plots[0].id;
+  assert.equal(tables.farm_activities[0].farm_id, farmId);
+  assert.equal(tables.farm_expenses[0].farm_id, farmId);
+  assert.equal(tables.farm_expenses[0].farmer_id, undefined);
+  assert.equal(tables.harvests[0].farm_id, farmId);
+
+  const again = await processPush(store, items.slice(2));
+  assert.deepEqual(again.results.map((r) => r.status), ["duplicate", "duplicate", "duplicate"]);
+  assert.equal(tables.farm_activities.length, 1);
+});
+
+test("a farm record waits for a farm that has not synced, and bad values come back per field", async () => {
+  const { store } = memoryStore();
+  const { results } = await processPush(store, [
+    { item_id: "i1", client_ts: ts, table: "farm_activities", op: "insert", client_uuid: R1, payload: { farm: { client_uuid: P1 }, activity_type: "weeding", done_on: "2026-12-04" } },
+    { item_id: "i2", client_ts: ts, table: "farm_activities", op: "insert", client_uuid: F1, payload: { farm: { id: P1 }, activity_type: "fertilizer", done_on: "2026-12-04", quantity: 50 } },
+    { item_id: "i3", client_ts: ts, table: "farm_expenses", op: "insert", client_uuid: P1, payload: { category: "seed", amount_tzs: 1000, spent_on: "2026-12-04" } },
+  ]);
+  assert.equal(results[0].reject?.code, "parent_pending");
+  assert.equal(results[1].reject?.code, "validation");
+  assert.ok(results[1].reject?.fields?.unit);
+  assert.equal(results[2].reject?.code, "validation");
+  assert.ok(results[2].reject?.fields?.farmer);
 });

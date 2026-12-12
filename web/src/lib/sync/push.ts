@@ -7,7 +7,16 @@ import { z } from "zod";
 import { allQuestions, isMedia, parseDefinition, validateAnswers, type Answers } from "../survey/logic.ts";
 import type { PushItem, PushResult, Ref, RejectCode } from "./contract.ts";
 
-export type StoreTable = "farmers" | "farm_plots" | "farm_photos" | "survey_responses" | "soil_samples" | "pest_scans";
+export type StoreTable =
+  | "farmers"
+  | "farm_plots"
+  | "farm_photos"
+  | "survey_responses"
+  | "soil_samples"
+  | "pest_scans"
+  | "farm_activities"
+  | "farm_expenses"
+  | "harvests";
 
 export type StoredRow = { id: string; code?: string | null; updated_at?: string | null; [key: string]: unknown };
 
@@ -107,6 +116,52 @@ const pestScan = z.object({
   lng,
   notes,
   has_photo: z.boolean(),
+});
+
+const cropCode = z.string().regex(/^[a-z_]+$/).nullable().optional();
+const season = z.string().trim().max(20).nullable().optional();
+
+const activity = z
+  .object({
+    farm: ref,
+    activity_type: z.enum(["land_preparation", "planting", "weeding", "fertilizer", "foliar", "spraying", "irrigation", "harvesting", "other"]),
+    done_on: isoDate,
+    crop: cropCode,
+    recommendation_id: id.nullable().optional(),
+    calendar_entry_id: id.nullable().optional(),
+    product: z.string().trim().max(200).nullable().optional(),
+    quantity: z.number().min(0).lt(1e9).nullable().optional(),
+    unit: z.enum(["kg", "g", "l", "ml", "bags", "other"]).nullable().optional(),
+    area_ha: z.number().positive().lt(100000).nullable().optional(),
+    labour_days: z.number().min(0).max(9999).nullable().optional(),
+    notes,
+  })
+  .refine((a) => a.quantity == null || a.unit, { path: ["unit"], message: "required" })
+  .refine((a) => !a.calendar_entry_id || a.recommendation_id, { path: ["recommendation_id"], message: "required" });
+
+const expense = z
+  .object({
+    farmer: ref.nullable().optional(),
+    farm: ref.nullable().optional(),
+    category: z.enum(["seed", "fertilizer", "pesticide", "labour", "irrigation", "transport", "equipment", "land", "storage", "other"]),
+    amount_tzs: z.number().positive().lt(1e12),
+    spent_on: isoDate,
+    crop: cropCode,
+    season,
+    description: z.string().trim().max(200).nullable().optional(),
+    notes,
+  })
+  .refine((e) => e.farm || e.farmer, { path: ["farmer"], message: "required" });
+
+const harvest = z.object({
+  farm: ref,
+  harvested_on: isoDate,
+  quantity: z.number().positive().lt(1e9),
+  unit: z.enum(["kg", "bags", "tonnes", "crates", "bunches", "pieces", "litres"]),
+  crop: cropCode,
+  season,
+  grade: z.string().trim().max(40).nullable().optional(),
+  notes,
 });
 
 const responseFields = {
@@ -401,6 +456,33 @@ export async function processPush(store: SyncStore, items: PushItem[]): Promise<
             const error = await store.setCalendarDone(it.target.id, it.done, at);
             if (error) throw rejectFromStore(error);
             return { item_id: it.item_id, status: "applied", server_id: it.target.id };
+          }
+          case "farm_activities:insert": {
+            const it = item as Extract<PushItem, { table: "farm_activities"; op: "insert" }>;
+            const p = parse(activity, it.payload);
+            const farmId = await resolve("farm_plots", p.farm);
+            const { row, duplicate } = await insertOnce("farm_activities", it.client_uuid, dropUndefined({ ...omit(p, "farm"), farm_id: farmId }));
+            return { item_id: it.item_id, status: duplicate ? "duplicate" : "applied", server_id: row.id };
+          }
+          case "farm_expenses:insert": {
+            const it = item as Extract<PushItem, { table: "farm_expenses"; op: "insert" }>;
+            const p = parse(expense, it.payload);
+            const farmId = await resolve("farm_plots", p.farm);
+            // With a farm, the database takes the farmer from it.
+            const farmerId = farmId ? undefined : await resolve("farmers", p.farmer);
+            const { row, duplicate } = await insertOnce(
+              "farm_expenses",
+              it.client_uuid,
+              dropUndefined({ ...omit(p, "farm", "farmer"), farm_id: farmId, farmer_id: farmerId }),
+            );
+            return { item_id: it.item_id, status: duplicate ? "duplicate" : "applied", server_id: row.id };
+          }
+          case "harvests:insert": {
+            const it = item as Extract<PushItem, { table: "harvests"; op: "insert" }>;
+            const p = parse(harvest, it.payload);
+            const farmId = await resolve("farm_plots", p.farm);
+            const { row, duplicate } = await insertOnce("harvests", it.client_uuid, dropUndefined({ ...omit(p, "farm"), farm_id: farmId }));
+            return { item_id: it.item_id, status: duplicate ? "duplicate" : "applied", server_id: row.id };
           }
           default:
             throw new Reject("validation", `Unsupported item ${item.table}:${item.op}`);

@@ -95,6 +95,49 @@ export type PestScanPayload = {
   has_photo: boolean;
 };
 
+export type ActivityPayload = {
+  farm: Ref;
+  activity_type: "land_preparation" | "planting" | "weeding" | "fertilizer" | "foliar" | "spraying" | "irrigation" | "harvesting" | "other";
+  /** YYYY-MM-DD */
+  done_on: string;
+  crop?: string | null;
+  recommendation_id?: string | null;
+  /** Logging against a plan task marks the task done */
+  calendar_entry_id?: string | null;
+  product?: string | null;
+  quantity?: number | null;
+  unit?: "kg" | "g" | "l" | "ml" | "bags" | "other" | null;
+  area_ha?: number | null;
+  labour_days?: number | null;
+  notes?: string | null;
+};
+
+export type ExpensePayload = {
+  /** The farmer is taken from the farm when there is one */
+  farmer?: Ref | null;
+  farm?: Ref | null;
+  category: "seed" | "fertilizer" | "pesticide" | "labour" | "irrigation" | "transport" | "equipment" | "land" | "storage" | "other";
+  amount_tzs: number;
+  /** YYYY-MM-DD */
+  spent_on: string;
+  crop?: string | null;
+  season?: string | null;
+  description?: string | null;
+  notes?: string | null;
+};
+
+export type HarvestPayload = {
+  farm: Ref;
+  /** YYYY-MM-DD */
+  harvested_on: string;
+  quantity: number;
+  unit: "kg" | "bags" | "tonnes" | "crates" | "bunches" | "pieces" | "litres";
+  crop?: string | null;
+  season?: string | null;
+  grade?: string | null;
+  notes?: string | null;
+};
+
 type Base = {
   /** Unique per outbox entry; echoed back in the result */
   item_id: string;
@@ -112,7 +155,10 @@ export type PushItem =
   | (Base & { table: "survey_assignments"; op: "status"; target: { id: string }; status: "in_progress" | "completed" })
   | (Base & { table: "soil_samples"; op: "insert"; client_uuid: string; payload: SoilSamplePayload })
   | (Base & { table: "pest_scans"; op: "insert"; client_uuid: string; payload: PestScanPayload })
-  | (Base & { table: "application_calendar"; op: "done"; target: { id: string }; done: boolean; done_at?: string | null });
+  | (Base & { table: "application_calendar"; op: "done"; target: { id: string }; done: boolean; done_at?: string | null })
+  | (Base & { table: "farm_activities"; op: "insert"; client_uuid: string; payload: ActivityPayload })
+  | (Base & { table: "farm_expenses"; op: "insert"; client_uuid: string; payload: ExpensePayload })
+  | (Base & { table: "harvests"; op: "insert"; client_uuid: string; payload: HarvestPayload });
 
 export type PushTable = PushItem["table"];
 
@@ -265,6 +311,77 @@ export type PullScan = {
   updated_at: string;
 };
 
+export type PullActivity = {
+  id: string;
+  client_uuid: string | null;
+  farm_id: string;
+  farmer_id: string;
+  activity_type: string;
+  done_on: string;
+  crop: string | null;
+  product: string | null;
+  quantity: number | null;
+  unit: string | null;
+  area_ha: number | null;
+  labour_days: number | null;
+  notes: string | null;
+  calendar_entry_id: string | null;
+  updated_at: string;
+};
+
+export type PullExpense = {
+  id: string;
+  client_uuid: string | null;
+  farmer_id: string;
+  farm_id: string | null;
+  category: string;
+  amount_tzs: number;
+  spent_on: string;
+  crop: string | null;
+  season: string | null;
+  description: string | null;
+  updated_at: string;
+};
+
+export type PullHarvest = {
+  id: string;
+  client_uuid: string | null;
+  farmer_id: string;
+  farm_id: string;
+  harvested_on: string;
+  quantity: number;
+  unit: string;
+  crop: string | null;
+  season: string | null;
+  grade: string | null;
+  updated_at: string;
+};
+
+export type PullNews = {
+  id: string;
+  title_en: string;
+  title_sw: string | null;
+  body_en: string;
+  body_sw: string | null;
+  pinned: boolean;
+  published_at: string | null;
+};
+
+export type PullLearning = {
+  id: string;
+  kind: string;
+  category: string;
+  title_en: string;
+  title_sw: string | null;
+  summary_en: string | null;
+  summary_sw: string | null;
+  body_en: string | null;
+  body_sw: string | null;
+  video_url: string | null;
+  crops: string[];
+  published_at: string | null;
+};
+
 export type PullLibraryEntry = {
   code: string;
   kind: string;
@@ -315,6 +432,17 @@ export type PullPayload = {
   scans: PullScan[];
   /** Pest library in full when it changed, otherwise null */
   library: PullLibraryEntry[] | null;
+  /**
+   * Farm records of the last 400 days changed since the last pull. A full
+   * pull sends them all, so the phone drops synced copies not in it.
+   */
+  activities: PullActivity[];
+  expenses: PullExpense[];
+  harvests: PullHarvest[];
+  /** Current news for the user's role, in full (the phone replaces its copy) */
+  news: PullNews[];
+  /** Published learning resources in full when any changed, otherwise null */
+  learning: PullLearning[] | null;
 };
 
 /** Outbox order: parents before children, then responses, then status changes. */
@@ -324,6 +452,9 @@ export const PUSH_TABLE_ORDER: PushTable[] = [
   "farm_photos",
   "soil_samples",
   "pest_scans",
+  "farm_activities",
+  "farm_expenses",
+  "harvests",
   "survey_responses",
   "survey_assignments",
   "application_calendar",

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { apiError, getApiContext, maintenanceBlock } from "@/lib/api/context";
-import { MAX_PUSH_ITEMS, SYNC_PROTOCOL_VERSION, type PushItem, type PushResponse } from "@/lib/sync/contract";
+import { MAX_PUSH_ITEMS, PUSH_TABLE_ORDER, SYNC_PROTOCOL_VERSION, type PushItem, type PushResponse } from "@/lib/sync/contract";
 import { processPush } from "@/lib/sync/push";
 import { supabaseStore } from "@/lib/sync/supabase-store";
 
@@ -17,8 +17,9 @@ const envelope = z.object({
         .object({
           item_id: z.string().min(1).max(64),
           client_ts: z.string().max(40),
-          table: z.enum(["farmers", "farm_plots", "farm_photos", "survey_responses", "survey_assignments"]),
-          op: z.enum(["insert", "update", "status"]),
+          // Every table the contract knows; an unknown one would refuse the whole batch.
+          table: z.enum(PUSH_TABLE_ORDER as [PushItem["table"], ...PushItem["table"][]]),
+          op: z.enum(["insert", "update", "status", "done"]),
         })
         .passthrough(),
     )

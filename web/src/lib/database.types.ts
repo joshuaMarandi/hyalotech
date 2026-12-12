@@ -619,6 +619,48 @@ export type Database = {
           { foreignKeyName: "labs_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
         ];
       };
+      live_walks: {
+        Row: {
+          id: string;
+          officer_id: string;
+          farmer_id: string | null;
+          points: Json;
+          lat: number | null;
+          lng: number | null;
+          accuracy_m: number | null;
+          status: string;
+          started_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          officer_id?: string;
+          farmer_id?: string | null;
+          points?: Json;
+          lat?: number | null;
+          lng?: number | null;
+          accuracy_m?: number | null;
+          status?: string;
+          started_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          officer_id?: string;
+          farmer_id?: string | null;
+          points?: Json;
+          lat?: number | null;
+          lng?: number | null;
+          accuracy_m?: number | null;
+          status?: string;
+          started_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "live_walks_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "live_walks_officer_id_fkey"; columns: ["officer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
       officer_assignments: {
         Row: {
           id: string;
@@ -1804,6 +1846,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      live_walks_list: {
+        Row: {
+          id: string | null;
+          officer_id: string | null;
+          officer_name: string | null;
+          farmer_id: string | null;
+          farmer_name: string | null;
+          farmer_code: string | null;
+          points: Json | null;
+          lat: number | null;
+          lng: number | null;
+          accuracy_m: number | null;
+          status: string | null;
+          started_at: string | null;
+          updated_at: string | null;
+        };
+        Relationships: [];
+      };
       pest_scans_list: {
         Row: {
           id: string | null;
@@ -2044,6 +2104,10 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_lab_member: { Args: { p_lab_id: number | null }; Returns: boolean };
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      live_walk_end: { Args: { p_id: string | null }; Returns: undefined };
+      live_walk_officer_name: { Args: { p_officer: string | null }; Returns: string };
+      live_walk_push: { Args: { p_id: string | null; p_points: Json | null; p_lat?: number | null; p_lng?: number | null; p_accuracy?: number | null; p_status?: string | null; p_farmer_id?: string | null }; Returns: boolean };
+      live_walks_enabled: { Args: Record<PropertyKey, never>; Returns: boolean };
       maintenance_status: { Args: Record<PropertyKey, never>; Returns: Json };
       move_sample: { Args: { p_sample_id: string | null; p_to: string | null; p_note?: string | null; p_lab_id?: number | null }; Returns: Database["public"]["Tables"]["soil_samples"]["Row"] };
       my_permissions: { Args: Record<PropertyKey, never>; Returns: { module: string | null; submodule: string | null; action: string | null; scope: string | null }[] };

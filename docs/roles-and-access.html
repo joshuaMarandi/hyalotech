@@ -117,7 +117,7 @@
     <div class="cards" id="summary" style="margin-top:20px"></div>
   </section>
 </main>
-<footer class="wrap">Source: the default permissions in the database setup (supabase/migrations/0006, 0010, 0016) and the sidebar in web/src/lib/navigation.ts. Modules marked “Later phase” show “This module is not available yet” until that phase is built.</footer>
+<footer class="wrap">Source: the default permissions in the database setup (supabase/migrations/0006, 0010, 0016, 0023) and the sidebar in web/src/lib/navigation.ts.</footer>
 
 <script>
 const ACT = { V: "View", C: "Create", E: "Edit", D: "Delete", A: "Approve", X: "Export" };
@@ -158,23 +158,23 @@ const ROLES = [
     perms: everything("VCEDAX", "all"),
     notes: ["Can change the permissions of the operational roles only where Super Admin allows it.", "Cannot change the Admin role, system settings or maintenance mode."] },
   { key: "agronomist", name: "Agronomist", desc: "Reviews soil results, survey data and pest scans, and approves recommendations.",
-    perms: { dashboard: ["V", "all"], farmers: ["VX", "all"], farms: ["VX", "all"], farm_map: ["V", "all"], survey_responses: ["VAX", "all"], soil_samples: ["VEX", "all"], soil_results: ["VEAX", "all"], soil_reports: ["VX", "all"], crop_requirements: ["VCEDAX", "all"], recommendations: ["VCEDAX", "all"], pest_library: ["VCEDAX", "all"], pesticides: ["VCEDAX", "all"], pest_scans: ["VEA", "all"], learning_resources: ["VCE", "all"], support_tickets: ["VE", "all"], reports: ["VCX", "all"] },
+    perms: { news: ["V", "all"], dashboard: ["V", "all"], farmers: ["VX", "all"], farms: ["VX", "all"], farm_map: ["V", "all"], survey_responses: ["VAX", "all"], soil_samples: ["VEX", "all"], soil_results: ["VEAX", "all"], soil_reports: ["VX", "all"], crop_requirements: ["VCEDAX", "all"], recommendations: ["VCEDAX", "all"], pest_library: ["VCEDAX", "all"], pesticides: ["VCEDAX", "all"], pest_scans: ["VEA", "all"], learning_resources: ["VCE", "all"], support_tickets: ["VE", "all"], reports: ["VCX", "all"] },
     notes: ["Approves or sends back survey responses.", "Confirms or corrects pest scan diagnoses."] },
   { key: "lab_technician", name: "Lab Technician", desc: "Receives soil samples and enters laboratory results.",
-    perms: { dashboard: ["V", "all"], soil_samples: ["VE", "assigned"], soil_results: ["VCEX", "assigned"] },
+    perms: { news: ["V", "all"], support_tickets: ["VC", "own"], dashboard: ["V", "all"], soil_samples: ["VE", "assigned"], soil_results: ["VCEX", "assigned"] },
     notes: ["“Assigned” here means samples sent to their own laboratory."] },
   { key: "field_officer", name: "Field Officer", desc: "Registers farmers and farms, fills surveys and collects samples, mostly on the Android app.",
-    perms: { dashboard: ["V", "all"], farmers: ["VCE", "assigned"], farms: ["VCE", "assigned"], farm_map: ["V", "assigned"], surveys: ["V", "all"], survey_assignments: ["V", "own"], survey_responses: ["VCE", "own"], soil_samples: ["VC", "assigned"], pest_scans: ["VC", "assigned"], farm_activities: ["VCE", "assigned"], learning_resources: ["V", "all"] },
+    perms: { news: ["V", "all"], support_tickets: ["VC", "own"], dashboard: ["V", "all"], farmers: ["VCE", "assigned"], farms: ["VCE", "assigned"], farm_map: ["V", "assigned"], surveys: ["V", "all"], survey_assignments: ["V", "own"], survey_responses: ["VCE", "own"], soil_samples: ["VC", "assigned"], pest_scans: ["VC", "assigned"], farm_activities: ["VCE", "assigned"], learning_resources: ["V", "all"] },
     notes: ["Works offline on the Android app; work is sent when a connection returns.", "“Assigned” means the farmers given to this officer."] },
   { key: "farmer", name: "Farmer", desc: "Sees their own farms, soil reports and recommendations.",
     perms: { dashboard: ["V", "all"], farmers: ["VE", "own"], farms: ["VCE", "own"], soil_reports: ["V", "own"], recommendations: ["V", "own"], pest_scans: ["VC", "own"], farm_activities: ["VCED", "own"], irrigation: ["VCED", "own"], finance: ["VCED", "own"], expenses: ["VCED", "own"], harvests: ["VCED", "own"], loans: ["VCED", "own"], orders: ["VC", "own"], support_tickets: ["VC", "own"], agro_dealers: ["V", "all"], dealer_products: ["V", "all"], price_references: ["V", "all"], financial_providers: ["V", "all"], learning_resources: ["V", "all"], news: ["V", "all"], trainings: ["V", "all"] },
     notes: ["Sees recommendations only after an agronomist approves them."] },
   { key: "agro_dealer", name: "Agro-dealer", desc: "Manages their own shop, products and orders.",
-    perms: { dashboard: ["V", "all"], agro_dealers: ["VE", "own"], dealer_products: ["VCEDAX", "own"], orders: ["VEX", "own"], learning_resources: ["V", "all"], trainings: ["V", "all"] }, notes: [] },
+    perms: { news: ["V", "all"], support_tickets: ["VC", "own"], dashboard: ["V", "all"], agro_dealers: ["VE", "own"], dealer_products: ["VCEDAX", "own"], orders: ["VEX", "own"], learning_resources: ["V", "all"], trainings: ["V", "all"] }, notes: [] },
   { key: "service_provider", name: "Service Provider", desc: "Irrigation service provider: their jobs and schedules.",
-    perms: { dashboard: ["V", "all"], irrigation: ["VE", "own"] }, notes: [] },
+    perms: { news: ["V", "all"], support_tickets: ["VC", "own"], dashboard: ["V", "all"], irrigation: ["VE", "own"] }, notes: [] },
   { key: "financial_provider", name: "Financial Service Provider", desc: "Sees farmer summaries that farmers agreed to share.",
-    perms: { dashboard: ["V", "all"], financial_providers: ["VE", "own"], farmers: ["V", "assigned"] },
+    perms: { news: ["V", "all"], support_tickets: ["VC", "own"], dashboard: ["V", "all"], financial_providers: ["VE", "own"], farmers: ["V", "assigned"] },
     notes: ["“Assigned” here means farmers who gave consent to this institution."] },
   { key: "management_viewer", name: "Management Viewer", desc: "Read-only dashboards and reports for management.",
     perms: everything("VX", "all", ADMIN_AREA), notes: ["Can look and export, never change anything.", "No access to Administration."] },
@@ -184,10 +184,10 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, attrs = {}, html = "") => Object.assign(document.createElement(tag), attrs, html ? { innerHTML: html } : {});
 const badge = (scope) => `<span class="badge" style="background:${SCOPE[scope][1]}">${SCOPE[scope][0]}</span>`;
 const acts = (s) => `<div class="acts">${[...s].map((a) => `<span class="act">${ACT[a]}</span>`).join("")}</div>`;
-const soon = (phase) => (phase > 4 ? `<span class="soon">Later phase</span>` : "");
+const soon = () => "";
 
 $("legend").innerHTML = `<b>Which records:</b>` + Object.values(SCOPE).map(([l, c]) => `<span class="scope"><span class="dot" style="background:${c}"></span>${l}</span>`).join("") +
-  `<span style="margin-left:auto"><span class="soon" style="border-color:#c6cde0;color:#5b6478">Later phase</span> built in phase 5 or 6</span>`;
+  "";
 
 let current = ROLES[0];
 const rolesBar = $("roles");
@@ -257,9 +257,8 @@ function showMatrix() {
 function showSummary() {
   $("summary").innerHTML = ROLES.map((r) => {
     const mods = MODULES.filter((m) => r.perms[m.mod]);
-    const now = mods.filter((m) => m.phase <= 4);
     const groups = [...new Set(mods.map((m) => m.group))];
-    return `<div class="card pad"><h4>${r.name}</h4><div class="count">${now.length} modules available now, ${mods.length - now.length} in later phases</div>
+    return `<div class="card pad"><h4>${r.name}</h4><div class="count">${mods.length} modules</div>
       <p class="muted" style="margin:8px 0">${r.desc}</p>
       <div class="acts">${groups.map((g) => `<span class="act">${g}</span>`).join("")}</div></div>`;
   }).join("");

@@ -243,7 +243,8 @@
     "photos": "Photos",
     "noPhotos": "No photos taken on this phone.",
     "addPhoto": "Take photo",
-    "photosAfterSave": "Save the farm first, then add photos."
+    "photosAfterSave": "Save the farm first, then add photos.",
+    "sharedLive": "Shared live with the office"
   },
   "location": {
     "permission": "Location permission is needed. Allow it in the phone settings.",

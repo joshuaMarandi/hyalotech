@@ -243,7 +243,8 @@
     "photos": "Picha",
     "noPhotos": "Hakuna picha zilizopigwa kwenye simu hii.",
     "addPhoto": "Piga picha",
-    "photosAfterSave": "Hifadhi shamba kwanza, kisha ongeza picha."
+    "photosAfterSave": "Hifadhi shamba kwanza, kisha ongeza picha.",
+    "sharedLive": "Inaonekana moja kwa moja ofisini"
   },
   "location": {
     "permission": "Ruhusa ya mahali inahitajika. Iruhusu kwenye mipangilio ya simu.",

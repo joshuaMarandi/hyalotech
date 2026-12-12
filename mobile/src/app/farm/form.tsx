@@ -10,7 +10,8 @@ import { formatHa } from "@/lib/format";
 import { fromPolygon, inTanzania, polygonAreaHa, toPolygon } from "@/lib/geo";
 import { capturePoint, useBoundaryWalk, type Point } from "@/lib/location";
 import { takePhoto } from "@/lib/media";
-import { addFarmPhoto, getFarm, getReference, saveFarm, useLocal } from "@/lib/repo";
+import { addFarmPhoto, getFarm, getFarmer, getReference, saveFarm, useLocal } from "@/lib/repo";
+import { useSync } from "@/lib/sync-provider";
 import { errorText, farmFormSchema, type FarmForm } from "@/lib/validation";
 import { colors, radius } from "@/theme";
 
@@ -26,7 +27,10 @@ export default function FarmFormScreen() {
   );
   const [pointBusy, setPointBusy] = useState(false);
   const [locError, setLocError] = useState<string | null>(null);
-  const walk = useBoundaryWalk(fromPolygon(initial?.boundary));
+  const { online } = useSync();
+  // Server id of the farmer, once synced; shown to the office during a live walk.
+  const [farmerId] = useState(() => getFarmer(farmer)?.id || null);
+  const walk = useBoundaryWalk(fromPolygon(initial?.boundary), { online, farmerId });
   const [confirmClear, setConfirmClear] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
 
@@ -47,7 +51,7 @@ export default function FarmFormScreen() {
 
   const submit = handleSubmit((v) => {
     if (outside) return;
-    walk.stop();
+    walk.end();
     const saved = saveFarm(
       {
         name: v.name.trim() || null,
@@ -154,7 +158,7 @@ export default function FarmFormScreen() {
         <T variant="caption" color={colors.mutedForeground}>
           {t("farms.boundaryHint")}
         </T>
-        <BoundaryPreview points={walk.points} />
+        <BoundaryPreview points={walk.points} position={walk.walking ? walk.position : null} walking={walk.walking} />
         <Row style={{ flexWrap: "wrap" }}>
           <T variant="caption" color={colors.mutedForeground}>
             {t("farms.points", { count: walk.points.length })}
@@ -162,6 +166,11 @@ export default function FarmFormScreen() {
           {areaHa > 0 ? (
             <T variant="caption" weight="semibold">
               {t("farms.mappedArea", { area: formatHa(areaHa) })}
+            </T>
+          ) : null}
+          {walk.shared ? (
+            <T variant="caption" color={colors.mutedForeground}>
+              {t("farms.sharedLive")}
             </T>
           ) : null}
           {walk.walking && walk.accuracy != null ? (
@@ -233,7 +242,7 @@ export default function FarmFormScreen() {
         destructive
         onCancel={() => setConfirmClear(false)}
         onConfirm={() => {
-          walk.stop();
+          walk.end();
           walk.reset();
           setConfirmClear(false);
         }}

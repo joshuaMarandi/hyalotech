@@ -482,3 +482,36 @@ export const labSchema = z.object({
 });
 
 export type LabInput = z.infer<typeof labSchema>;
+
+// Phase 5: farm activity log (FR-FIN-01, FR-FIN-02) -------------------------
+export const ACTIVITY_TYPES = [
+  "land_preparation", "planting", "weeding", "fertilizer", "foliar", "spraying", "irrigation", "harvesting", "other",
+] as const;
+export type ActivityType = (typeof ACTIVITY_TYPES)[number];
+/** Activity types that record an input product and quantity. */
+export const INPUT_ACTIVITIES: readonly ActivityType[] = ["fertilizer", "foliar", "spraying", "planting"];
+/** Activity types that can be linked to the farm's approved fertilizer plan. */
+export const PLAN_ACTIVITIES: readonly ActivityType[] = ["fertilizer", "foliar"];
+export const ACTIVITY_UNITS = ["kg", "g", "l", "ml", "bags", "other"] as const;
+export type ActivityUnit = (typeof ACTIVITY_UNITS)[number];
+
+export const activitySchema = z
+  .object({
+    farm_id: z.string().uuid(msg("required")),
+    activity_type: z.enum(ACTIVITY_TYPES, msg("required")),
+    done_on: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, msg("date"))
+      .refine((d) => d <= new Date(Date.now() + 86_400_000).toISOString().slice(0, 10), msg("notFuture")),
+    recommendation_id: z.string(),
+    calendar_entry_id: z.string(),
+    product: z.string().trim().max(200, msg("maxLength", { max: 200 })),
+    quantity: boundedNumber(0, 1_000_000),
+    unit: z.string(),
+    area_ha: boundedNumber(0.0001, 100_000),
+    labour_days: boundedNumber(0, 10_000),
+    notes: z.string().trim().max(1000, msg("maxLength", { max: 1000 })),
+  })
+  .refine((d) => d.quantity === "" || d.unit !== "", { path: ["unit"], message: msg("required") });
+
+export type ActivityInput = z.infer<typeof activitySchema>;

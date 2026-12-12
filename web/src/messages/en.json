@@ -37,7 +37,8 @@
     "no": "No",
     "confirm": "Confirm",
     "updatedAt": "Updated",
-    "error": "Something went wrong. Try again."
+    "error": "Something went wrong. Try again.",
+    "remove": "Remove"
   },
   "nav": {
     "groups": {
@@ -334,7 +335,8 @@
     "between": "Use a value from {min} to {max}.",
     "thresholdOrder": "Keep deficient below the optimal minimum, and the minimum below the maximum.",
     "compositionRequired": "Give at least one nutrient percentage.",
-    "codeSlug": "Use 2 to 60 lowercase letters, numbers or underscores."
+    "codeSlug": "Use 2 to 60 lowercase letters, numbers or underscores.",
+    "notFuture": "The date cannot be in the future."
   },
   "table": {
     "search": "Search",
@@ -1874,5 +1876,80 @@
     "banner": "Maintenance mode is on. Only Super Admins can use the system and the Android app cannot sync.",
     "manage": "Manage",
     "adminSignIn": "Administrator sign-in"
+  },
+  "activities": {
+    "description": "Work done on farms: planting, weeding, spraying, applications and harvests.",
+    "count": "{count, plural, one {# activity} other {# activities}}",
+    "add": "Log activity",
+    "addTitle": "Log an activity",
+    "editTitle": "Edit activity",
+    "formDescription": "Record what was done on the farm and when. Fertilizer and foliar applications can be linked to the approved plan.",
+    "searchPlaceholder": "Search farmer, farm, product or notes",
+    "emptyTitle": "No activities yet",
+    "emptyDescription": "Log planting, weeding, spraying, applications and harvests as they happen.",
+    "created": "Activity logged",
+    "updated": "Activity updated",
+    "archived": "Activity archived",
+    "archiveTitle": "Archive this activity?",
+    "archiveText": "It is hidden from lists and totals. An administrator can still see it.",
+    "chooseFarm": "Choose a farm",
+    "chooseFarmerFirst": "Choose the farmer first",
+    "noPlan": "Not linked to a plan",
+    "noApprovedPlan": "This farm has no approved fertilizer plan.",
+    "planHint": "Link the application to the farm's approved plan.",
+    "noTask": "No calendar task",
+    "taskHint": "Choosing a task marks it done in the farmer's calendar.",
+    "noUnit": "No unit",
+    "linkedToPlan": "Linked to a plan",
+    "notLinked": "Not linked",
+    "addPhotos": "Add photos",
+    "photosHint": "Up to {max} photos at a time, JPEG, PNG or WebP.",
+    "photoFailed": "The activity was saved, but a photo could not be uploaded.",
+    "photoDeleted": "Photo deleted",
+    "photoAlt": "Activity photo",
+    "deletePhoto": "Delete photo",
+    "deletePhotoTitle": "Delete this photo?",
+    "deletePhotoText": "The photo is removed from the activity for good.",
+    "productPlaceholder": {
+      "seed": "Seed variety, for example DK 8031",
+      "input": "Product, for example Urea 46% N"
+    },
+    "fields": {
+      "doneOn": "Date",
+      "type": "Activity",
+      "farmer": "Farmer",
+      "farmerCode": "Farmer ID",
+      "farm": "Farm",
+      "region": "Region",
+      "crop": "Crop",
+      "product": "Product",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "area": "Area covered (ha)",
+      "labourDays": "Labour (person-days)",
+      "plan": "Fertilizer plan",
+      "task": "Calendar task",
+      "photos": "Photos",
+      "notes": "Notes"
+    },
+    "types": {
+      "land_preparation": "Land preparation",
+      "planting": "Planting",
+      "weeding": "Weeding",
+      "fertilizer": "Fertilizer application",
+      "foliar": "Foliar application",
+      "spraying": "Spraying",
+      "irrigation": "Irrigation",
+      "harvesting": "Harvesting",
+      "other": "Other"
+    },
+    "units": {
+      "kg": "kg",
+      "g": "g",
+      "l": "litres",
+      "ml": "ml",
+      "bags": "bags",
+      "other": "other"
+    }
   }
 }

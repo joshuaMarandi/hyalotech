@@ -37,7 +37,8 @@
     "no": "Hapana",
     "confirm": "Thibitisha",
     "updatedAt": "Imesasishwa",
-    "error": "Hitilafu imetokea. Jaribu tena."
+    "error": "Hitilafu imetokea. Jaribu tena.",
+    "remove": "Ondoa"
   },
   "nav": {
     "groups": {
@@ -334,7 +335,8 @@
     "between": "Tumia thamani kati ya {min} na {max}.",
     "thresholdOrder": "Kiwango cha upungufu kiwe chini ya kiwango cha chini kinachofaa, na cha chini kiwe chini ya cha juu.",
     "compositionRequired": "Weka angalau asilimia moja ya kirutubisho.",
-    "codeSlug": "Tumia herufi ndogo, namba au mstari wa chini, kati ya 2 na 60."
+    "codeSlug": "Tumia herufi ndogo, namba au mstari wa chini, kati ya 2 na 60.",
+    "notFuture": "Tarehe haiwezi kuwa ya baadaye."
   },
   "table": {
     "search": "Tafuta",
@@ -1874,5 +1876,80 @@
     "banner": "Hali ya matengenezo imewashwa. Ni Wasimamizi Wakuu pekee wanaoweza kutumia mfumo, na programu ya Android haiwezi kusawazisha.",
     "manage": "Simamia",
     "adminSignIn": "Kuingia kwa msimamizi"
+  },
+  "activities": {
+    "description": "Kazi zilizofanyika mashambani: kupanda, kupalilia, kunyunyizia, uwekaji wa mbolea na mavuno.",
+    "count": "{count, plural, one {shughuli #} other {shughuli #}}",
+    "add": "Rekodi shughuli",
+    "addTitle": "Rekodi shughuli",
+    "editTitle": "Hariri shughuli",
+    "formDescription": "Rekodi kilichofanyika shambani na lini. Uwekaji wa mbolea na mbolea ya majani unaweza kuunganishwa na mpango ulioidhinishwa.",
+    "searchPlaceholder": "Tafuta mkulima, shamba, bidhaa au maelezo",
+    "emptyTitle": "Bado hakuna shughuli",
+    "emptyDescription": "Rekodi kupanda, kupalilia, kunyunyizia, uwekaji wa mbolea na mavuno yanapofanyika.",
+    "created": "Shughuli imerekodiwa",
+    "updated": "Shughuli imesasishwa",
+    "archived": "Shughuli imehifadhiwa kwenye kumbukumbu",
+    "archiveTitle": "Kuhifadhi shughuli hii kwenye kumbukumbu?",
+    "archiveText": "Itafichwa kwenye orodha na jumla. Msimamizi bado anaweza kuiona.",
+    "chooseFarm": "Chagua shamba",
+    "chooseFarmerFirst": "Chagua mkulima kwanza",
+    "noPlan": "Haijaunganishwa na mpango",
+    "noApprovedPlan": "Shamba hili halina mpango wa mbolea ulioidhinishwa.",
+    "planHint": "Unganisha uwekaji huu na mpango wa shamba ulioidhinishwa.",
+    "noTask": "Hakuna kazi ya kalenda",
+    "taskHint": "Ukichagua kazi, itawekwa alama imekamilika kwenye kalenda ya mkulima.",
+    "noUnit": "Hakuna kipimo",
+    "linkedToPlan": "Imeunganishwa na mpango",
+    "notLinked": "Haijaunganishwa",
+    "addPhotos": "Ongeza picha",
+    "photosHint": "Hadi picha {max} kwa wakati mmoja, JPEG, PNG au WebP.",
+    "photoFailed": "Shughuli imehifadhiwa, lakini picha moja haikuweza kupakiwa.",
+    "photoDeleted": "Picha imefutwa",
+    "photoAlt": "Picha ya shughuli",
+    "deletePhoto": "Futa picha",
+    "deletePhotoTitle": "Kufuta picha hii?",
+    "deletePhotoText": "Picha itaondolewa kwenye shughuli kabisa.",
+    "productPlaceholder": {
+      "seed": "Aina ya mbegu, kwa mfano DK 8031",
+      "input": "Bidhaa, kwa mfano Urea 46% N"
+    },
+    "fields": {
+      "doneOn": "Tarehe",
+      "type": "Shughuli",
+      "farmer": "Mkulima",
+      "farmerCode": "Namba ya mkulima",
+      "farm": "Shamba",
+      "region": "Mkoa",
+      "crop": "Zao",
+      "product": "Bidhaa",
+      "quantity": "Kiasi",
+      "unit": "Kipimo",
+      "area": "Eneo lililohusika (ha)",
+      "labourDays": "Nguvu kazi (siku za mtu)",
+      "plan": "Mpango wa mbolea",
+      "task": "Kazi ya kalenda",
+      "photos": "Picha",
+      "notes": "Maelezo"
+    },
+    "types": {
+      "land_preparation": "Kuandaa shamba",
+      "planting": "Kupanda",
+      "weeding": "Kupalilia",
+      "fertilizer": "Kuweka mbolea",
+      "foliar": "Mbolea ya majani",
+      "spraying": "Kunyunyizia dawa",
+      "irrigation": "Umwagiliaji",
+      "harvesting": "Kuvuna",
+      "other": "Nyingine"
+    },
+    "units": {
+      "kg": "kg",
+      "g": "g",
+      "l": "lita",
+      "ml": "ml",
+      "bags": "mifuko",
+      "other": "nyingine"
+    }
   }
 }

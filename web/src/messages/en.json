@@ -501,7 +501,7 @@
     "shown": "{count, plural, one {# farm on map} other {# farms on map}}",
     "limited": "Showing the first {shown} of {total} farms. Narrow the filters to see the rest.",
     "openFarm": "Open farm",
-    "hint": "Each dot is a farm; darker areas have more farms. Click a dot or a boundary to see the farm.",
+    "hint": "Each pin is a farm; darker areas have more farms. Click a pin or a boundary to see the farm.",
     "live": {
       "title": "Boundary walks in progress",
       "walking": "Walking",
@@ -512,7 +512,9 @@
       "area": "{ha} ha",
       "updated": "Updated {time}",
       "show": "Show"
-    }
+    },
+    "withBoundary": "{mapped} of {total} with a boundary",
+    "noBoundary": "No boundary recorded yet"
   },
   "map": {
     "editorLabel": "Farm boundary map",

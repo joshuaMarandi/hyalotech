@@ -55,8 +55,18 @@ function toBoundaries(farms: FarmMapPoint[]): FeatureCollection<Polygon> {
   };
 }
 
+/** Blue location pin, drawn at twice the size for sharp screens. */
+const PIN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="72" viewBox="0 0 28 36"><path d="M14 1C7 1 1.5 6.4 1.5 13.3 1.5 22.5 14 35 14 35s12.5-12.5 12.5-21.7C26.5 6.4 21 1 14 1z" fill="${MAP_COLORS.accent}" stroke="#FFFFFF" stroke-width="2"/><circle cx="14" cy="13" r="4.5" fill="#FFFFFF"/></svg>`;
+
+async function loadPin(): Promise<HTMLImageElement> {
+  const img = new Image(56, 72);
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(PIN_SVG)}`;
+  await img.decode();
+  return img;
+}
+
 /** Builds popup content with DOM APIs so farm data is never parsed as HTML. */
-function popupContent(farm: FarmMapPoint, openLabel: string, onOpen: (id: string) => void) {
+function popupContent(farm: FarmMapPoint, openLabel: string, noBoundaryLabel: string, onOpen: (id: string) => void) {
   const root = document.createElement("div");
   root.className = "space-y-1 text-sm";
   const code = document.createElement("div");
@@ -73,15 +83,23 @@ function popupContent(farm: FarmMapPoint, openLabel: string, onOpen: (id: string
   button.className = "mt-1 text-sm font-medium text-brand-accent hover:underline";
   button.textContent = openLabel;
   button.addEventListener("click", () => onOpen(farm.id));
-  root.append(code, name, meta, button);
+  root.append(code, name, meta);
+  if (!farm.boundary) {
+    const note = document.createElement("div");
+    note.className = "text-xs font-medium text-warning";
+    note.textContent = noBoundaryLabel;
+    root.append(note);
+  }
+  root.append(button);
   return root;
 }
 
-/** Farm map: every farm as a dot at every zoom, boundaries when big enough, and walks in progress. */
+/** Farm map: every farm as a blue pin at every zoom, its boundary when it has one, and walks in progress. */
 export function FarmMapView({
   farms,
   ariaLabel,
   openLabel,
+  noBoundaryLabel,
   onOpenFarm,
   walks = [],
   focusWalk,
@@ -89,6 +107,8 @@ export function FarmMapView({
   farms: FarmMapPoint[];
   ariaLabel: string;
   openLabel: string;
+  /** Shown in a farm's popup when it has no boundary yet. */
+  noBoundaryLabel: string;
   onOpenFarm: (id: string) => void;
   /** Boundary walks in progress, drawn over the farms. */
   walks?: LiveWalk[];
@@ -97,10 +117,10 @@ export function FarmMapView({
 }) {
   const mapRef = useRef<MapLibreMap | null>(null);
   const farmsRef = useRef(farms);
-  const openRef = useRef({ openLabel, onOpenFarm });
+  const openRef = useRef({ openLabel, noBoundaryLabel, onOpenFarm });
   useEffect(() => {
-    openRef.current = { openLabel, onOpenFarm };
-  }, [openLabel, onOpenFarm]);
+    openRef.current = { openLabel, noBoundaryLabel, onOpenFarm };
+  }, [openLabel, noBoundaryLabel, onOpenFarm]);
 
   const fit = useCallback((map: MapLibreMap, list: FarmMapPoint[]) => {
     if (!list.length) return;
@@ -149,27 +169,17 @@ export function FarmMapView({
       map.addSource("farms", { type: "geojson", data: toPoints(farmsRef.current) });
       map.addSource("boundaries", { type: "geojson", data: toBoundaries(farmsRef.current) });
       // Boundaries at every zoom: too small to see from far away, but drawn as soon as they are big enough.
-      map.addLayer({ id: "boundary-fill", type: "fill", source: "boundaries", paint: { "fill-color": MAP_COLORS.accent, "fill-opacity": 0.15 } });
+      map.addLayer({
+        id: "boundary-fill",
+        type: "fill",
+        source: "boundaries",
+        paint: { "fill-color": MAP_COLORS.accent, "fill-opacity": 0.2 },
+      });
       map.addLayer({
         id: "boundary-line",
         type: "line",
         source: "boundaries",
-        paint: { "line-color": MAP_COLORS.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1, 14, 2] },
-      });
-      // Every farm is a dot at every zoom. Zoomed out, the dots are small and
-      // see-through, so places with many farms build up darker than places
-      // with few, and empty places stay empty.
-      map.addLayer({
-        id: "farm-points",
-        type: "circle",
-        source: "farms",
-        paint: {
-          "circle-color": MAP_COLORS.accent,
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 3.5, 9, 4, 13, 6, 16, 7],
-          "circle-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.5, 11, 0.8, 13, 1],
-          "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 10, 0, 13, 2],
-          "circle-stroke-color": MAP_COLORS.white,
-        },
+        paint: { "line-color": MAP_COLORS.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.5, 14, 3] },
       });
 
       map.addSource("walk-lines", { type: "geojson", data: walkLines(walksRef.current) });
@@ -192,22 +202,48 @@ export function FarmMapView({
         if (!farm) return;
         new maplibregl.Popup({ closeButton: true, maxWidth: "260px" })
           .setLngLat(lngLat)
-          .setDOMContent(popupContent(farm, openRef.current.openLabel, (fid) => openRef.current.onOpenFarm(fid)))
+          .setDOMContent(popupContent(farm, openRef.current.openLabel, openRef.current.noBoundaryLabel, (fid) => openRef.current.onOpenFarm(fid)))
           .addTo(map);
       };
-      map.on("click", "farm-points", (e) => {
-        const id = e.features?.[0]?.properties.id as string | undefined;
-        if (id) openPopup(id, e.lngLat);
-      });
-      map.on("click", "boundary-fill", (e) => {
-        if (map.queryRenderedFeatures(e.point, { layers: ["farm-points"] }).length) return;
-        const id = e.features?.[0]?.properties.id as string | undefined;
-        if (id) openPopup(id, e.lngLat);
-      });
-      for (const layer of ["farm-points", "boundary-fill"]) {
+      const hover = (layer: string) => {
         map.on("mouseenter", layer, () => (map.getCanvas().style.cursor = "pointer"));
         map.on("mouseleave", layer, () => (map.getCanvas().style.cursor = ""));
-      }
+      };
+      map.on("click", "boundary-fill", (e) => {
+        if (map.getLayer("farm-points") && map.queryRenderedFeatures(e.point, { layers: ["farm-points"] }).length) return;
+        const id = e.features?.[0]?.properties.id as string | undefined;
+        if (id) openPopup(id, e.lngLat);
+      });
+      hover("boundary-fill");
+
+      // Every farm is a blue location pin at every zoom. Zoomed out, the pins
+      // are small and see-through, so busy places look darker than empty ones.
+      // The pin is an image, loaded before its layer is added.
+      void loadPin().then((img) => {
+        if (mapRef.current !== map) return;
+        if (!map.hasImage("farm-pin")) map.addImage("farm-pin", img, { pixelRatio: 2 });
+        map.addLayer(
+          {
+            id: "farm-points",
+            type: "symbol",
+            source: "farms",
+            layout: {
+              "icon-image": "farm-pin",
+              "icon-anchor": "bottom",
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "icon-size": ["interpolate", ["linear"], ["zoom"], 5, 0.45, 9, 0.6, 13, 0.9, 17, 0.7],
+            },
+            paint: { "icon-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.6, 11, 0.85, 13, 1] },
+          },
+          "walk-lines",
+        );
+        map.on("click", "farm-points", (e) => {
+          const id = e.features?.[0]?.properties.id as string | undefined;
+          if (id) openPopup(id, e.lngLat);
+        });
+        hover("farm-points");
+      });
 
       fit(map, farmsRef.current);
       if (pendingFocus.current) showWalk(map, pendingFocus.current.id);

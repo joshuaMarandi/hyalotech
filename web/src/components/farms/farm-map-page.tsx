@@ -81,6 +81,7 @@ export function FarmMapPage() {
   );
 
   const filtered = Boolean(region || crop || officer);
+  const withBoundary = farms.filter((f) => f.boundary).length;
 
   return (
     <div className="flex h-[calc(100svh-7rem)] min-h-[32rem] flex-col gap-4">
@@ -115,6 +116,9 @@ export function FarmMapPage() {
         <div className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
           {query.isFetching ? <Spinner /> : null}
           {query.data ? <Badge variant="neutral">{t("farmMap.shown", { count: farms.length })}</Badge> : null}
+          {query.data ? (
+            <Badge variant={withBoundary < farms.length ? "warning" : "neutral"}>{t("farmMap.withBoundary", { mapped: withBoundary, total: farms.length })}</Badge>
+          ) : null}
         </div>
       </div>
       {query.data && query.data.total > MAP_LIMIT ? (
@@ -131,7 +135,8 @@ export function FarmMapPage() {
         </Alert>
       ) : null}
       <div className="min-h-0 flex-1">
-        <FarmMapView farms={farms} ariaLabel={t("nav.farmMap")} openLabel={t("farmMap.openFarm")} onOpenFarm={actions.viewFarm} walks={live.walks} focusWalk={focusWalk} />
+        <FarmMapView farms={farms} ariaLabel={t("nav.farmMap")} openLabel={t("farmMap.openFarm")}
+          noBoundaryLabel={t("farmMap.noBoundary")} onOpenFarm={actions.viewFarm} walks={live.walks} focusWalk={focusWalk} />
       </div>
       <p className="text-xs text-muted-foreground">{t("farmMap.hint")}</p>
       {dialogs}

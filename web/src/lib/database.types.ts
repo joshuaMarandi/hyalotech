@@ -6,6 +6,79 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      agro_dealers: {
+        Row: {
+          id: string;
+          dealer_code: string;
+          business_name: string;
+          owner_profile_id: string | null;
+          contact_name: string | null;
+          phone: string | null;
+          email: string | null;
+          licence_no: string | null;
+          region_id: number | null;
+          district_id: number | null;
+          address: string | null;
+          lat: number | null;
+          lng: number | null;
+          delivers: boolean;
+          status: string;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          dealer_code: string;
+          business_name: string;
+          owner_profile_id?: string | null;
+          contact_name?: string | null;
+          phone?: string | null;
+          email?: string | null;
+          licence_no?: string | null;
+          region_id?: number | null;
+          district_id?: number | null;
+          address?: string | null;
+          lat?: number | null;
+          lng?: number | null;
+          delivers?: boolean;
+          status?: string;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          dealer_code?: string;
+          business_name?: string;
+          owner_profile_id?: string | null;
+          contact_name?: string | null;
+          phone?: string | null;
+          email?: string | null;
+          licence_no?: string | null;
+          region_id?: number | null;
+          district_id?: number | null;
+          address?: string | null;
+          lat?: number | null;
+          lng?: number | null;
+          delivers?: boolean;
+          status?: string;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "agro_dealers_district_id_fkey"; columns: ["district_id"]; isOneToOne: false; referencedRelation: "districts"; referencedColumns: ["id"] },
+          { foreignKeyName: "agro_dealers_owner_profile_id_fkey"; columns: ["owner_profile_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "agro_dealers_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
+        ];
+      };
       ai_calls: {
         Row: {
           id: number;
@@ -230,6 +303,64 @@ export type Database = {
         };
         Relationships: [];
       };
+      dealer_products: {
+        Row: {
+          id: string;
+          dealer_id: string;
+          name: string;
+          category: string;
+          fertilizer_product_id: string | null;
+          pesticide_id: string | null;
+          pack_size: number | null;
+          pack_unit: string | null;
+          price_tzs: number;
+          in_stock: boolean;
+          description: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          dealer_id: string;
+          name: string;
+          category: string;
+          fertilizer_product_id?: string | null;
+          pesticide_id?: string | null;
+          pack_size?: number | null;
+          pack_unit?: string | null;
+          price_tzs: number;
+          in_stock?: boolean;
+          description?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          dealer_id?: string;
+          name?: string;
+          category?: string;
+          fertilizer_product_id?: string | null;
+          pesticide_id?: string | null;
+          pack_size?: number | null;
+          pack_unit?: string | null;
+          price_tzs?: number;
+          in_stock?: boolean;
+          description?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "dealer_products_dealer_id_fkey"; columns: ["dealer_id"]; isOneToOne: false; referencedRelation: "agro_dealers"; referencedColumns: ["id"] },
+          { foreignKeyName: "dealer_products_fertilizer_product_id_fkey"; columns: ["fertilizer_product_id"]; isOneToOne: false; referencedRelation: "fertilizer_products"; referencedColumns: ["id"] },
+          { foreignKeyName: "dealer_products_pesticide_id_fkey"; columns: ["pesticide_id"]; isOneToOne: false; referencedRelation: "pesticides"; referencedColumns: ["id"] },
+        ];
+      };
       districts: {
         Row: {
           id: number;
@@ -352,6 +483,64 @@ export type Database = {
         };
         Relationships: [
           { foreignKeyName: "farm_activity_photos_activity_id_fkey"; columns: ["activity_id"]; isOneToOne: false; referencedRelation: "farm_activities"; referencedColumns: ["id"] },
+        ];
+      };
+      farm_expenses: {
+        Row: {
+          id: string;
+          client_uuid: string | null;
+          farmer_id: string;
+          farm_id: string | null;
+          crop: string | null;
+          season: string | null;
+          spent_on: string;
+          category: string;
+          amount_tzs: number;
+          description: string | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          client_uuid?: string | null;
+          farmer_id: string;
+          farm_id?: string | null;
+          crop?: string | null;
+          season?: string | null;
+          spent_on: string;
+          category: string;
+          amount_tzs: number;
+          description?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          client_uuid?: string | null;
+          farmer_id?: string;
+          farm_id?: string | null;
+          crop?: string | null;
+          season?: string | null;
+          spent_on?: string;
+          category?: string;
+          amount_tzs?: number;
+          description?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "farm_expenses_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
+          { foreignKeyName: "farm_expenses_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
+          { foreignKeyName: "farm_expenses_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
         ];
       };
       farm_photos: {
@@ -652,6 +841,201 @@ export type Database = {
           { foreignKeyName: "field_officers_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
         ];
       };
+      financial_providers: {
+        Row: {
+          id: string;
+          provider_code: string;
+          name: string;
+          kind: string;
+          owner_profile_id: string | null;
+          services: string[];
+          contact_name: string | null;
+          phone: string | null;
+          email: string | null;
+          website: string | null;
+          region_id: number | null;
+          address: string | null;
+          description: string | null;
+          status: string;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          provider_code: string;
+          name: string;
+          kind: string;
+          owner_profile_id?: string | null;
+          services?: string[];
+          contact_name?: string | null;
+          phone?: string | null;
+          email?: string | null;
+          website?: string | null;
+          region_id?: number | null;
+          address?: string | null;
+          description?: string | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          provider_code?: string;
+          name?: string;
+          kind?: string;
+          owner_profile_id?: string | null;
+          services?: string[];
+          contact_name?: string | null;
+          phone?: string | null;
+          email?: string | null;
+          website?: string | null;
+          region_id?: number | null;
+          address?: string | null;
+          description?: string | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "financial_providers_owner_profile_id_fkey"; columns: ["owner_profile_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "financial_providers_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
+        ];
+      };
+      harvest_sales: {
+        Row: {
+          id: string;
+          client_uuid: string | null;
+          farmer_id: string;
+          farm_id: string | null;
+          harvest_id: string | null;
+          crop: string | null;
+          season: string | null;
+          sold_on: string;
+          quantity: number;
+          unit: string;
+          unit_price_tzs: number;
+          amount_tzs: number | null;
+          buyer: string | null;
+          payment_method: string | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          client_uuid?: string | null;
+          farmer_id: string;
+          farm_id?: string | null;
+          harvest_id?: string | null;
+          crop?: string | null;
+          season?: string | null;
+          sold_on: string;
+          quantity: number;
+          unit: string;
+          unit_price_tzs: number;
+          amount_tzs?: number | null;
+          buyer?: string | null;
+          payment_method?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          client_uuid?: string | null;
+          farmer_id?: string;
+          farm_id?: string | null;
+          harvest_id?: string | null;
+          crop?: string | null;
+          season?: string | null;
+          sold_on?: string;
+          quantity?: number;
+          unit?: string;
+          unit_price_tzs?: number;
+          amount_tzs?: number | null;
+          buyer?: string | null;
+          payment_method?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "harvest_sales_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
+          { foreignKeyName: "harvest_sales_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
+          { foreignKeyName: "harvest_sales_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "harvest_sales_harvest_id_fkey"; columns: ["harvest_id"]; isOneToOne: false; referencedRelation: "harvests"; referencedColumns: ["id"] },
+        ];
+      };
+      harvests: {
+        Row: {
+          id: string;
+          client_uuid: string | null;
+          farmer_id: string;
+          farm_id: string;
+          crop: string | null;
+          season: string | null;
+          harvested_on: string;
+          quantity: number;
+          unit: string;
+          grade: string | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          client_uuid?: string | null;
+          farmer_id: string;
+          farm_id: string;
+          crop?: string | null;
+          season?: string | null;
+          harvested_on: string;
+          quantity: number;
+          unit: string;
+          grade?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          client_uuid?: string | null;
+          farmer_id?: string;
+          farm_id?: string;
+          crop?: string | null;
+          season?: string | null;
+          harvested_on?: string;
+          quantity?: number;
+          unit?: string;
+          grade?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "harvests_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
+          { foreignKeyName: "harvests_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
+          { foreignKeyName: "harvests_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+        ];
+      };
       irrigation_runs: {
         Row: {
           id: string;
@@ -828,6 +1212,60 @@ export type Database = {
           { foreignKeyName: "labs_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
         ];
       };
+      linkage_requests: {
+        Row: {
+          id: string;
+          request_code: string;
+          provider_id: string;
+          farmer_id: string;
+          purpose: string;
+          message: string | null;
+          status: string;
+          initiated_by: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          request_code: string;
+          provider_id: string;
+          farmer_id: string;
+          purpose: string;
+          message?: string | null;
+          status?: string;
+          initiated_by: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          request_code?: string;
+          provider_id?: string;
+          farmer_id?: string;
+          purpose?: string;
+          message?: string | null;
+          status?: string;
+          initiated_by?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "linkage_requests_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "linkage_requests_provider_id_fkey"; columns: ["provider_id"]; isOneToOne: false; referencedRelation: "financial_providers"; referencedColumns: ["id"] },
+        ];
+      };
       live_walks: {
         Row: {
           id: string;
@@ -870,6 +1308,112 @@ export type Database = {
           { foreignKeyName: "live_walks_officer_id_fkey"; columns: ["officer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
         ];
       };
+      loan_repayments: {
+        Row: {
+          id: string;
+          client_uuid: string | null;
+          loan_id: string;
+          paid_on: string;
+          amount_tzs: number;
+          method: string | null;
+          reference: string | null;
+          notes: string | null;
+          created_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          client_uuid?: string | null;
+          loan_id: string;
+          paid_on: string;
+          amount_tzs: number;
+          method?: string | null;
+          reference?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          client_uuid?: string | null;
+          loan_id?: string;
+          paid_on?: string;
+          amount_tzs?: number;
+          method?: string | null;
+          reference?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "loan_repayments_loan_id_fkey"; columns: ["loan_id"]; isOneToOne: false; referencedRelation: "loans"; referencedColumns: ["id"] },
+        ];
+      };
+      loans: {
+        Row: {
+          id: string;
+          client_uuid: string | null;
+          loan_code: string;
+          farmer_id: string;
+          lender_type: string;
+          lender_name: string;
+          purpose: string | null;
+          principal_tzs: number;
+          interest_rate_pct: number;
+          total_due_tzs: number | null;
+          issued_on: string;
+          due_on: string | null;
+          status: string;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          client_uuid?: string | null;
+          loan_code: string;
+          farmer_id: string;
+          lender_type: string;
+          lender_name: string;
+          purpose?: string | null;
+          principal_tzs: number;
+          interest_rate_pct?: number;
+          total_due_tzs?: number | null;
+          issued_on: string;
+          due_on?: string | null;
+          status?: string;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          client_uuid?: string | null;
+          loan_code?: string;
+          farmer_id?: string;
+          lender_type?: string;
+          lender_name?: string;
+          purpose?: string | null;
+          principal_tzs?: number;
+          interest_rate_pct?: number;
+          total_due_tzs?: number | null;
+          issued_on?: string;
+          due_on?: string | null;
+          status?: string;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "loans_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+        ];
+      };
       officer_assignments: {
         Row: {
           id: string;
@@ -904,6 +1448,117 @@ export type Database = {
         Relationships: [
           { foreignKeyName: "officer_assignments_farmer_fk"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
           { foreignKeyName: "officer_assignments_officer_id_fkey"; columns: ["officer_id"]; isOneToOne: false; referencedRelation: "field_officers"; referencedColumns: ["id"] },
+        ];
+      };
+      order_items: {
+        Row: {
+          id: string;
+          order_id: string;
+          product_id: string | null;
+          name: string;
+          pack_size: number | null;
+          pack_unit: string | null;
+          quantity: number;
+          unit_price_tzs: number;
+          line_total_tzs: number | null;
+        };
+        Insert: {
+          id?: string;
+          order_id: string;
+          product_id?: string | null;
+          name: string;
+          pack_size?: number | null;
+          pack_unit?: string | null;
+          quantity: number;
+          unit_price_tzs: number;
+          line_total_tzs?: number | null;
+        };
+        Update: {
+          id?: string;
+          order_id?: string;
+          product_id?: string | null;
+          name?: string;
+          pack_size?: number | null;
+          pack_unit?: string | null;
+          quantity?: number;
+          unit_price_tzs?: number;
+          line_total_tzs?: number | null;
+        };
+        Relationships: [
+          { foreignKeyName: "order_items_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] },
+          { foreignKeyName: "order_items_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "dealer_products"; referencedColumns: ["id"] },
+        ];
+      };
+      orders: {
+        Row: {
+          id: string;
+          client_uuid: string | null;
+          order_code: string;
+          farmer_id: string;
+          dealer_id: string;
+          status: string;
+          fulfilment: string;
+          payment_method: string;
+          payment_status: string;
+          total_tzs: number;
+          farmer_notes: string | null;
+          dealer_notes: string | null;
+          placed_at: string;
+          accepted_at: string | null;
+          prepared_at: string | null;
+          completed_at: string | null;
+          closed_at: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          client_uuid?: string | null;
+          order_code: string;
+          farmer_id: string;
+          dealer_id: string;
+          status?: string;
+          fulfilment?: string;
+          payment_method?: string;
+          payment_status?: string;
+          total_tzs?: number;
+          farmer_notes?: string | null;
+          dealer_notes?: string | null;
+          placed_at?: string;
+          accepted_at?: string | null;
+          prepared_at?: string | null;
+          completed_at?: string | null;
+          closed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          client_uuid?: string | null;
+          order_code?: string;
+          farmer_id?: string;
+          dealer_id?: string;
+          status?: string;
+          fulfilment?: string;
+          payment_method?: string;
+          payment_status?: string;
+          total_tzs?: number;
+          farmer_notes?: string | null;
+          dealer_notes?: string | null;
+          placed_at?: string;
+          accepted_at?: string | null;
+          prepared_at?: string | null;
+          completed_at?: string | null;
+          closed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "orders_dealer_id_fkey"; columns: ["dealer_id"]; isOneToOne: false; referencedRelation: "agro_dealers"; referencedColumns: ["id"] },
+          { foreignKeyName: "orders_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
         ];
       };
       permissions: {
@@ -1149,6 +1804,70 @@ export type Database = {
           created_by?: string | null;
         };
         Relationships: [];
+      };
+      price_references: {
+        Row: {
+          id: string;
+          kind: string;
+          name: string;
+          fertilizer_product_id: string | null;
+          pesticide_id: string | null;
+          pack_size: number;
+          pack_unit: string;
+          price_tzs: number;
+          region_id: number | null;
+          effective_from: string;
+          effective_to: string | null;
+          source: string | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          kind: string;
+          name: string;
+          fertilizer_product_id?: string | null;
+          pesticide_id?: string | null;
+          pack_size: number;
+          pack_unit: string;
+          price_tzs: number;
+          region_id?: number | null;
+          effective_from: string;
+          effective_to?: string | null;
+          source?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          kind?: string;
+          name?: string;
+          fertilizer_product_id?: string | null;
+          pesticide_id?: string | null;
+          pack_size?: number;
+          pack_unit?: string;
+          price_tzs?: number;
+          region_id?: number | null;
+          effective_from?: string;
+          effective_to?: string | null;
+          source?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "price_references_fertilizer_product_id_fkey"; columns: ["fertilizer_product_id"]; isOneToOne: false; referencedRelation: "fertilizer_products"; referencedColumns: ["id"] },
+          { foreignKeyName: "price_references_pesticide_id_fkey"; columns: ["pesticide_id"]; isOneToOne: false; referencedRelation: "pesticides"; referencedColumns: ["id"] },
+          { foreignKeyName: "price_references_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
+        ];
       };
       profiles: {
         Row: {
@@ -1951,6 +2670,35 @@ export type Database = {
       };
     };
     Views: {
+      agro_dealers_list: {
+        Row: {
+          id: string | null;
+          dealer_code: string | null;
+          business_name: string | null;
+          owner_profile_id: string | null;
+          contact_name: string | null;
+          phone: string | null;
+          email: string | null;
+          licence_no: string | null;
+          region_id: number | null;
+          district_id: number | null;
+          address: string | null;
+          lat: number | null;
+          lng: number | null;
+          delivers: boolean | null;
+          status: string | null;
+          notes: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          region_name: string | null;
+          district_name: string | null;
+          owner_name: string | null;
+          product_count: number | null;
+        };
+        Relationships: [];
+      };
       audit_logs_list: {
         Row: {
           id: number | null;
@@ -1962,6 +2710,31 @@ export type Database = {
           new_data: Json | null;
           created_at: string | null;
           actor_name: string | null;
+        };
+        Relationships: [];
+      };
+      dealer_products_list: {
+        Row: {
+          id: string | null;
+          dealer_id: string | null;
+          name: string | null;
+          category: string | null;
+          fertilizer_product_id: string | null;
+          pesticide_id: string | null;
+          pack_size: number | null;
+          pack_unit: string | null;
+          price_tzs: number | null;
+          in_stock: boolean | null;
+          description: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          dealer_code: string | null;
+          dealer_name: string | null;
+          region_id: number | null;
+          region_name: string | null;
+          dealer_status: string | null;
         };
         Relationships: [];
       };
@@ -1998,6 +2771,32 @@ export type Database = {
           calendar_activity: string | null;
           calendar_due_on: string | null;
           photo_count: number | null;
+        };
+        Relationships: [];
+      };
+      farm_expenses_list: {
+        Row: {
+          id: string | null;
+          client_uuid: string | null;
+          farmer_id: string | null;
+          farm_id: string | null;
+          crop: string | null;
+          season: string | null;
+          spent_on: string | null;
+          category: string | null;
+          amount_tzs: number | null;
+          description: string | null;
+          notes: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          farm_code: string | null;
+          farm_name: string | null;
+          farmer_code: string | null;
+          farmer_name: string | null;
+          region_id: number | null;
+          region_name: string | null;
         };
         Relationships: [];
       };
@@ -2091,6 +2890,108 @@ export type Database = {
         };
         Relationships: [];
       };
+      finance_pnl: {
+        Row: {
+          id: string | null;
+          farmer_id: string | null;
+          farm_id: string | null;
+          crop: string | null;
+          season: string | null;
+          farmer_code: string | null;
+          farmer_name: string | null;
+          region_id: number | null;
+          region_name: string | null;
+          farm_code: string | null;
+          expense_tzs: number | null;
+          income_tzs: number | null;
+          profit_tzs: number | null;
+        };
+        Relationships: [];
+      };
+      financial_providers_list: {
+        Row: {
+          id: string | null;
+          provider_code: string | null;
+          name: string | null;
+          kind: string | null;
+          owner_profile_id: string | null;
+          services: string[] | null;
+          contact_name: string | null;
+          phone: string | null;
+          email: string | null;
+          website: string | null;
+          region_id: number | null;
+          address: string | null;
+          description: string | null;
+          status: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          region_name: string | null;
+          owner_name: string | null;
+          linked_farmers: number | null;
+        };
+        Relationships: [];
+      };
+      harvest_sales_list: {
+        Row: {
+          id: string | null;
+          client_uuid: string | null;
+          farmer_id: string | null;
+          farm_id: string | null;
+          harvest_id: string | null;
+          crop: string | null;
+          season: string | null;
+          sold_on: string | null;
+          quantity: number | null;
+          unit: string | null;
+          unit_price_tzs: number | null;
+          amount_tzs: number | null;
+          buyer: string | null;
+          payment_method: string | null;
+          notes: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          farm_code: string | null;
+          farmer_code: string | null;
+          farmer_name: string | null;
+          region_id: number | null;
+          region_name: string | null;
+          harvested_on: string | null;
+        };
+        Relationships: [];
+      };
+      harvests_list: {
+        Row: {
+          id: string | null;
+          client_uuid: string | null;
+          farmer_id: string | null;
+          farm_id: string | null;
+          crop: string | null;
+          season: string | null;
+          harvested_on: string | null;
+          quantity: number | null;
+          unit: string | null;
+          grade: string | null;
+          notes: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          farm_code: string | null;
+          farm_name: string | null;
+          farmer_code: string | null;
+          farmer_name: string | null;
+          region_id: number | null;
+          region_name: string | null;
+          sold_quantity: number | null;
+          sold_amount_tzs: number | null;
+        };
+        Relationships: [];
+      };
       irrigation_schedules_list: {
         Row: {
           id: string | null;
@@ -2131,6 +3032,35 @@ export type Database = {
         };
         Relationships: [];
       };
+      linkage_requests_list: {
+        Row: {
+          id: string | null;
+          request_code: string | null;
+          provider_id: string | null;
+          farmer_id: string | null;
+          purpose: string | null;
+          message: string | null;
+          status: string | null;
+          initiated_by: string | null;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          provider_code: string | null;
+          provider_name: string | null;
+          provider_kind: string | null;
+          farmer_code: string | null;
+          farmer_name: string | null;
+          farmer_phone: string | null;
+          region_id: number | null;
+          region_name: string | null;
+          can_answer: boolean | null;
+          is_provider_side: boolean | null;
+        };
+        Relationships: [];
+      };
       live_walks_list: {
         Row: {
           id: string | null;
@@ -2146,6 +3076,71 @@ export type Database = {
           status: string | null;
           started_at: string | null;
           updated_at: string | null;
+        };
+        Relationships: [];
+      };
+      loans_list: {
+        Row: {
+          id: string | null;
+          client_uuid: string | null;
+          loan_code: string | null;
+          farmer_id: string | null;
+          lender_type: string | null;
+          lender_name: string | null;
+          purpose: string | null;
+          principal_tzs: number | null;
+          interest_rate_pct: number | null;
+          total_due_tzs: number | null;
+          issued_on: string | null;
+          due_on: string | null;
+          status: string | null;
+          notes: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          farmer_code: string | null;
+          farmer_name: string | null;
+          region_id: number | null;
+          region_name: string | null;
+          paid_tzs: number | null;
+          balance_tzs: number | null;
+          last_paid_on: string | null;
+          is_overdue: boolean | null;
+        };
+        Relationships: [];
+      };
+      orders_list: {
+        Row: {
+          id: string | null;
+          client_uuid: string | null;
+          order_code: string | null;
+          farmer_id: string | null;
+          dealer_id: string | null;
+          status: string | null;
+          fulfilment: string | null;
+          payment_method: string | null;
+          payment_status: string | null;
+          total_tzs: number | null;
+          farmer_notes: string | null;
+          dealer_notes: string | null;
+          placed_at: string | null;
+          accepted_at: string | null;
+          prepared_at: string | null;
+          completed_at: string | null;
+          closed_at: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          farmer_code: string | null;
+          farmer_name: string | null;
+          farmer_phone: string | null;
+          region_id: number | null;
+          region_name: string | null;
+          dealer_code: string | null;
+          dealer_name: string | null;
+          dealer_phone: string | null;
+          item_count: number | null;
         };
         Relationships: [];
       };
@@ -2185,6 +3180,31 @@ export type Database = {
           final_name_sw: string | null;
           reviewed_by_name: string | null;
           created_by_name: string | null;
+        };
+        Relationships: [];
+      };
+      price_references_list: {
+        Row: {
+          id: string | null;
+          kind: string | null;
+          name: string | null;
+          fertilizer_product_id: string | null;
+          pesticide_id: string | null;
+          pack_size: number | null;
+          pack_unit: string | null;
+          price_tzs: number | null;
+          region_id: number | null;
+          effective_from: string | null;
+          effective_to: string | null;
+          source: string | null;
+          notes: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          region_name: string | null;
+          is_current: boolean | null;
+          price_per_unit_tzs: number | null;
         };
         Relationships: [];
       };
@@ -2367,23 +3387,30 @@ export type Database = {
     };
     Functions: {
       admin_update_user: { Args: { p_user_id: string | null; p_role_key: string | null; p_region_id: number | null; p_is_active: boolean | null; p_full_name: string | null; p_phone: string | null }; Returns: Database["public"]["Tables"]["profiles"]["Row"] };
+      apply_to_provider: { Args: { p_provider_id: string | null; p_farmer_id: string | null; p_purpose: string | null; p_message?: string | null }; Returns: string };
       assignable_roles: { Args: Record<PropertyKey, never>; Returns: Database["public"]["Tables"]["roles"]["Row"][] };
       audit_decision: { Args: { p_table: string | null; p_record_id: string | null; p_action: string | null; p_details?: Json | null }; Returns: undefined };
       can_access_activity: { Args: { p_activity_id: string | null; p_action: string | null }; Returns: boolean };
+      can_access_dealer: { Args: { p_dealer_id: string | null; p_action: string | null; p_module?: string | null }; Returns: boolean };
       can_access_farm: { Args: { p_farm_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_farmer: { Args: { p_farmer_id: string | null; p_action: string | null; p_module?: string | null }; Returns: boolean };
       can_access_irrigation: { Args: { p_schedule_id: string | null; p_action: string | null }; Returns: boolean };
+      can_access_loan: { Args: { p_loan_id: string | null; p_action: string | null }; Returns: boolean };
+      can_access_order: { Args: { p_order_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_recommendation: { Args: { p_rec_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_response_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
       can_access_sample: { Args: { p_sample_id: string | null; p_module: string | null; p_action: string | null }; Returns: boolean };
       can_access_sample_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
       can_access_scan_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
+      cancel_order: { Args: { p_order_id: string | null }; Returns: undefined };
       create_recommendation: { Args: { p: Json | null }; Returns: string };
       current_officer_id: { Args: Record<PropertyKey, never>; Returns: string };
       current_region_id: { Args: Record<PropertyKey, never>; Returns: number };
       current_role_id: { Args: Record<PropertyKey, never>; Returns: number };
       current_role_key: { Args: Record<PropertyKey, never>; Returns: string };
       dashboard_summary: { Args: Record<PropertyKey, never>; Returns: Json };
+      dealers_near: { Args: { p_lat: number | null; p_lng: number | null; p_limit?: number | null }; Returns: { id: string | null; dealer_code: string | null; business_name: string | null; phone: string | null; address: string | null; region_name: string | null; lat: number | null; lng: number | null; delivers: boolean | null; distance_km: number | null }[] };
+      decide_linkage: { Args: { p_id: string | null; p_decision: string | null; p_note?: string | null }; Returns: undefined };
       decide_recommendation: { Args: { p_rec_id: string | null; p_decision: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["recommendations"]["Row"] };
       farmer_insert_allowed: { Args: { p_region_id: number | null; p_profile_id: string | null }; Returns: boolean };
       geojson_area_ha: { Args: { p_geom: Json | null }; Returns: number };
@@ -2392,6 +3419,8 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_irrigation_provider: { Args: { p_provider_id: string | null; p_action: string | null }; Returns: boolean };
       is_lab_member: { Args: { p_lab_id: number | null }; Returns: boolean };
+      is_order_dealer: { Args: { p_dealer_id: string | null; p_action: string | null }; Returns: boolean };
+      is_provider_owner: { Args: { p_provider_id: string | null }; Returns: boolean };
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       live_walk_end: { Args: { p_id: string | null }; Returns: undefined };
       live_walk_officer_name: { Args: { p_officer: string | null }; Returns: string };
@@ -2402,8 +3431,10 @@ export type Database = {
       my_permissions: { Args: Record<PropertyKey, never>; Returns: { module: string | null; submodule: string | null; action: string | null; scope: string | null }[] };
       my_sessions: { Args: Record<PropertyKey, never>; Returns: { id: string | null; created_at: string | null; updated_at: string | null; user_agent: string | null; ip: string | null }[] };
       permission_scope: { Args: { p_module: string | null; p_action: string | null; p_submodule?: string | null }; Returns: string };
+      place_order: { Args: { p_farmer_id: string | null; p_dealer_id: string | null; p_items: Json | null; p_payment_method?: string | null; p_fulfilment?: string | null; p_notes?: string | null; p_client_uuid?: string | null }; Returns: string };
       publish_survey: { Args: { p_survey_id: string | null }; Returns: Database["public"]["Tables"]["survey_versions"]["Row"] };
       recommendation_visible: { Args: { p_farmer_id: string | null; p_status: string | null; p_action: string | null }; Returns: boolean };
+      request_linkage: { Args: { p_provider_id: string | null; p_farmer_code: string | null; p_purpose: string | null; p_message?: string | null }; Returns: string };
       review_pest_scan: { Args: { p_scan_id: string | null; p_library_id: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["pest_scans"]["Row"] };
       review_response: { Args: { p_response_id: string | null; p_status: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["survey_responses"]["Row"] };
       safe_uuid: { Args: { p: string | null }; Returns: string };
@@ -2411,6 +3442,7 @@ export type Database = {
       scan_visible: { Args: { p_farmer_id: string | null; p_created_by: string | null; p_action: string | null }; Returns: boolean };
       scope_allows_assignment: { Args: { p_scope: string | null; p_officer_id: string | null; p_region_id: number | null }; Returns: boolean };
       scope_allows_farmer: { Args: { p_scope: string | null; p_farmer_id: string | null; p_region_id: number | null; p_profile_id: string | null; p_created_by?: string | null }; Returns: boolean };
+      scope_allows_owner: { Args: { p_scope: string | null; p_owner: string | null; p_region_id: number | null }; Returns: boolean };
       scope_allows_response: { Args: { p_scope: string | null; p_farmer_id: string | null; p_region_id: number | null; p_submitted_by: string | null }; Returns: boolean };
       scope_allows_sample: { Args: { p_scope: string | null; p_farmer_id: string | null; p_lab_id: number | null; p_status: string | null; p_collected_by: string | null }; Returns: boolean };
       scope_rank: { Args: { p_scope: string | null }; Returns: number };

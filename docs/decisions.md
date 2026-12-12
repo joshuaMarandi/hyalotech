@@ -340,3 +340,31 @@ motion, save data, are on 2G, hold a phone sideways, or have a weak device.
 "3G" does not count as slow, because browsers report it for any long delay to
 the server. The scene lowers its own quality when frames are slow, and has a
 pause button. After changing the scene, remake the still pictures.
+
+## D-043 Walking a boundary on the web, and live walks
+Field officers can walk a farm boundary in the web app too (farm form, map,
+"Walk"), with the Android app's rules: a point every 3 m, fixes worse than
+25 m skipped, or a corner at a time. The map follows the officer, shows the
+GPS accuracy and a dashed line back to the start, and asks the browser to
+keep the screen on. Browsers stop GPS when the screen locks or the tab is
+hidden, and the web needs signal, so the Android app stays the main field
+tool. The Android app now draws the walked line over OpenStreetMap tiles
+when it has signal, and on a plain card when it does not.
+
+Live walks let supervisors follow a walk in progress on the farm map. The
+client asked for it to be ready for later, so it is off until a Super Admin
+switches `system.live_walks` on (Settings, System). While on, the phone
+sends the line and its position every 10 s through `live_walk_push`. Only
+the walk in progress is kept: it is removed when the walk ends, when the
+officer starts another, and after 12 hours without an update. Pings are not
+audited. Who may watch follows the farm map's view scope: `all` sees every
+walk, `region` the walks of officers in their region, and field officers
+only their own. Officers should be told before it is switched on, because
+it shows where they are.
+
+## D-044 MapLibre worker served from public/
+MapLibre 6 builds its worker URL at run time next to its own file, which the
+bundler does not ship, so GeoJSON layers (boundaries, clusters, drawn lines)
+were not drawn. `scripts/copy-map-worker.mjs` copies the worker to
+`web/public/vendor/` before `dev` and `build`, and `base-map.tsx` points
+MapLibre at it. The copy is not committed; it follows the installed version.

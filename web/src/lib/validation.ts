@@ -630,3 +630,79 @@ export const repaymentSchema = z.object({
   notes: text(500),
 });
 export type RepaymentInput = z.infer<typeof repaymentSchema>;
+
+// Prices and marketplace (FR-FIN-07, FR-FIN-08, FR-FIN-09)
+export const PRICE_KINDS = ["fertilizer", "pesticide", "seed", "other"] as const;
+export const PACK_UNITS = ["kg", "g", "l", "ml", "pieces"] as const;
+export const PRODUCT_CATEGORIES = ["fertilizer", "seed", "pesticide", "equipment", "animal_feed", "other"] as const;
+export const DEALER_STATUSES = ["pending", "active", "suspended"] as const;
+export const ORDER_STATUSES = ["placed", "accepted", "prepared", "completed", "rejected", "cancelled"] as const;
+export const ORDER_PAYMENT_METHODS = ["cash", "mobile_money", "bank", "credit"] as const;
+export const ORDER_PAYMENT_STATUSES = ["unpaid", "partial", "paid"] as const;
+export const FULFILMENTS = ["pickup", "delivery"] as const;
+export const PROVIDER_KINDS = ["bank", "microfinance", "sacco", "insurer", "mobile_money", "government", "other"] as const;
+export const PROVIDER_SERVICES = ["loan", "insurance", "savings", "input_credit", "leasing", "other"] as const;
+export const LINK_PURPOSES = ["loan", "insurance", "savings", "input_credit", "leasing", "other"] as const;
+export const LINK_STATUSES = ["pending", "consented", "declined", "withdrawn", "revoked"] as const;
+
+const optionalEmail = z.string().trim().refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), msg("email"));
+
+export const priceSchema = z
+  .object({
+    kind: z.enum(PRICE_KINDS, msg("required")),
+    name: requiredText(120),
+    pack_size: requiredNumber(0.001, 100_000),
+    pack_unit: z.enum(PACK_UNITS, msg("required")),
+    price_tzs: requiredNumber(0, 1_000_000_000),
+    region_id: z.string(),
+    effective_from: isoDate,
+    effective_to: optionalDate,
+    source: text(120),
+    notes: text(500),
+  })
+  .refine((d) => d.effective_to === "" || d.effective_to >= d.effective_from, { path: ["effective_to"], message: msg("endAfterStart") });
+
+export const dealerSchema = z.object({
+  business_name: requiredText(120),
+  owner_profile_id: z.string(),
+  contact_name: text(120),
+  phone: optionalPhone,
+  email: optionalEmail,
+  licence_no: text(60),
+  region_id: z.string(),
+  district_id: z.string(),
+  address: text(200),
+  lat: boundedNumber(-12.5, -0.5),
+  lng: boundedNumber(29, 41),
+  delivers: z.boolean(),
+  status: z.enum(DEALER_STATUSES),
+  notes: text(1000),
+}).refine((d) => (d.lat === "") === (d.lng === ""), { path: ["lng"], message: msg("gpsPair") });
+
+export const dealerProductSchema = z
+  .object({
+    dealer_id: uuidRequired,
+    name: requiredText(120),
+    category: z.enum(PRODUCT_CATEGORIES, msg("required")),
+    pack_size: boundedNumber(0.001, 100_000),
+    pack_unit: z.string(),
+    price_tzs: requiredNumber(0, 1_000_000_000),
+    in_stock: z.boolean(),
+    description: text(1000),
+  })
+  .refine((d) => (d.pack_size === "") === (d.pack_unit === ""), { path: ["pack_unit"], message: msg("required") });
+
+export const providerSchema = z.object({
+  name: requiredText(120),
+  kind: z.enum(PROVIDER_KINDS, msg("required")),
+  owner_profile_id: z.string(),
+  services: z.array(z.string()),
+  contact_name: text(120),
+  phone: optionalPhone,
+  email: optionalEmail,
+  website: z.string().trim().refine((v) => v === "" || /^https?:\/\/\S+$/.test(v), msg("url")).pipe(text(200)),
+  region_id: z.string(),
+  address: text(200),
+  description: text(1000),
+  status: z.enum(DEALER_STATUSES),
+});

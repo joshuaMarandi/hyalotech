@@ -59,6 +59,7 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
   onRowClick,
   above,
   initial,
+  noArchive,
 }: {
   title: string;
   prefix: string;
@@ -77,13 +78,15 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
   onRowClick?: (row: Row) => void;
   above?: React.ReactNode;
   initial?: { filters?: Record<string, string | undefined> };
+  /** Rows of this list cannot be archived. */
+  noArchive?: boolean;
 }) {
   // Keys are built from the module prefix at runtime.
   const t = useTranslations() as unknown as Translate;
   const queryClient = useQueryClient();
   const canCreate = useCan(module, "create") && (canCreateOverride ?? true);
   const canEdit = useCan(module, "edit");
-  const canDelete = useCan(module, "delete");
+  const canDelete = useCan(module, "delete") && !noArchive;
   const { state, update, setFilter, reset } = useListState(dataset as never, initial);
   const query = useList(dataset, state);
   const [dialog, setDialog] = useState<{ open: boolean; row: Row | null }>({ open: false, row: null });

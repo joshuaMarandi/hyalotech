@@ -10,6 +10,7 @@ import {
   scansDataset,
 } from "./soil";
 import { activitiesDataset, irrigationDataset } from "./farm-management";
+import { dealerProductsDataset, dealersDataset, linkagesDataset, ordersDataset, pricesDataset, providersDataset } from "./marketplace";
 import { expensesDataset, harvestsDataset, loansDataset, pnlDataset, salesDataset } from "./finance";
 import { allQuestions, answerText, localized, parseDefinition, type Answers } from "@/lib/survey/logic";
 
@@ -316,6 +317,7 @@ export const responsesDataset: DatasetDef<ResponseListRow> = {
 export * from "./soil";
 export * from "./farm-management";
 export * from "./finance";
+export * from "./marketplace";
 
 /** Datasets reachable through /api/v1/export/:dataset */
 export const exportableDatasets = {
@@ -341,6 +343,12 @@ export const exportableDatasets = {
   "harvest-sales": salesDataset,
   loans: loansDataset,
   "finance-pnl": pnlDataset,
+  "price-references": pricesDataset,
+  "agro-dealers": dealersDataset,
+  "dealer-products": dealerProductsDataset,
+  orders: ordersDataset,
+  "financial-providers": providersDataset,
+  "linkage-requests": linkagesDataset,
 } as const satisfies Record<string, DatasetDef<never>>;
 
 export type ExportableDataset = keyof typeof exportableDatasets;

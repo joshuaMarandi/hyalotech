@@ -19,7 +19,6 @@ import {
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { FormFieldError } from "@/components/shared/form-field-error";
@@ -163,13 +162,13 @@ export function FarmerFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !pending && onOpenChange(o)}>
-      <DialogContent className="flex max-h-[92vh] flex-col gap-0 p-0 sm:max-w-2xl">
-        <DialogHeader className="border-b p-6 pb-4">
+      <DialogContent className="flex max-h-[calc(100svh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+        <DialogHeader className="shrink-0 border-b p-6 pb-4 pr-12">
           <DialogTitle>{editing ? t("farmers.editTitle", { code: farmer?.farmer_code ?? "" }) : t("farmers.addTitle")}</DialogTitle>
           <DialogDescription>{t("common.requiredHint")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
-          <ScrollArea className="min-h-0 flex-1">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             <FieldGroup className="p-6">
               <div className="flex items-center gap-4">
                 <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
@@ -305,8 +304,8 @@ export function FarmerFormDialog({
                 />
               ) : null}
             </FieldGroup>
-          </ScrollArea>
-          <DialogFooter className="border-t p-4">
+          </div>
+          <DialogFooter className="m-0 shrink-0 border-t bg-popover p-4">
             <Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
               {t("common.cancel")}
             </Button>

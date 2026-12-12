@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
@@ -125,24 +124,24 @@ export function PermissionMatrixDialog({ role, onOpenChange }: { role: RoleOptio
 
   return (
     <Dialog open={Boolean(role)} onOpenChange={(o) => !saving && onOpenChange(o)}>
-      <DialogContent className="flex max-h-[92vh] flex-col gap-0 p-0 sm:max-w-5xl">
-        <DialogHeader className="border-b p-6 pb-4">
+      <DialogContent className="flex max-h-[calc(100svh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl">
+        <DialogHeader className="shrink-0 border-b p-6 pb-4 pr-12">
           <DialogTitle>{t("roles.matrixTitle", { role: target ? t(`roles.${target}`) : "" })}</DialogTitle>
           <DialogDescription>{t("roles.matrixDescription")}</DialogDescription>
         </DialogHeader>
         {readOnlyRole ? (
-          <Alert className="mx-6 mt-4 w-auto">
+          <Alert className="mx-6 mt-4 w-auto shrink-0">
             <Lock aria-hidden />
             <AlertDescription>{target === "super_admin" ? t("roles.superAdminFixed") : t("roles.adminFixed")}</AlertDescription>
           </Alert>
         ) : !isSuper ? (
-          <Alert className="mx-6 mt-4 w-auto">
+          <Alert className="mx-6 mt-4 w-auto shrink-0">
             <TriangleAlert aria-hidden />
             <AlertDescription>{t("roles.adminLimited")}</AlertDescription>
           </Alert>
         ) : null}
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="p-4 sm:p-6">
             {data.isPending ? (
               <Skeleton className="h-96 w-full" />
             ) : data.isError ? (
@@ -236,9 +235,9 @@ export function PermissionMatrixDialog({ role, onOpenChange }: { role: RoleOptio
             )}
             <p className="mt-3 text-xs text-muted-foreground">{t("roles.scopeLegend")}</p>
           </div>
-        </ScrollArea>
-        <DialogFooter className="border-t p-4">
-          <span className="mr-auto self-center text-sm text-muted-foreground">{t("roles.pendingChanges", { count: changes.length })}</span>
+        </div>
+        <DialogFooter className="m-0 shrink-0 flex-row items-center border-t bg-popover p-4">
+          <span className="mr-auto text-sm text-muted-foreground">{t("roles.pendingChanges", { count: changes.length })}</span>
           <Button variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>
             {readOnlyRole ? t("common.close") : t("common.cancel")}
           </Button>

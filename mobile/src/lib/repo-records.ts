@@ -1,4 +1,4 @@
-import { db, parse } from "./db";
+import { db, getMeta, parse, setMeta } from "./db";
 import { emitChange, enqueue, getFarm, getFarmer, newId, nowIso, refTo } from "./repo";
 import type { ActivityPayload, ExpensePayload, HarvestPayload, PullLearning, PullNews } from "./shared/sync-contract";
 
@@ -147,4 +147,51 @@ export function listLearning(): PullLearning[] {
 export function getLearning(id: string): PullLearning | null {
   const r = db.getFirstSync<{ data: string }>("select data from learning where id = ?", id);
   return r ? parse<PullLearning>(r.data, {} as PullLearning) : null;
+}
+
+// Budget planner (next season) ------------------------------------------------
+export type Budget = {
+  crop: string;
+  season: string;
+  area_ha: number;
+  yield_per_ha: number;
+  unit: string;
+  price_per_unit: number;
+  costs: Record<string, number>;
+  updated_at: string;
+};
+
+const BUDGET_KEY = "budgets";
+
+export function listBudgets(): Budget[] {
+  return Object.values(parse<Record<string, Budget>>(getMeta(BUDGET_KEY), {})).sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+}
+
+export function saveBudget(b: Omit<Budget, "updated_at">) {
+  const all = parse<Record<string, Budget>>(getMeta(BUDGET_KEY), {});
+  all[`${b.crop}:${b.season}`] = { ...b, updated_at: nowIso() };
+  setMeta(BUDGET_KEY, JSON.stringify(all));
+  emitChange();
+}
+
+export function removeBudget(crop: string, season: string) {
+  const all = parse<Record<string, Budget>>(getMeta(BUDGET_KEY), {});
+  delete all[`${crop}:${season}`];
+  setMeta(BUDGET_KEY, JSON.stringify(all));
+  emitChange();
+}
+
+/** What this phone knows about a crop over the last 12 months: spending by category and harvests. */
+export function cropHistory(crop: string): { costs: Record<string, number>; harvested: { quantity: number; unit: string }[] } {
+  const since = new Date(Date.now() - 365 * 86_400_000).toISOString().slice(0, 10);
+  const costs: Record<string, number> = {};
+  for (const r of db.getAllSync<{ data: string }>("select data from records where kind = 'expense' and on_date >= ? and json_extract(data, '$.crop') = ?", since, crop)) {
+    const d = parse<{ category?: string; amount_tzs?: number }>(r.data, {});
+    if (d.category) costs[d.category] = (costs[d.category] ?? 0) + Number(d.amount_tzs ?? 0);
+  }
+  const harvested = db
+    .getAllSync<{ data: string }>("select data from records where kind = 'harvest' and on_date >= ? and json_extract(data, '$.crop') = ?", since, crop)
+    .map((r) => parse<{ quantity?: number; unit?: string }>(r.data, {}))
+    .map((h) => ({ quantity: Number(h.quantity ?? 0), unit: h.unit ?? "" }));
+  return { costs, harvested };
 }

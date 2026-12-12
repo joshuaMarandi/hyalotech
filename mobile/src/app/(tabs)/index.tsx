@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import { router } from "expo-router";
+import { FarmerHome } from "@/components/farmer-home";
 import { Icon } from "@/components/icon";
 import { assignmentTone, farmerName, surveyTitle } from "@/components/labels";
 import { Badge, Banner, Button, Card, Chip, EmptyState, Row, T } from "@/components/ui";
@@ -13,7 +14,12 @@ import { colors } from "@/theme";
 
 type Filter = "open" | "completed";
 
-export default function Assignments() {
+export default function Home() {
+  const { profile } = useSession();
+  return profile?.role_key === "farmer" ? <FarmerHome /> : <Assignments />;
+}
+
+function Assignments() {
   const { t, tx, locale } = useI18n();
   const { profile } = useSession();
   const sync = useSync();

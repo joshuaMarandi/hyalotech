@@ -48,11 +48,17 @@ export default function More() {
 
       <SectionTitle>{t("more.knowledge")}</SectionTitle>
       <View style={{ gap: 8 }}>
+        {can("agro_dealers", "view") ? (
+          <Button variant="outline" icon="sprout" label={t("home.market")} onPress={() => router.push("/market")} style={{ justifyContent: "flex-start" }} />
+        ) : null}
+        {can("finance", "view") || can("loans", "view") ? (
+          <Button variant="outline" icon="clipboard" label={t("home.money")} onPress={() => router.push("/business")} style={{ justifyContent: "flex-start" }} />
+        ) : null}
         {can("news", "view") ? (
           <Button variant="outline" icon="message" label={t("news.title")} onPress={() => router.push("/news")} style={{ justifyContent: "flex-start" }} />
         ) : null}
         {can("learning_resources", "view") ? (
-          <Button variant="outline" icon="sprout" label={t("learning.title")} onPress={() => router.push("/learning")} style={{ justifyContent: "flex-start" }} />
+          <Button variant="outline" icon="star" label={t("learning.title")} onPress={() => router.push("/learning")} style={{ justifyContent: "flex-start" }} />
         ) : null}
         {can("support_tickets", "create") ? (
           <Button variant="outline" icon="alert" label={t("support.title")} onPress={() => router.push("/support")} style={{ justifyContent: "flex-start" }} />

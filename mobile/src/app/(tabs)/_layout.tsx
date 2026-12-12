@@ -4,6 +4,7 @@ import { Icon, type IconName } from "@/components/icon";
 import { SyncStatus } from "@/components/sync-status";
 import { font } from "@/components/ui";
 import { useI18n } from "@/i18n";
+import { useSession } from "@/lib/session";
 import { useSync } from "@/lib/sync-provider";
 import { colors, minTouchTarget } from "@/theme";
 
@@ -14,6 +15,8 @@ const tabIcon =
 export default function TabsLayout() {
   const { t } = useI18n();
   const { rejected } = useSync();
+  const { profile } = useSession();
+  const farmer = profile?.role_key === "farmer";
   return (
     <Tabs
       screenOptions={{
@@ -28,7 +31,7 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.background },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t("tabs.assignments"), tabBarIcon: tabIcon("clipboard") }} />
+      <Tabs.Screen name="index" options={{ title: farmer ? t("home.title") : t("tabs.assignments"), tabBarIcon: tabIcon(farmer ? "sprout" : "clipboard") }} />
       <Tabs.Screen name="farmers" options={{ title: t("tabs.farmers"), tabBarIcon: tabIcon("users") }} />
       <Tabs.Screen name="crops" options={{ title: t("tabs.crops"), tabBarIcon: tabIcon("sprout") }} />
       <Tabs.Screen

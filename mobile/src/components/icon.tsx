@@ -39,6 +39,7 @@ const shapes = {
       <Path d="M12 5v14" />
     </>
   ),
+  minus: <Path d="M5 12h14" />,
   search: (
     <>
       <Circle cx="11" cy="11" r="8" />

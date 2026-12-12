@@ -51,3 +51,12 @@ export function cropLabel(code: string | null | undefined, locale: string): stri
 }
 
 export const ticketTone: Record<"open" | "in_progress" | "resolved", Tone> = { open: "warning", in_progress: "info", resolved: "success" };
+
+export const orderTone: Record<string, Tone> = {
+  placed: "warning",
+  accepted: "info",
+  prepared: "accent",
+  completed: "success",
+  rejected: "destructive",
+  cancelled: "neutral",
+};

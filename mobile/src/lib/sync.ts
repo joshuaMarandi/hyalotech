@@ -80,6 +80,9 @@ const LOCAL_TABLE: Partial<Record<PushItem["table"], { table: string; keyCol: st
   survey_responses: { table: "responses", keyCol: "client_uuid" },
   soil_samples: { table: "samples", keyCol: "key" },
   pest_scans: { table: "scans", keyCol: "client_uuid" },
+  farm_activities: { table: "records", keyCol: "key" },
+  farm_expenses: { table: "records", keyCol: "key" },
+  harvests: { table: "records", keyCol: "key" },
 };
 
 const CODE_FIELD: Partial<Record<PushItem["table"], string>> = {
@@ -363,6 +366,44 @@ function mergePull(p: PullPayload) {
         JSON.stringify({ ...sc, photo_local: keep.photo_local ?? null, photo_item_id: keep.photo_item_id ?? null, notes: keep.notes ?? null }),
         sc.updated_at,
       );
+    }
+
+    // Farm records. A full pull carries all of them, so synced copies not in it go.
+    if (p.full) db.runSync("delete from records where pending = 0");
+    const putRecord = (kind: string, id: string, clientUuid: string | null, farmerId: string, farmId: string | null, onDate: string, data: object, updatedAt: string) => {
+      const local = db.getFirstSync<{ key: string; pending: number }>(
+        "select key, pending from records where server_id = ? or (client_uuid is not null and client_uuid = ?)",
+        id,
+        clientUuid ?? "",
+      );
+      if (local?.pending) return;
+      db.runSync(
+        `insert into records (key, server_id, client_uuid, kind, farm_key, farmer_key, on_date, data, updated_at, pending) values (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+         on conflict (key) do update set server_id = excluded.server_id, farm_key = excluded.farm_key, farmer_key = excluded.farmer_key,
+           on_date = excluded.on_date, data = excluded.data, updated_at = excluded.updated_at, pending = 0`,
+        local?.key ?? clientUuid ?? id,
+        id,
+        clientUuid,
+        kind,
+        farmId ? farmKeyOf(farmId) : null,
+        farmerKeyOf(farmerId),
+        onDate,
+        JSON.stringify(data),
+        updatedAt,
+      );
+    };
+    for (const a of p.activities ?? []) putRecord("activity", a.id, a.client_uuid, a.farmer_id, a.farm_id, a.done_on, a, a.updated_at);
+    for (const e of p.expenses ?? []) putRecord("expense", e.id, e.client_uuid, e.farmer_id, e.farm_id, e.spent_on, e, e.updated_at);
+    for (const h of p.harvests ?? []) putRecord("harvest", h.id, h.client_uuid, h.farmer_id, h.farm_id, h.harvested_on, h, h.updated_at);
+
+    // News arrives in full each time; learning only when it changed.
+    if (p.news) {
+      db.runSync("delete from news");
+      for (const n of p.news) db.runSync("insert into news (id, data) values (?, ?)", n.id, JSON.stringify(n));
+    }
+    if (p.learning) {
+      db.runSync("delete from learning");
+      for (const l of p.learning) db.runSync("insert into learning (id, data) values (?, ?)", l.id, JSON.stringify(l));
     }
 
     if (p.library) {

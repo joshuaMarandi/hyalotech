@@ -96,7 +96,10 @@
       "survey_assignments": "kazi",
       "soil_samples": "sampuli ya udongo",
       "pest_scans": "skani ya wadudu",
-      "application_calendar": "kazi ya kalenda"
+      "application_calendar": "kazi ya kalenda",
+      "farm_activities": "shughuli ya shamba",
+      "farm_expenses": "matumizi",
+      "harvests": "mavuno"
     },
     "ops": {
       "insert": "mpya",
@@ -303,7 +306,8 @@
     "wipeTitle": "Ondoa taarifa zote kwenye simu hii?",
     "wipeText": "Tumia hii kabla ya kumpa mtu mwingine simu. Kila kitu tayari kipo kwenye seva.",
     "wipeUnsynced": "Bado hayajatumwa: {count}. Kazi hii itapotea kabisa ukiendelea.",
-    "version": "Hyalotech {version}"
+    "version": "Hyalotech {version}",
+    "knowledge": "Jifunze na pata msaada"
   },
   "samples": {
     "title": "Sampuli za udongo",
@@ -445,5 +449,171 @@
       "control": "Udhibiti",
       "pesticides": "Viuatilifu vilivyosajiliwa"
     }
+  },
+  "records": {
+    "title": "Kumbukumbu za shamba",
+    "addActivity": "Shughuli",
+    "addExpense": "Matumizi",
+    "addHarvest": "Mavuno",
+    "titles": {
+      "activity": "Andika shughuli",
+      "expense": "Andika matumizi",
+      "harvest": "Andika mavuno"
+    },
+    "kinds": {
+      "activity": "Shughuli",
+      "expense": "Matumizi",
+      "harvest": "Mavuno"
+    },
+    "choiceLabel": {
+      "activity": "Kilichofanyika",
+      "expense": "Imetumika kwa",
+      "harvest": "Imehesabiwa kwa"
+    },
+    "activityTypes": {
+      "land_preparation": "Kuandaa shamba",
+      "planting": "Kupanda",
+      "weeding": "Kupalilia",
+      "fertilizer": "Mbolea",
+      "foliar": "Mbolea ya majani",
+      "spraying": "Kunyunyizia",
+      "irrigation": "Umwagiliaji",
+      "harvesting": "Kuvuna",
+      "other": "Nyingine"
+    },
+    "categories": {
+      "seed": "Mbegu",
+      "fertilizer": "Mbolea",
+      "pesticide": "Kiuatilifu",
+      "labour": "Vibarua",
+      "irrigation": "Umwagiliaji",
+      "transport": "Usafiri",
+      "equipment": "Vifaa",
+      "land": "Kodi ya shamba",
+      "storage": "Hifadhi",
+      "other": "Nyingine"
+    },
+    "harvestUnits": {
+      "kg": "Kilo",
+      "bags": "Magunia",
+      "tonnes": "Tani",
+      "crates": "Kreti",
+      "bunches": "Mikungu",
+      "pieces": "Vipande",
+      "litres": "Lita"
+    },
+    "units": {
+      "kg": "kilo",
+      "g": "gramu",
+      "l": "lita",
+      "ml": "mililita",
+      "bags": "magunia",
+      "other": "nyingine"
+    },
+    "farm": "Shamba",
+    "farmOptional": "Acha wazi kwa matumizi ya biashara ya shamba kwa ujumla.",
+    "noFarms": "Ongeza shamba kwanza.",
+    "date": "Tarehe",
+    "dateHint": "Mwaka-mwezi-siku, kwa mfano 2026-12-05.",
+    "amount": "Kiasi (TZS)",
+    "quantity": "Kiasi",
+    "activityQuantity": "Kiasi kilichotumika",
+    "unit": "Kipimo",
+    "product": "Bidhaa",
+    "productPlaceholder": "Kwa mfano Urea au DAP",
+    "labourDays": "Siku za kazi",
+    "labourHint": "Siku za kazi za watu, kwa mfano watu 2 kwa nusu siku ni 1.",
+    "description": "Kilichonunuliwa",
+    "descriptionPlaceholder": "Kwa mfano magunia 2 ya mbegu",
+    "grade": "Daraja au ubora",
+    "crop": "Zao",
+    "cropHint": "Acha wazi kutumia zao la shamba.",
+    "notes": "Maelezo",
+    "save": "Hifadhi",
+    "offlineNote": "Imehifadhiwa kwenye simu hii na itatumwa wakati wa kusawazisha.",
+    "empty": "Bado hakuna shughuli, matumizi au mavuno yaliyoandikwa.",
+    "totals": "Matumizi {spent}  |  Mavuno yaliyoandikwa: {harvests}",
+    "harvestLine": "{quantity} {unit}",
+    "errors": {
+      "farm": "Chagua shamba.",
+      "date": "Andika tarehe kama mwaka-mwezi-siku.",
+      "future": "Tarehe haiwezi kuwa ya baadaye.",
+      "number": "Andika namba.",
+      "amount": "Andika kiasi kilichotumika.",
+      "quantity": "Andika kiasi kilichovunwa.",
+      "unit": "Chagua kipimo cha kiasi."
+    }
+  },
+  "news": {
+    "title": "Habari",
+    "empty": "Hakuna habari",
+    "emptyText": "Matangazo yako yanaonekana hapa baada ya kusawazisha.",
+    "pinned": "Imewekwa juu"
+  },
+  "learning": {
+    "title": "Kituo cha kujifunza",
+    "search": "Tafuta mada",
+    "all": "Zote",
+    "empty": "Bado hakuna cha kusoma",
+    "emptyText": "Makala na miongozo vinaonekana hapa baada ya kusawazisha na vinasomeka bila mtandao.",
+    "notFound": "Chapisho hili halipatikani tena.",
+    "watchVideo": "Tazama video",
+    "videoNeedsData": "Video zinafunguka kwenye kivinjari na zinatumia data.",
+    "kinds": {
+      "article": "Makala",
+      "video": "Video",
+      "photo": "Mwongozo wa picha",
+      "document": "Nyaraka"
+    },
+    "topics": {
+      "soil_fertility": "Rutuba ya udongo",
+      "crop_protection": "Kinga ya mazao",
+      "irrigation": "Umwagiliaji",
+      "post_harvest": "Baada ya mavuno",
+      "finance": "Fedha",
+      "marketing": "Masoko",
+      "climate": "Kilimo kinachohimili tabianchi",
+      "livestock": "Mifugo",
+      "other": "Nyingine"
+    }
+  },
+  "support": {
+    "title": "Msaada",
+    "new": "Omba msaada",
+    "offline": "Hakuna mtandao. Msaada unahitaji intaneti.",
+    "retry": "Jaribu tena",
+    "empty": "Bado hakuna maswali",
+    "emptyText": "Uliza timu ya msaada kitu kisipofanya kazi au ukihitaji ushauri.",
+    "replies": "Majibu: {count}",
+    "statuses": {
+      "open": "Inasubiri jibu",
+      "in_progress": "Inashughulikiwa",
+      "resolved": "Imetatuliwa"
+    },
+    "category": "Kuhusu",
+    "categories": {
+      "general": "Jumla",
+      "account": "Akaunti na kuingia",
+      "soil": "Upimaji wa udongo",
+      "crop_protection": "Wadudu na magonjwa",
+      "marketplace": "Soko na oda",
+      "finance": "Fedha na mikopo",
+      "app": "Programu hii",
+      "other": "Nyingine"
+    },
+    "subject": "Kichwa",
+    "body": "Eleza tatizo",
+    "bodyHint": "Eleza kilichotokea na namba yoyote ya mkulima au oda.",
+    "send": "Tuma",
+    "sendFailed": "Imeshindwa kutuma. Angalia mtandao kisha jaribu tena.",
+    "errors": {
+      "subject": "Andika kichwa kifupi.",
+      "body": "Eleza tatizo."
+    },
+    "you": "Wewe",
+    "team": "Timu ya msaada",
+    "reply": "Jibu lako",
+    "sendReply": "Tuma jibu",
+    "resolvedNote": "Swali hili limetatuliwa. Uliza tena ukihitaji msaada zaidi."
   }
 }

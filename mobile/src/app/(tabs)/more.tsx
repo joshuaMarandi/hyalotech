@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Linking, View } from "react-native";
+import { router } from "expo-router";
 import Constants from "expo-constants";
 import { Icon, type IconName } from "@/components/icon";
 import { Banner, Button, Card, Chip, ConfirmModal, InfoRow, Row, Screen, SectionTitle, T } from "@/components/ui";
@@ -10,7 +11,7 @@ import { colors } from "@/theme";
 
 export default function More() {
   const { t, locale, setLocale } = useI18n();
-  const { profile, signOut } = useSession();
+  const { profile, signOut, can } = useSession();
   const support = useLocal(() => getReference("support"));
   const [confirm, setConfirm] = useState<null | "signOut" | "wipe">(null);
   const unsynced = useLocal(unsyncedCount);
@@ -44,6 +45,19 @@ export default function More() {
         <Chip label="Kiswahili" selected={locale === "sw"} onPress={() => setLocale("sw")} />
         <Chip label="English" selected={locale === "en"} onPress={() => setLocale("en")} />
       </Row>
+
+      <SectionTitle>{t("more.knowledge")}</SectionTitle>
+      <View style={{ gap: 8 }}>
+        {can("news", "view") ? (
+          <Button variant="outline" icon="message" label={t("news.title")} onPress={() => router.push("/news")} style={{ justifyContent: "flex-start" }} />
+        ) : null}
+        {can("learning_resources", "view") ? (
+          <Button variant="outline" icon="sprout" label={t("learning.title")} onPress={() => router.push("/learning")} style={{ justifyContent: "flex-start" }} />
+        ) : null}
+        {can("support_tickets", "create") ? (
+          <Button variant="outline" icon="alert" label={t("support.title")} onPress={() => router.push("/support")} style={{ justifyContent: "flex-start" }} />
+        ) : null}
+      </View>
 
       <SectionTitle>{t("more.support")}</SectionTitle>
       <View style={{ gap: 8 }}>

@@ -110,6 +110,24 @@ const MIGRATIONS: string[] = [
   create table if not exists plans (id text primary key, farmer_id text not null, data text not null, updated_at text);
   create table if not exists library (code text primary key, data text not null);
   `,
+  // Phase 5 and 6: farm records (activities, expenses, harvests), news and learning.
+  `
+  create table if not exists records (
+    key text primary key,
+    server_id text unique,
+    client_uuid text unique,
+    kind text not null,
+    farm_key text,
+    farmer_key text not null,
+    on_date text not null,
+    data text not null,
+    updated_at text,
+    pending integer not null default 0
+  );
+  create index if not exists records_farmer on records (farmer_key, on_date desc);
+  create table if not exists news (id text primary key, data text not null);
+  create table if not exists learning (id text primary key, data text not null);
+  `,
 ];
 
 let migrated = false;
@@ -140,7 +158,7 @@ export function setMeta(key: string, value: string | null) {
 /** Removes every local record, e.g. when a different user signs in. */
 export function wipeLocalData() {
   db.withTransactionSync(() => {
-    for (const t of ["farmers", "farms", "assignments", "survey_versions", "responses", "reference", "outbox", "uploads", "notices", "meta", "samples", "scans", "plans", "library"]) {
+    for (const t of ["farmers", "farms", "assignments", "survey_versions", "responses", "reference", "outbox", "uploads", "notices", "meta", "samples", "scans", "plans", "library", "records", "news", "learning"]) {
       db.runSync(`delete from ${t}`);
     }
   });

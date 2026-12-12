@@ -96,7 +96,10 @@
       "survey_assignments": "assignment",
       "soil_samples": "soil sample",
       "pest_scans": "pest scan",
-      "application_calendar": "calendar task"
+      "application_calendar": "calendar task",
+      "farm_activities": "farm activity",
+      "farm_expenses": "expense",
+      "harvests": "harvest"
     },
     "ops": {
       "insert": "new",
@@ -303,7 +306,8 @@
     "wipeTitle": "Remove all data from this phone?",
     "wipeText": "Use this before giving the phone to someone else. Everything is already on the server.",
     "wipeUnsynced": "Not yet sent: {count}. This work will be lost for good if you continue.",
-    "version": "Hyalotech {version}"
+    "version": "Hyalotech {version}",
+    "knowledge": "Learn and get help"
   },
   "samples": {
     "title": "Soil samples",
@@ -445,5 +449,171 @@
       "control": "Control",
       "pesticides": "Registered pesticides"
     }
+  },
+  "records": {
+    "title": "Farm records",
+    "addActivity": "Activity",
+    "addExpense": "Expense",
+    "addHarvest": "Harvest",
+    "titles": {
+      "activity": "Log an activity",
+      "expense": "Record an expense",
+      "harvest": "Record a harvest"
+    },
+    "kinds": {
+      "activity": "Activity",
+      "expense": "Expense",
+      "harvest": "Harvest"
+    },
+    "choiceLabel": {
+      "activity": "What was done",
+      "expense": "Spent on",
+      "harvest": "Counted in"
+    },
+    "activityTypes": {
+      "land_preparation": "Land preparation",
+      "planting": "Planting",
+      "weeding": "Weeding",
+      "fertilizer": "Fertilizer",
+      "foliar": "Foliar feed",
+      "spraying": "Spraying",
+      "irrigation": "Irrigation",
+      "harvesting": "Harvesting",
+      "other": "Other"
+    },
+    "categories": {
+      "seed": "Seed",
+      "fertilizer": "Fertilizer",
+      "pesticide": "Pesticide",
+      "labour": "Labour",
+      "irrigation": "Irrigation",
+      "transport": "Transport",
+      "equipment": "Equipment",
+      "land": "Land rent",
+      "storage": "Storage",
+      "other": "Other"
+    },
+    "harvestUnits": {
+      "kg": "Kilograms",
+      "bags": "Bags",
+      "tonnes": "Tonnes",
+      "crates": "Crates",
+      "bunches": "Bunches",
+      "pieces": "Pieces",
+      "litres": "Litres"
+    },
+    "units": {
+      "kg": "kg",
+      "g": "g",
+      "l": "litres",
+      "ml": "ml",
+      "bags": "bags",
+      "other": "other"
+    },
+    "farm": "Farm",
+    "farmOptional": "Leave empty for spending on the whole farm business.",
+    "noFarms": "Add a farm first.",
+    "date": "Date",
+    "dateHint": "Year-month-day, for example 2026-12-05.",
+    "amount": "Amount (TZS)",
+    "quantity": "Quantity",
+    "activityQuantity": "Quantity used",
+    "unit": "Unit",
+    "product": "Product",
+    "productPlaceholder": "For example Urea or DAP",
+    "labourDays": "Labour days",
+    "labourHint": "Person-days of work, for example 2 people for half a day is 1.",
+    "description": "What was bought",
+    "descriptionPlaceholder": "For example 2 bags of seed",
+    "grade": "Grade or quality",
+    "crop": "Crop",
+    "cropHint": "Leave empty to use the farm's crop.",
+    "notes": "Notes",
+    "save": "Save",
+    "offlineNote": "Saved on this phone and sent at the next sync.",
+    "empty": "No activities, expenses or harvests recorded yet.",
+    "totals": "Spent {spent}  |  Harvests recorded: {harvests}",
+    "harvestLine": "{quantity} {unit}",
+    "errors": {
+      "farm": "Choose a farm.",
+      "date": "Enter the date as year-month-day.",
+      "future": "The date cannot be in the future.",
+      "number": "Enter a number.",
+      "amount": "Enter the amount spent.",
+      "quantity": "Enter the quantity harvested.",
+      "unit": "Choose the unit of the quantity."
+    }
+  },
+  "news": {
+    "title": "News",
+    "empty": "No news",
+    "emptyText": "Announcements for you appear here after a sync.",
+    "pinned": "Pinned"
+  },
+  "learning": {
+    "title": "Learning centre",
+    "search": "Search topics",
+    "all": "All",
+    "empty": "Nothing to read yet",
+    "emptyText": "Articles and guides appear here after a sync and can be read offline.",
+    "notFound": "This resource is no longer available.",
+    "watchVideo": "Watch the video",
+    "videoNeedsData": "Videos open in your browser and use mobile data.",
+    "kinds": {
+      "article": "Article",
+      "video": "Video",
+      "photo": "Photo guide",
+      "document": "Document"
+    },
+    "topics": {
+      "soil_fertility": "Soil fertility",
+      "crop_protection": "Crop protection",
+      "irrigation": "Irrigation",
+      "post_harvest": "Post-harvest",
+      "finance": "Finance",
+      "marketing": "Marketing",
+      "climate": "Climate-smart farming",
+      "livestock": "Livestock",
+      "other": "Other"
+    }
+  },
+  "support": {
+    "title": "Support",
+    "new": "Ask for help",
+    "offline": "No connection. Support needs the internet.",
+    "retry": "Try again",
+    "empty": "No questions yet",
+    "emptyText": "Ask the support team when something does not work or you need advice.",
+    "replies": "Replies: {count}",
+    "statuses": {
+      "open": "Waiting for reply",
+      "in_progress": "Being handled",
+      "resolved": "Resolved"
+    },
+    "category": "About",
+    "categories": {
+      "general": "General",
+      "account": "Account and sign-in",
+      "soil": "Soil testing",
+      "crop_protection": "Pests and diseases",
+      "marketplace": "Marketplace and orders",
+      "finance": "Finance and loans",
+      "app": "This app",
+      "other": "Other"
+    },
+    "subject": "Subject",
+    "body": "Describe the problem",
+    "bodyHint": "Say what happened and any farmer or order number.",
+    "send": "Send",
+    "sendFailed": "Could not send. Check the connection and try again.",
+    "errors": {
+      "subject": "Write a short subject.",
+      "body": "Describe the problem."
+    },
+    "you": "You",
+    "team": "Support team",
+    "reply": "Your reply",
+    "sendReply": "Send reply",
+    "resolvedNote": "This question is resolved. Ask again if you need more help."
   }
 }

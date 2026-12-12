@@ -130,6 +130,7 @@ export function discardItem(seq: number) {
       if (r.table_name === "survey_responses") db.runSync("delete from responses where client_uuid = ? and server_id is null", r.record_key);
       if (r.table_name === "soil_samples") db.runSync("delete from samples where key = ? and server_id is null", r.record_key);
       if (r.table_name === "pest_scans") db.runSync("delete from scans where client_uuid = ? and server_id is null", r.record_key);
+      if (RECORD_TABLES.includes(r.table_name)) db.runSync("delete from records where key = ? and server_id is null", r.record_key);
     }
     if (r.record_key) markSynced(r.table_name, r.record_key);
   });
@@ -145,7 +146,11 @@ export function markSynced(table: string, key: string) {
   if (table === "survey_responses") db.runSync("update responses set pending = 0 where client_uuid = ?", key);
   if (table === "soil_samples") db.runSync("update samples set pending = 0 where key = ?", key);
   if (table === "pest_scans") db.runSync("update scans set pending = 0 where client_uuid = ?", key);
+  if (RECORD_TABLES.includes(table)) db.runSync("update records set pending = 0 where key = ?", key);
 }
+
+/** Outbox tables stored in the local records table. */
+export const RECORD_TABLES: string[] = ["farm_activities", "farm_expenses", "harvests"];
 
 export function notices(): { id: number; message: string; created_at: string }[] {
   return db.getAllSync("select id, message, created_at from notices order by id desc limit 50");

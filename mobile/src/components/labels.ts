@@ -49,3 +49,5 @@ export function cropLabel(code: string | null | undefined, locale: string): stri
   const c = (getReference("crops") ?? []).find((x) => x.code === code);
   return c ? (locale === "sw" ? c.name_sw : c.name_en) : code;
 }
+
+export const ticketTone: Record<"open" | "in_progress" | "resolved", Tone> = { open: "warning", in_progress: "info", resolved: "success" };

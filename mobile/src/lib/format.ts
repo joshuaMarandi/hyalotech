@@ -31,3 +31,10 @@ export function formatHa(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return "";
   return `${n.toFixed(n < 10 ? 2 : 1)} ha`;
 }
+
+/** TZS 1,250,000 (no decimals; Hermes may lack full Intl, so grouping is done here) */
+export function formatTzs(n: number | null | undefined, _locale?: Locale): string {
+  if (n == null || !Number.isFinite(n)) return "";
+  const whole = Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return `TZS ${whole}`;
+}

@@ -1,0 +1,214 @@
+"use client";
+
+import { useState } from "react";
+import { Plus, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useQueryClient } from "@tanstack/react-query";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { toast } from "sonner";
+import type { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { PageHeader } from "@/components/shared/page-header";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
+import { ExportMenu } from "@/components/shared/data-table/export-menu";
+import { FilterSelect } from "@/components/shared/data-table/filter-select";
+import { RowActions } from "@/components/shared/data-table/row-actions";
+import { useList, useListState } from "@/components/shared/data-table/use-list";
+import { useCan } from "@/components/providers/session-provider";
+import type { FarmerOption } from "@/components/forms/farmer-picker";
+import type { DatasetDef } from "@/lib/list";
+import { createClient } from "@/lib/supabase/client";
+import { RecordFormDialog, type FieldSpec, type FormValues, type Option } from "./record-form-dialog";
+
+/** Loose translator for keys built from a prefix at runtime. */
+export type Translate = (key: string, values?: Record<string, string | number | Date>) => string;
+
+export type CrudFilter = { key: string; label: string; options: Option[] };
+
+export type CrudForm<Row> = {
+  fields: FieldSpec[];
+  schema: z.ZodType<FormValues>;
+  toValues: (row: Row | null) => FormValues;
+  toRow: (values: FormValues, row: Row | null) => Record<string, unknown>;
+  initialFarmer?: (row: Row) => FarmerOption | null;
+  wide?: boolean;
+};
+
+/**
+ * A standard module list: header with Export and Add, search, filters,
+ * sorting, pagination, a create/edit dialog and archive with confirmation.
+ * Texts come from `<prefix>.*` keys (add, addTitle, editTitle, formDescription,
+ * searchPlaceholder, emptyTitle, emptyDescription, created, updated, archived,
+ * archiveTitle, archiveText, count, description).
+ */
+export function CrudPage<Row extends { id: string | null; deleted_at?: string | null }>({
+  title,
+  prefix,
+  icon,
+  module,
+  table,
+  dataset,
+  datasetKey,
+  columns,
+  sortable,
+  filters = [],
+  form,
+  canCreateOverride,
+  rowActions,
+  onRowClick,
+  above,
+  initial,
+}: {
+  title: string;
+  prefix: string;
+  icon: LucideIcon;
+  module: string;
+  /** Table written to on save and archive. */
+  table: string;
+  dataset: DatasetDef<Row>;
+  datasetKey: string;
+  columns: DataTableColumn<Row>[];
+  sortable: string[];
+  filters?: CrudFilter[];
+  form?: CrudForm<Row>;
+  canCreateOverride?: boolean;
+  rowActions?: (row: Row) => React.ReactNode;
+  onRowClick?: (row: Row) => void;
+  above?: React.ReactNode;
+  initial?: { filters?: Record<string, string | undefined> };
+}) {
+  // Keys are built from the module prefix at runtime.
+  const t = useTranslations() as unknown as Translate;
+  const queryClient = useQueryClient();
+  const canCreate = useCan(module, "create") && (canCreateOverride ?? true);
+  const canEdit = useCan(module, "edit");
+  const canDelete = useCan(module, "delete");
+  const { state, update, setFilter, reset } = useListState(dataset as never, initial);
+  const query = useList(dataset, state);
+  const [dialog, setDialog] = useState<{ open: boolean; row: Row | null }>({ open: false, row: null });
+  const [archive, setArchive] = useState<Row | null>(null);
+  const [archiving, setArchiving] = useState(false);
+  // Tables are chosen per module at runtime.
+  const db = () => createClient() as unknown as SupabaseClient;
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["list"] });
+
+  const save = async (values: FormValues): Promise<string | void> => {
+    if (!form) return;
+    const row = form.toRow(values, dialog.row);
+    const res = dialog.row?.id ? await db().from(table).update(row).eq("id", dialog.row.id) : await db().from(table).insert(row);
+    if (res.error) return res.error.message;
+    toast.success(t(`${prefix}.${dialog.row ? "updated" : "created"}`));
+    await refresh();
+  };
+
+  const doArchive = async () => {
+    if (!archive?.id) return;
+    setArchiving(true);
+    const { error } = await db().from(table).update({ deleted_at: new Date().toISOString() }).eq("id", archive.id);
+    setArchiving(false);
+    if (error) return void toast.error(error.message);
+    toast.success(t(`${prefix}.archived`));
+    setArchive(null);
+    await refresh();
+  };
+
+  const allColumns: DataTableColumn<Row>[] = [
+    ...columns,
+    {
+      id: "actions",
+      header: () => <span className="sr-only">{t("common.actions")}</span>,
+      cell: ({ row }: { row: { original: Row } }) => {
+        const r = row.original;
+        const extra = rowActions?.(r);
+        if (!(form && canEdit) && !canDelete && !extra && !onRowClick) return null;
+        return (
+          <RowActions
+            onView={onRowClick ? () => onRowClick(r) : undefined}
+            onEdit={form && canEdit && !r.deleted_at ? () => setDialog({ open: true, row: r }) : undefined}
+            onArchive={canDelete && !r.deleted_at ? () => setArchive(r) : undefined}
+          >
+            {extra}
+          </RowActions>
+        );
+      },
+    } as DataTableColumn<Row>,
+  ];
+
+  const filtered = Boolean(state.q) || Object.values(state.filters).some(Boolean);
+  const Icon = icon;
+
+  return (
+    <>
+      <PageHeader
+        title={title}
+        description={query.data ? t(`${prefix}.count`, { count: query.data.total }) : t(`${prefix}.description`)}
+        actions={
+          <>
+            <ExportMenu dataset={datasetKey} module={module} state={state} />
+            {form && canCreate ? (
+              <Button onClick={() => setDialog({ open: true, row: null })}>
+                <Plus aria-hidden />
+                {t(`${prefix}.add`)}
+              </Button>
+            ) : null}
+          </>
+        }
+      />
+      {above}
+      <DataTable
+        columns={allColumns}
+        query={query}
+        state={state}
+        onStateChange={update}
+        sortable={sortable}
+        searchPlaceholder={t(`${prefix}.searchPlaceholder`)}
+        getRowId={(r) => r.id ?? ""}
+        onRowClick={onRowClick ?? (form && canEdit ? (r) => setDialog({ open: true, row: r }) : undefined)}
+        filters={
+          <>
+            {filters.map((f) => (
+              <FilterSelect key={f.key} label={f.label} value={state.filters[f.key]} onChange={(v) => setFilter(f.key, v)} options={f.options} />
+            ))}
+            {filtered ? (
+              <Button variant="ghost" size="sm" onClick={reset}>
+                {t("table.reset")}
+              </Button>
+            ) : null}
+          </>
+        }
+        empty={{
+          icon: Icon,
+          title: filtered ? t("table.noMatches") : t(`${prefix}.emptyTitle`),
+          description: filtered ? t("table.noMatchesHint") : t(`${prefix}.emptyDescription`),
+        }}
+      />
+      {form ? (
+        <RecordFormDialog
+          open={dialog.open}
+          onOpenChange={(o) => setDialog((d) => ({ ...d, open: o }))}
+          title={t(`${prefix}.${dialog.row ? "editTitle" : "addTitle"}`)}
+          description={t(`${prefix}.formDescription`)}
+          fields={form.fields}
+          schema={form.schema}
+          defaults={form.toValues(dialog.row)}
+          editing={Boolean(dialog.row)}
+          initialFarmer={dialog.row && form.initialFarmer ? form.initialFarmer(dialog.row) : null}
+          onSave={save}
+          wide={form.wide}
+        />
+      ) : null}
+      <ConfirmDialog
+        open={archive !== null}
+        onOpenChange={(o) => !o && setArchive(null)}
+        title={t(`${prefix}.archiveTitle`)}
+        description={t(`${prefix}.archiveText`)}
+        confirmLabel={t("common.archive")}
+        destructive
+        pending={archiving}
+        onConfirm={() => void doArchive()}
+      />
+    </>
+  );
+}

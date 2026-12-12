@@ -10,6 +10,7 @@ import {
   scansDataset,
 } from "./soil";
 import { activitiesDataset, irrigationDataset } from "./farm-management";
+import { expensesDataset, harvestsDataset, loansDataset, pnlDataset, salesDataset } from "./finance";
 import { allQuestions, answerText, localized, parseDefinition, type Answers } from "@/lib/survey/logic";
 
 // Row types come from the list views (generated types).
@@ -314,6 +315,7 @@ export const responsesDataset: DatasetDef<ResponseListRow> = {
 
 export * from "./soil";
 export * from "./farm-management";
+export * from "./finance";
 
 /** Datasets reachable through /api/v1/export/:dataset */
 export const exportableDatasets = {
@@ -334,6 +336,11 @@ export const exportableDatasets = {
   pesticides: pesticidesDataset,
   "farm-activities": activitiesDataset,
   irrigation: irrigationDataset,
+  expenses: expensesDataset,
+  harvests: harvestsDataset,
+  "harvest-sales": salesDataset,
+  loans: loansDataset,
+  "finance-pnl": pnlDataset,
 } as const satisfies Record<string, DatasetDef<never>>;
 
 export type ExportableDataset = keyof typeof exportableDatasets;

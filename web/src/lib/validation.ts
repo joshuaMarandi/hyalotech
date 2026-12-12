@@ -555,3 +555,78 @@ export const irrigationRunSchema = z.object({
 });
 
 export type IrrigationRunInput = z.infer<typeof irrigationRunSchema>;
+
+// Finance (FR-FIN-04, FR-FIN-06). Form values are strings; see RecordFormDialog.
+export const EXPENSE_CATEGORIES = ["seed", "fertilizer", "pesticide", "labour", "irrigation", "transport", "equipment", "land", "storage", "other"] as const;
+export const HARVEST_UNITS = ["kg", "bags", "tonnes", "crates", "bunches", "pieces", "litres"] as const;
+export const PAYMENT_METHODS = ["cash", "mobile_money", "bank", "credit", "other"] as const;
+export const LENDER_TYPES = ["bank", "microfinance", "sacco", "vicoba", "input_credit", "government", "family", "other"] as const;
+export const LOAN_STATUSES = ["active", "repaid", "defaulted", "written_off"] as const;
+export const REPAYMENT_METHODS = ["cash", "mobile_money", "bank", "deduction", "other"] as const;
+
+const pastDate = isoDate.refine(notAfterTomorrow, msg("notFuture"));
+const optionalDate = z.union([z.literal(""), isoDate]);
+const uuidRequired = z.string().uuid(msg("required"));
+const text = (max: number) => z.string().trim().max(max, msg("maxLength", { max }));
+
+export const expenseSchema = z.object({
+  farmer_id: uuidRequired,
+  farm_id: z.string(),
+  crop: z.string(),
+  season: text(20),
+  spent_on: pastDate,
+  category: z.enum(EXPENSE_CATEGORIES, msg("required")),
+  amount_tzs: requiredNumber(1, 1_000_000_000_000),
+  description: text(200),
+  notes: text(1000),
+});
+
+export const harvestSchema = z.object({
+  farmer_id: uuidRequired,
+  farm_id: uuidRequired,
+  crop: z.string(),
+  season: text(20),
+  harvested_on: pastDate,
+  quantity: requiredNumber(0.01, 1_000_000_000),
+  unit: z.enum(HARVEST_UNITS, msg("required")),
+  grade: text(40),
+  notes: text(1000),
+});
+
+export const saleSchema = z.object({
+  farmer_id: uuidRequired,
+  farm_id: z.string(),
+  crop: z.string(),
+  season: text(20),
+  sold_on: pastDate,
+  quantity: requiredNumber(0.01, 1_000_000_000),
+  unit: z.enum(HARVEST_UNITS, msg("required")),
+  unit_price_tzs: requiredNumber(0, 10_000_000_000),
+  buyer: text(120),
+  payment_method: z.string(),
+  notes: text(1000),
+});
+
+export const loanSchema = z
+  .object({
+    farmer_id: uuidRequired,
+    lender_type: z.enum(LENDER_TYPES, msg("required")),
+    lender_name: requiredText(120),
+    purpose: text(200),
+    principal_tzs: requiredNumber(1, 1_000_000_000_000),
+    interest_rate_pct: boundedNumber(0, 200),
+    issued_on: pastDate,
+    due_on: optionalDate,
+    status: z.enum(LOAN_STATUSES),
+    notes: text(1000),
+  })
+  .refine((d) => d.due_on === "" || d.due_on >= d.issued_on, { path: ["due_on"], message: msg("endAfterStart") });
+
+export const repaymentSchema = z.object({
+  paid_on: pastDate,
+  amount_tzs: requiredNumber(1, 1_000_000_000_000),
+  method: z.string(),
+  reference: text(80),
+  notes: text(500),
+});
+export type RepaymentInput = z.infer<typeof repaymentSchema>;

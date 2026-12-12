@@ -1,0 +1,421 @@
+"use client";
+
+import { useEffect, useState, useTransition } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
+import type { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { FormFieldError } from "@/components/shared/form-field-error";
+import { FarmerPicker, type FarmerOption } from "@/components/forms/farmer-picker";
+import { useCropNames, useDistricts, useRegions } from "@/hooks/use-reference";
+import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
+
+const NONE = "__none__";
+
+export type Option = { value: string; label: string };
+export type FormValues = Record<string, string | boolean | string[]>;
+
+type Base = {
+  name: string;
+  label: string;
+  required?: boolean;
+  hint?: string;
+  /** Width on wide screens: full row, half or a third. */
+  span?: "full" | "half" | "third";
+  disabledWhenEditing?: boolean;
+};
+
+export type FieldSpec = Base &
+  (
+    | { type: "text" | "email" | "tel" | "url"; placeholder?: string }
+    | { type: "number"; integer?: boolean }
+    | { type: "date" | "datetime"; max?: string }
+    | { type: "textarea"; rows?: number }
+    | { type: "select"; options: Option[]; allowNone?: string }
+    | { type: "multi"; options: Option[] }
+    | { type: "switch" }
+    | { type: "region" }
+    | { type: "district"; regionField: string }
+    /** Stores the farmer id; the picked farmer shows by name. */
+    | { type: "farmer" }
+    /** A farm of the farmer in `farmerField`. */
+    | { type: "farm"; farmerField: string; allowNone?: string }
+  );
+
+const spanClass = { full: "sm:col-span-6", half: "sm:col-span-3", third: "sm:col-span-2" } as const;
+
+/**
+ * A create/edit dialog driven by a field list and a Zod schema. Every value
+ * is held as a string (or boolean / string list), and `onSave` turns the
+ * validated values into a row.
+ */
+export function RecordFormDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  fields,
+  schema,
+  defaults,
+  editing,
+  initialFarmer,
+  onSave,
+  wide,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description?: string;
+  fields: FieldSpec[];
+  schema: z.ZodType<FormValues>;
+  defaults: FormValues;
+  editing: boolean;
+  initialFarmer?: FarmerOption | null;
+  /** Returns an error message, or nothing when saved. */
+  onSave: (values: FormValues) => Promise<string | void>;
+  wide?: boolean;
+}) {
+  const t = useTranslations("common");
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [farmers, setFarmers] = useState<Record<string, FarmerOption | null>>({});
+  // The schemas are built per module; the resolver is typed for the generic values.
+  const form = useForm<FormValues>({ resolver: zodResolver(schema as never) as unknown as Resolver<FormValues>, defaultValues: defaults });
+
+  // Reset when the dialog opens (state while rendering, form in an effect).
+  const [opened, setOpened] = useState(false);
+  if (open && !opened) {
+    setOpened(true);
+    setError(null);
+    const picked: Record<string, FarmerOption | null> = {};
+    for (const f of fields) if (f.type === "farmer") picked[f.name] = initialFarmer ?? null;
+    setFarmers(picked);
+  } else if (!open && opened) {
+    setOpened(false);
+  }
+
+  useEffect(() => {
+    if (open) form.reset(defaults);
+    // defaults is rebuilt by the caller on every render; reset only on open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, form]);
+
+  const onSubmit = form.handleSubmit((values) =>
+    startTransition(async () => {
+      setError(null);
+      const message = await onSave(values);
+      if (message) setError(message);
+      else onOpenChange(false);
+    }),
+  );
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !pending && onOpenChange(o)}>
+      <DialogContent className={wide ? "sm:max-w-2xl" : "sm:max-w-xl"}>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          {description ? <DialogDescription>{description}</DialogDescription> : null}
+        </DialogHeader>
+        <form id="record-form" onSubmit={onSubmit} noValidate>
+          <FieldGroup className="grid gap-4 sm:grid-cols-6">
+            {fields.map((f) => (
+              <FormField
+                key={f.name}
+                spec={f}
+                form={form}
+                disabled={Boolean(editing && f.disabledWhenEditing)}
+                farmer={farmers[f.type === "farm" ? f.farmerField : f.name] ?? null}
+                setFarmer={(name, v) => setFarmers((s) => ({ ...s, [name]: v }))}
+                fields={fields}
+              />
+            ))}
+          </FieldGroup>
+          {error ? (
+            <p role="alert" className="mt-4 text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
+        </form>
+        <DialogFooter>
+          <Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
+            {t("cancel")}
+          </Button>
+          <Button type="submit" form="record-form" disabled={pending}>
+            {pending ? <Spinner /> : null}
+            {t("save")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function FormField({
+  spec,
+  form,
+  disabled,
+  farmer,
+  setFarmer,
+  fields,
+}: {
+  spec: FieldSpec;
+  form: ReturnType<typeof useForm<FormValues>>;
+  disabled: boolean;
+  farmer: FarmerOption | null;
+  setFarmer: (name: string, v: FarmerOption | null) => void;
+  fields: FieldSpec[];
+}) {
+  const t = useTranslations("common");
+  const err = form.formState.errors[spec.name];
+  const id = `rf_${spec.name}`;
+  const label = (
+    <FieldLabel htmlFor={id}>
+      {spec.label}
+      {spec.required ? " *" : ""}
+    </FieldLabel>
+  );
+  const wrap = (control: React.ReactNode) => (
+    <Field data-invalid={Boolean(err)} className={cn("col-span-1", spanClass[spec.span ?? "half"])}>
+      {spec.type === "switch" ? null : label}
+      {control}
+      {spec.hint ? <FieldDescription>{spec.hint}</FieldDescription> : null}
+      <FormFieldError error={err as never} />
+    </Field>
+  );
+
+  switch (spec.type) {
+    case "text":
+    case "email":
+    case "tel":
+    case "url":
+      return wrap(<Input id={id} type={spec.type} disabled={disabled} placeholder={spec.placeholder} aria-invalid={Boolean(err)} {...form.register(spec.name)} />);
+    case "number":
+      return wrap(<Input id={id} inputMode={spec.integer ? "numeric" : "decimal"} disabled={disabled} aria-invalid={Boolean(err)} {...form.register(spec.name)} />);
+    case "date":
+    case "datetime":
+      return wrap(
+        <Input id={id} type={spec.type === "date" ? "date" : "datetime-local"} max={spec.max} disabled={disabled} aria-invalid={Boolean(err)} {...form.register(spec.name)} />,
+      );
+    case "textarea":
+      return wrap(<Textarea id={id} rows={spec.rows ?? 3} disabled={disabled} aria-invalid={Boolean(err)} {...form.register(spec.name)} />);
+    case "switch":
+      return wrap(
+        <Controller
+          control={form.control}
+          name={spec.name}
+          render={({ field }) => (
+            <label htmlFor={id} className="flex items-center gap-3 text-sm font-medium">
+              <Switch id={id} checked={Boolean(field.value)} disabled={disabled} onCheckedChange={field.onChange} />
+              {spec.label}
+            </label>
+          )}
+        />,
+      );
+    case "select":
+      return wrap(
+        <Controller
+          control={form.control}
+          name={spec.name}
+          render={({ field }) => (
+            <SelectBox id={id} value={String(field.value ?? "")} onChange={field.onChange} options={spec.options} allowNone={spec.allowNone} disabled={disabled} invalid={Boolean(err)} />
+          )}
+        />,
+      );
+    case "multi":
+      return wrap(
+        <Controller
+          control={form.control}
+          name={spec.name}
+          render={({ field }) => {
+            const list = Array.isArray(field.value) ? field.value : [];
+            return (
+              <div id={id} className="flex flex-wrap gap-x-4 gap-y-2 rounded-md border p-3">
+                {spec.options.map((o) => (
+                  <label key={o.value} className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={list.includes(o.value)}
+                      disabled={disabled}
+                      onCheckedChange={(c) => field.onChange(c ? [...list, o.value] : list.filter((v) => v !== o.value))}
+                    />
+                    {o.label}
+                  </label>
+                ))}
+              </div>
+            );
+          }}
+        />,
+      );
+    case "region":
+      return wrap(<RegionSelect id={id} spec={spec} form={form} disabled={disabled} fields={fields} />);
+    case "district":
+      return wrap(<DistrictSelect id={id} spec={spec} form={form} disabled={disabled} />);
+    case "farmer":
+      return wrap(
+        <FarmerPicker
+          id={id}
+          value={farmer}
+          disabled={disabled}
+          invalid={Boolean(err)}
+          onChange={(f) => {
+            setFarmer(spec.name, f);
+            form.setValue(spec.name, f?.id ?? "", { shouldValidate: form.formState.isSubmitted });
+            for (const other of fields) if (other.type === "farm" && other.farmerField === spec.name) form.setValue(other.name, "");
+          }}
+        />,
+      );
+    case "farm":
+      return wrap(<FarmSelect id={id} spec={spec} form={form} disabled={disabled} farmerPicked={farmer} noneLabel={spec.allowNone} placeholder={t("chooseFarm")} />);
+  }
+}
+
+function SelectBox({
+  id,
+  value,
+  onChange,
+  options,
+  allowNone,
+  disabled,
+  invalid,
+  placeholder,
+}: {
+  id: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: Option[];
+  allowNone?: string;
+  disabled?: boolean;
+  invalid?: boolean;
+  placeholder?: string;
+}) {
+  return (
+    <Select value={value || (allowNone ? NONE : "")} onValueChange={(v) => onChange(v === NONE ? "" : v)} disabled={disabled}>
+      <SelectTrigger id={id} className="w-full" aria-invalid={invalid}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
+        {allowNone ? <SelectItem value={NONE}>{allowNone}</SelectItem> : null}
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value}>
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function RegionSelect({ id, spec, form, disabled, fields }: { id: string; spec: FieldSpec; form: ReturnType<typeof useForm<FormValues>>; disabled: boolean; fields: FieldSpec[] }) {
+  const t = useTranslations("common");
+  const regions = useRegions();
+  return (
+    <Controller
+      control={form.control}
+      name={spec.name}
+      render={({ field }) => (
+        <SelectBox
+          id={id}
+          value={String(field.value ?? "")}
+          disabled={disabled}
+          allowNone={spec.required ? undefined : t("none")}
+          options={(regions.data ?? []).map((r) => ({ value: String(r.id), label: r.name }))}
+          onChange={(v) => {
+            field.onChange(v);
+            for (const other of fields) if (other.type === "district" && other.regionField === spec.name) form.setValue(other.name, "");
+          }}
+        />
+      )}
+    />
+  );
+}
+
+function DistrictSelect({ id, spec, form, disabled }: { id: string; spec: Extract<FieldSpec, { type: "district" }>; form: ReturnType<typeof useForm<FormValues>>; disabled: boolean }) {
+  const t = useTranslations("common");
+  const region = useWatch({ control: form.control, name: spec.regionField });
+  const districts = useDistricts(region ? Number(region) : null);
+  return (
+    <Controller
+      control={form.control}
+      name={spec.name}
+      render={({ field }) => (
+        <SelectBox
+          id={id}
+          value={String(field.value ?? "")}
+          disabled={disabled || !region}
+          allowNone={t("none")}
+          options={(districts.data ?? []).map((d) => ({ value: String(d.id), label: d.name }))}
+          onChange={field.onChange}
+        />
+      )}
+    />
+  );
+}
+
+function FarmSelect({
+  id,
+  spec,
+  form,
+  disabled,
+  farmerPicked,
+  noneLabel,
+  placeholder,
+}: {
+  id: string;
+  spec: Extract<FieldSpec, { type: "farm" }>;
+  form: ReturnType<typeof useForm<FormValues>>;
+  disabled: boolean;
+  farmerPicked: FarmerOption | null;
+  noneLabel?: string;
+  placeholder: string;
+}) {
+  const format = useFormatter();
+  const cropName = useCropNames();
+  const farmerId = String(useWatch({ control: form.control, name: spec.farmerField }) ?? "") || farmerPicked?.id || "";
+  const current = String(useWatch({ control: form.control, name: spec.name }) ?? "");
+  const farms = useQuery({
+    queryKey: ["farmer-farms", farmerId],
+    enabled: Boolean(farmerId),
+    queryFn: async () => {
+      const { data, error } = await createClient()
+        .from("farm_plots")
+        .select("id, farm_code, name, crop, size_ha")
+        .eq("farmer_id", farmerId)
+        .is("deleted_at", null)
+        .order("farm_code");
+      if (error) throw error;
+      return data;
+    },
+  });
+  const options = (farms.data ?? []).map((f) => ({
+    value: f.id,
+    label: `${f.farm_code}${f.name ? ` ${f.name}` : ""} - ${cropName(f.crop)}, ${format.number(Number(f.size_ha), { maximumFractionDigits: 2 })} ha`,
+  }));
+  if (current && !options.some((o) => o.value === current)) options.push({ value: current, label: current.slice(0, 8) });
+  return (
+    <Controller
+      control={form.control}
+      name={spec.name}
+      render={({ field }) => (
+        <SelectBox
+          id={id}
+          value={String(field.value ?? "")}
+          disabled={disabled || !farmerId}
+          allowNone={noneLabel}
+          placeholder={placeholder}
+          options={options}
+          onChange={field.onChange}
+        />
+      )}
+    />
+  );
+}

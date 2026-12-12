@@ -368,3 +368,47 @@ bundler does not ship, so GeoJSON layers (boundaries, clusters, drawn lines)
 were not drawn. `scripts/copy-map-worker.mjs` copies the worker to
 `web/public/vendor/` before `dev` and `build`, and `base-map.tsx` points
 MapLibre at it. The copy is not committed; it follows the installed version.
+
+## D-045 One shared list-and-form screen for simple modules
+Phase 5 and 6 modules with a plain list and a create/edit form use
+`CrudPage` and `RecordFormDialog` (`web/src/components/shared/crud/`). A
+module supplies its dataset, columns, filters, field list and Zod schema;
+search, sorting, paging, export, archive and the dialog come from the shared
+code. Screens with more behaviour (orders, irrigation runs, ticket threads,
+training attendance) add their own dialogs next to it.
+
+## D-046 Views that run as their owner for cross-party lists
+A dealer must see the farmer's name on an order, a service provider the
+farmer and village of an irrigation schedule, and an institution the farmer
+on a consented link, without being able to read the farmers table. Those
+views (`orders_list`, `irrigation_schedules_list`, `linkage_requests_list`)
+run as their owner and repeat the table's select policy in their WHERE
+clause, so they return exactly the rows the caller may see, with only the
+farmer columns that party needs. Other views use `security_invoker`.
+
+## D-047 Consent links count as "assigned" for institutions
+`scope_allows_farmer` treats a farmer as assigned to a financial provider
+user when the farmer has consented to a link with an institution that user
+owns. Revoking consent removes the access at once. Farmer names and phone
+numbers on link requests stay hidden until consent.
+
+## D-048 Loans use flat interest; seasons are free text
+A loan's total due is the principal plus a flat rate for the term
+(`principal x rate x months / 12`), which matches how input loans and SACCOS
+quote to farmers. Reducing-balance schedules are in future.md. Seasons are
+free text defaulting to the year (for example "2026 Masika"), because
+regions name seasons differently.
+
+## D-049 Default access to news and support
+Migration 0023 gives every role view access to news, and lab technicians,
+field officers, agro-dealers, service providers and financial providers the
+right to raise and follow their own support tickets. It only fills cells
+that had no access, so changes made in Roles and permissions are kept.
+
+## D-050 PDF export through the browser's print dialog
+Lists print as PDF from `/print/report/<dataset>`, a print-ready table of up
+to 2,000 rows built by the same code as the Excel and CSV export, opened from
+every Export menu. The browser's "Save as PDF" makes the file, as with soil
+reports, so no PDF library or server-side renderer is needed and Swahili
+text prints correctly. Saved reports store a list's search, filters and sort
+and run through the same export and print routes, so RLS applies each time.

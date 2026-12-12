@@ -706,3 +706,70 @@ export const providerSchema = z.object({
   description: text(1000),
   status: z.enum(DEALER_STATUSES),
 });
+
+// Knowledge, support and news (FR-KNW-01 to 04)
+export const KNOWLEDGE_TOPICS = ["soil_fertility", "crop_protection", "irrigation", "post_harvest", "finance", "marketing", "climate", "livestock", "other"] as const;
+export const TRAINING_STATUSES = ["planned", "done", "cancelled"] as const;
+export const RESOURCE_KINDS = ["article", "video", "photo", "document"] as const;
+export const TICKET_CATEGORIES = ["general", "account", "soil", "crop_protection", "marketplace", "finance", "app", "other"] as const;
+export const TICKET_PRIORITIES = ["low", "normal", "high"] as const;
+export const TICKET_STATUSES = ["open", "in_progress", "resolved"] as const;
+
+const dateTimeLocal = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, msg("date"));
+
+export const trainingSchema = z
+  .object({
+    title: requiredText(160),
+    topic: z.enum(KNOWLEDGE_TOPICS, msg("required")),
+    description: text(2000),
+    venue: requiredText(160),
+    region_id: z.string(),
+    district_id: z.string(),
+    starts_at: dateTimeLocal,
+    ends_at: z.union([z.literal(""), dateTimeLocal]),
+    trainer: text(120),
+    capacity: boundedNumber(1, 10_000).refine((v) => v === "" || Number.isInteger(Number(v)), msg("wholeNumber")),
+    status: z.enum(TRAINING_STATUSES),
+  })
+  .refine((d) => d.ends_at === "" || d.ends_at >= d.starts_at, { path: ["ends_at"], message: msg("endAfterStart") });
+
+export const learningSchema = z
+  .object({
+    kind: z.enum(RESOURCE_KINDS, msg("required")),
+    category: z.enum(KNOWLEDGE_TOPICS, msg("required")),
+    title_en: requiredText(160),
+    title_sw: text(160),
+    summary_en: text(400),
+    summary_sw: text(400),
+    body_en: text(20_000),
+    body_sw: text(20_000),
+    video_url: z.string().trim().refine((v) => v === "" || /^https:\/\/\S+$/.test(v), msg("url")),
+    crops: z.array(z.string()),
+    published: z.boolean(),
+  })
+  .refine((d) => d.kind !== "video" || d.video_url !== "", { path: ["video_url"], message: msg("required") });
+
+export const newsSchema = z.object({
+  title_en: requiredText(160),
+  title_sw: text(160),
+  body_en: requiredText(10_000),
+  body_sw: text(10_000),
+  audience: z.array(z.string()),
+  pinned: z.boolean(),
+  published: z.boolean(),
+  expires_on: optionalDate,
+});
+
+export const ticketSchema = z.object({
+  subject: requiredText(160),
+  body: requiredText(4000),
+  category: z.enum(TICKET_CATEGORIES),
+  priority: z.enum(TICKET_PRIORITIES),
+});
+export type TicketInput = z.infer<typeof ticketSchema>;
+
+export const savedReportSchema = z.object({
+  name: requiredText(120),
+  description: text(500),
+  shared: z.boolean(),
+});

@@ -1,6 +1,7 @@
 "use client";
 
-import { Download, FileSpreadsheet, FileText } from "lucide-react";
+import { useState } from "react";
+import { BookmarkPlus, Download, FileSpreadsheet, FileText, Printer } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,11 +14,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useCan } from "@/components/providers/session-provider";
 import { listStateToParams, type ListState } from "@/lib/list";
+import { SaveReportDialog } from "@/components/reports/save-report-dialog";
 
 /** Downloads the current filtered list from /api/v1/export (RLS applies there too). */
 export function ExportMenu({ dataset, module, state }: { dataset: string; module: string; state: ListState }) {
   const t = useTranslations("table");
   const allowed = useCan(module, "export");
+  const canSave = useCan("reports", "create");
+  const [saving, setSaving] = useState(false);
   if (!allowed) return null;
 
   const href = (format: "csv" | "xlsx") => {
@@ -27,6 +31,7 @@ export function ExportMenu({ dataset, module, state }: { dataset: string; module
   };
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline">
@@ -49,7 +54,24 @@ export function ExportMenu({ dataset, module, state }: { dataset: string; module
             {t("exportCsv")}
           </a>
         </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href={`/print/report/${dataset}?${listStateToParams(state).toString()}`} target="_blank" rel="noopener">
+            <Printer aria-hidden />
+            {t("exportPdf")}
+          </a>
+        </DropdownMenuItem>
+        {canSave ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => setSaving(true)}>
+              <BookmarkPlus aria-hidden />
+              {t("saveAsReport")}
+            </DropdownMenuItem>
+          </>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
+    {canSave ? <SaveReportDialog open={saving} onOpenChange={setSaving} dataset={dataset} state={state} /> : null}
+    </>
   );
 }

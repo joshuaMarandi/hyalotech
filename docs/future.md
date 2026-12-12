@@ -54,3 +54,11 @@ available without a connection. Needs a labelled photo set from the field.
 ## Scan photo collection for training
 With farmer consent, keep confirmed and corrected scans as a labelled set
 to measure and improve diagnosis accuracy for Tanzanian crops.
+
+## Reducing-balance loan schedules
+Loans now use flat interest (D-048). Add reducing-balance and grace-period
+schedules with a repayment plan per instalment, if lenders ask for them.
+
+## Report builder with column choice and charts
+Saved reports keep a list's filters and sort and download every column.
+Picking columns, grouping and a chart per saved report can come later.

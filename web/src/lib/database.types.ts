@@ -652,6 +652,117 @@ export type Database = {
           { foreignKeyName: "field_officers_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
         ];
       };
+      irrigation_runs: {
+        Row: {
+          id: string;
+          client_uuid: string | null;
+          schedule_id: string;
+          done_on: string;
+          duration_minutes: number | null;
+          volume_litres: number | null;
+          notes: string | null;
+          created_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          client_uuid?: string | null;
+          schedule_id: string;
+          done_on: string;
+          duration_minutes?: number | null;
+          volume_litres?: number | null;
+          notes?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          client_uuid?: string | null;
+          schedule_id?: string;
+          done_on?: string;
+          duration_minutes?: number | null;
+          volume_litres?: number | null;
+          notes?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "irrigation_runs_schedule_id_fkey"; columns: ["schedule_id"]; isOneToOne: false; referencedRelation: "irrigation_schedules"; referencedColumns: ["id"] },
+        ];
+      };
+      irrigation_schedules: {
+        Row: {
+          id: string;
+          client_uuid: string | null;
+          farm_id: string;
+          farmer_id: string;
+          provider_id: string | null;
+          method: string;
+          water_source: string | null;
+          starts_on: string;
+          ends_on: string | null;
+          every_days: number;
+          duration_minutes: number | null;
+          volume_litres: number | null;
+          status: string;
+          last_done_on: string | null;
+          next_due_on: string | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          client_uuid?: string | null;
+          farm_id: string;
+          farmer_id: string;
+          provider_id?: string | null;
+          method: string;
+          water_source?: string | null;
+          starts_on: string;
+          ends_on?: string | null;
+          every_days: number;
+          duration_minutes?: number | null;
+          volume_litres?: number | null;
+          status?: string;
+          last_done_on?: string | null;
+          next_due_on?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          client_uuid?: string | null;
+          farm_id?: string;
+          farmer_id?: string;
+          provider_id?: string | null;
+          method?: string;
+          water_source?: string | null;
+          starts_on?: string;
+          ends_on?: string | null;
+          every_days?: number;
+          duration_minutes?: number | null;
+          volume_litres?: number | null;
+          status?: string;
+          last_done_on?: string | null;
+          next_due_on?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "irrigation_schedules_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
+          { foreignKeyName: "irrigation_schedules_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "irrigation_schedules_provider_id_fkey"; columns: ["provider_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
       lab_members: {
         Row: {
           lab_id: number;
@@ -1980,6 +2091,46 @@ export type Database = {
         };
         Relationships: [];
       };
+      irrigation_schedules_list: {
+        Row: {
+          id: string | null;
+          client_uuid: string | null;
+          farm_id: string | null;
+          farmer_id: string | null;
+          provider_id: string | null;
+          method: string | null;
+          water_source: string | null;
+          starts_on: string | null;
+          ends_on: string | null;
+          every_days: number | null;
+          duration_minutes: number | null;
+          volume_litres: number | null;
+          status: string | null;
+          last_done_on: string | null;
+          next_due_on: string | null;
+          notes: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          farm_code: string | null;
+          farm_name: string | null;
+          crop: string | null;
+          size_ha: number | null;
+          lat: number | null;
+          lng: number | null;
+          farmer_code: string | null;
+          farmer_name: string | null;
+          farmer_phone: string | null;
+          region_id: number | null;
+          region_name: string | null;
+          village_name: string | null;
+          provider_name: string | null;
+          due_state: string | null;
+          run_count: number | null;
+        };
+        Relationships: [];
+      };
       live_walks_list: {
         Row: {
           id: string | null;
@@ -2221,6 +2372,7 @@ export type Database = {
       can_access_activity: { Args: { p_activity_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_farm: { Args: { p_farm_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_farmer: { Args: { p_farmer_id: string | null; p_action: string | null; p_module?: string | null }; Returns: boolean };
+      can_access_irrigation: { Args: { p_schedule_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_recommendation: { Args: { p_rec_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_response_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
       can_access_sample: { Args: { p_sample_id: string | null; p_module: string | null; p_action: string | null }; Returns: boolean };
@@ -2236,7 +2388,9 @@ export type Database = {
       farmer_insert_allowed: { Args: { p_region_id: number | null; p_profile_id: string | null }; Returns: boolean };
       geojson_area_ha: { Args: { p_geom: Json | null }; Returns: number };
       has_permission: { Args: { p_module: string | null; p_action: string | null; p_submodule?: string | null }; Returns: boolean };
+      irrigation_providers: { Args: Record<PropertyKey, never>; Returns: { id: string | null; full_name: string | null; phone: string | null }[] };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_irrigation_provider: { Args: { p_provider_id: string | null; p_action: string | null }; Returns: boolean };
       is_lab_member: { Args: { p_lab_id: number | null }; Returns: boolean };
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       live_walk_end: { Args: { p_id: string | null }; Returns: undefined };

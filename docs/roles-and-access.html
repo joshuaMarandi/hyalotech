@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyalotech: roles, sidebar and access</title>
+<style>
+  :root {
+    --bg: #f6f8fc; --card: #fff; --line: #e3e8f2; --text: #0f172a; --muted: #5b6478;
+    --navy: #0c1d4e; --blue: #1d4ed8; --tint: #eaf0fd;
+    --all: #16a34a; --region: #0891b2; --assigned: #d97706; --own: #7c3aed; --none: #cbd2df;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); }
+  header { background: var(--navy); color: #fff; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+  header .wrap { padding-top: 28px; padding-bottom: 24px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.01em; }
+  header p { margin: 6px 0 0; color: #b8c3e0; max-width: 760px; }
+  .tabs { display: flex; gap: 6px; margin-top: 20px; flex-wrap: wrap; }
+  .tab { border: 1px solid #2a3f7d; background: transparent; color: #dbe3f7; padding: 8px 14px; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; }
+  .tab[aria-selected="true"] { background: #fff; color: var(--navy); border-color: #fff; font-weight: 600; }
+  main { padding: 24px 0 48px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; font-size: 13px; color: var(--muted); }
+  .legend b { color: var(--text); font-weight: 600; }
+  .scope { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .roles { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+  .role { border: 1px solid var(--line); background: var(--card); padding: 8px 12px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; color: var(--text); }
+  .role[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .grid { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .pad { padding: 18px; }
+  h2 { margin: 0 0 4px; font-size: 20px; color: var(--navy); }
+  h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .sidebar { background: var(--navy); color: #fff; border-radius: 12px; padding: 14px 10px; }
+  .sidebar .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; padding: 0 8px 12px; border-bottom: 1px solid #1f336f; margin-bottom: 8px; }
+  .sidebar .logo { width: 26px; height: 26px; border-radius: 7px; background: var(--blue); }
+  .group { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8fa0cc; padding: 10px 8px 4px; }
+  .item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 7px; font-size: 14px; }
+  .item.child { padding-left: 24px; font-size: 13px; color: #c9d3ee; }
+  .soon { font-size: 10px; border: 1px solid #3a4f8c; color: #9fb0db; border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+  .empty { padding: 8px; color: #9fb0db; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { font-size: 12px; color: var(--muted); font-weight: 600; background: #fafbfe; position: sticky; top: 0; }
+  tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+  .grp td { background: var(--tint); color: var(--navy); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .acts { display: flex; flex-wrap: wrap; gap: 4px; }
+  .act { font-size: 12px; border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; color: var(--text); background: #fff; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 9px; color: #fff; white-space: nowrap; }
+  .notes { margin: 14px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+  .notes li { margin: 4px 0; }
+  .scroll { overflow: auto; max-height: 75vh; border-radius: 12px; }
+  .matrix th:first-child, .matrix td:first-child { position: sticky; left: 0; background: #fff; z-index: 1; }
+  .matrix thead th:first-child { z-index: 2; background: #fafbfe; }
+  .matrix td { text-align: center; white-space: nowrap; }
+  .matrix .grp td { text-align: left; }
+  .cell { display: inline-block; min-width: 64px; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 2px 6px; color: #fff; }
+  .cell.none { background: transparent; color: #b3bccd; font-weight: 400; }
+  .rot { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .cards .card h4 { margin: 0; font-size: 16px; color: var(--navy); }
+  .count { font-size: 12px; color: var(--muted); }
+  footer { color: var(--muted); font-size: 13px; padding: 0 0 32px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Roles, sidebar and access</h1>
+    <p>Who uses Hyalotech, what each role sees in the sidebar, and what they may do in each module. These are the starting permissions; a Super Admin (and an Admin, where allowed) can change them under Administration &gt; Roles and permissions.</p>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-view="role">By role</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="matrix">All roles at once</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="summary">Summary</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="legend" id="legend"></div>
+
+  <section id="view-role">
+    <div class="roles" id="roles"></div>
+    <div class="grid">
+      <div>
+        <div class="sidebar" aria-label="Sidebar as this role sees it">
+          <div class="brand"><span class="logo"></span>Hyalotech</div>
+          <div id="sidebar"></div>
+        </div>
+        <p class="muted" style="font-size:13px;margin:10px 4px 0">Sidebar as this role sees it. Everyone also has <b>Profile</b> in the user menu.</p>
+      </div>
+      <div class="card">
+        <div class="pad" style="padding-bottom:6px">
+          <h2 id="role-name"></h2>
+          <div class="muted" id="role-desc"></div>
+          <ul class="notes" id="role-notes"></ul>
+        </div>
+        <table>
+          <thead><tr><th>Sidebar name</th><th>What they can do</th><th>Which records</th></tr></thead>
+          <tbody id="role-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-matrix" hidden>
+    <p class="muted">Each cell shows which records the role reaches and the actions it has (V view, C create, E edit, D delete, A approve, X export). An empty cell means the module is hidden for that role.</p>
+    <div class="card scroll"><table class="matrix" id="matrix"></table></div>
+  </section>
+
+  <section id="view-summary" hidden>
+    <div class="cards" id="summary" style="margin-top:20px"></div>
+  </section>
+</main>
+<footer class="wrap">Source: the default permissions in the database setup (supabase/migrations/0006, 0010, 0016) and the sidebar in web/src/lib/navigation.ts. Modules marked “Later phase” show “This module is not available yet” until that phase is built.</footer>
+
+<script>
+const ACT = { V: "View", C: "Create", E: "Edit", D: "Delete", A: "Approve", X: "Export" };
+const SCOPE = {
+  all: ["All records", "var(--all)"],
+  region: ["Own region", "var(--region)"],
+  assigned: ["Assigned to them", "var(--assigned)"],
+  own: ["Their own", "var(--own)"],
+};
+
+// Sidebar: group, label, module, phase, parent
+const GROUPS = [
+  ["Overview", [["Dashboard", "dashboard", 1]]],
+  ["People and land", [["Farmers", "farmers", 2], ["Farms", "farms", 2], ["Farm map", "farm_map", 2]]],
+  ["Field operations", [["Surveys", null, 3, [["Questionnaire builder", "surveys", 3], ["Assignments", "survey_assignments", 3], ["Responses", "survey_responses", 3]]]]],
+  ["Soil and laboratory", [["Soil samples", "soil_samples", 4], ["Lab results", "soil_results", 4], ["Soil reports", "soil_reports", 4], ["Crop requirements", "crop_requirements", 4], ["Recommendations", "recommendations", 4]]],
+  ["Crop protection", [["Pest scans", "pest_scans", 4], ["Pest and disease library", "pest_library", 4], ["Pesticides", "pesticides", 4]]],
+  ["Farm management", [["Farm activities", "farm_activities", 5], ["Irrigation", "irrigation", 5], ["Finance", "finance", 5, [["Expenses", "expenses", 5], ["Harvests and sales", "harvests", 5], ["Loans", "loans", 5]]], ["Price references", "price_references", 5]]],
+  ["Marketplace and finance", [["Agro-dealers", "agro_dealers", 5], ["Products", "dealer_products", 5], ["Orders", "orders", 5], ["Financial providers", "financial_providers", 5]]],
+  ["Knowledge and support", [["Trainings", "trainings", 6], ["Learning centre", "learning_resources", 6], ["Support tickets", "support_tickets", 6], ["News and publications", "news", 6]]],
+  ["Reports", [["Reports", "reports", 6]]],
+  ["Administration", [["Users", "users", 2], ["Field officers", "field_officers", 2], ["Roles and permissions", "roles", 2], ["Audit log", "audit_log", 2], ["Settings", "settings", 2]]],
+];
+const MODULES = [];
+for (const [group, items] of GROUPS)
+  for (const [label, mod, phase, kids] of items) {
+    if (mod) MODULES.push({ group, label, mod, phase });
+    for (const [l, m, p] of kids || []) MODULES.push({ group, label: l, mod: m, phase: p, parent: label });
+  }
+const ADMIN_AREA = ["users", "field_officers", "roles", "audit_log", "settings"];
+const everything = (acts, scope, skip = []) => Object.fromEntries(MODULES.filter((m) => !skip.includes(m.mod)).map((m) => [m.mod, [acts, scope]]));
+
+const ROLES = [
+  { key: "super_admin", name: "Super Admin", desc: "Company owner. Edits everything, including role permissions.",
+    perms: everything("VCEDAX", "all"),
+    notes: ["Full access always; it cannot be reduced.", "Only role that can change the Admin role, system settings and maintenance mode.", "Can still sign in while maintenance mode is on."] },
+  { key: "admin", name: "Admin", desc: "Company staff who run the platform day to day.",
+    perms: everything("VCEDAX", "all"),
+    notes: ["Can change the permissions of the operational roles only where Super Admin allows it.", "Cannot change the Admin role, system settings or maintenance mode."] },
+  { key: "agronomist", name: "Agronomist", desc: "Reviews soil results, survey data and pest scans, and approves recommendations.",
+    perms: { dashboard: ["V", "all"], farmers: ["VX", "all"], farms: ["VX", "all"], farm_map: ["V", "all"], survey_responses: ["VAX", "all"], soil_samples: ["VEX", "all"], soil_results: ["VEAX", "all"], soil_reports: ["VX", "all"], crop_requirements: ["VCEDAX", "all"], recommendations: ["VCEDAX", "all"], pest_library: ["VCEDAX", "all"], pesticides: ["VCEDAX", "all"], pest_scans: ["VEA", "all"], learning_resources: ["VCE", "all"], support_tickets: ["VE", "all"], reports: ["VCX", "all"] },
+    notes: ["Approves or sends back survey responses.", "Confirms or corrects pest scan diagnoses."] },
+  { key: "lab_technician", name: "Lab Technician", desc: "Receives soil samples and enters laboratory results.",
+    perms: { dashboard: ["V", "all"], soil_samples: ["VE", "assigned"], soil_results: ["VCEX", "assigned"] },
+    notes: ["“Assigned” here means samples sent to their own laboratory."] },
+  { key: "field_officer", name: "Field Officer", desc: "Registers farmers and farms, fills surveys and collects samples, mostly on the Android app.",
+    perms: { dashboard: ["V", "all"], farmers: ["VCE", "assigned"], farms: ["VCE", "assigned"], farm_map: ["V", "assigned"], surveys: ["V", "all"], survey_assignments: ["V", "own"], survey_responses: ["VCE", "own"], soil_samples: ["VC", "assigned"], pest_scans: ["VC", "assigned"], farm_activities: ["VCE", "assigned"], learning_resources: ["V", "all"] },
+    notes: ["Works offline on the Android app; work is sent when a connection returns.", "“Assigned” means the farmers given to this officer."] },
+  { key: "farmer", name: "Farmer", desc: "Sees their own farms, soil reports and recommendations.",
+    perms: { dashboard: ["V", "all"], farmers: ["VE", "own"], farms: ["VCE", "own"], soil_reports: ["V", "own"], recommendations: ["V", "own"], pest_scans: ["VC", "own"], farm_activities: ["VCED", "own"], irrigation: ["VCED", "own"], finance: ["VCED", "own"], expenses: ["VCED", "own"], harvests: ["VCED", "own"], loans: ["VCED", "own"], orders: ["VC", "own"], support_tickets: ["VC", "own"], agro_dealers: ["V", "all"], dealer_products: ["V", "all"], price_references: ["V", "all"], financial_providers: ["V", "all"], learning_resources: ["V", "all"], news: ["V", "all"], trainings: ["V", "all"] },
+    notes: ["Sees recommendations only after an agronomist approves them."] },
+  { key: "agro_dealer", name: "Agro-dealer", desc: "Manages their own shop, products and orders.",
+    perms: { dashboard: ["V", "all"], agro_dealers: ["VE", "own"], dealer_products: ["VCEDAX", "own"], orders: ["VEX", "own"], learning_resources: ["V", "all"], trainings: ["V", "all"] }, notes: [] },
+  { key: "service_provider", name: "Service Provider", desc: "Irrigation service provider: their jobs and schedules.",
+    perms: { dashboard: ["V", "all"], irrigation: ["VE", "own"] }, notes: [] },
+  { key: "financial_provider", name: "Financial Service Provider", desc: "Sees farmer summaries that farmers agreed to share.",
+    perms: { dashboard: ["V", "all"], financial_providers: ["VE", "own"], farmers: ["V", "assigned"] },
+    notes: ["“Assigned” here means farmers who gave consent to this institution."] },
+  { key: "management_viewer", name: "Management Viewer", desc: "Read-only dashboards and reports for management.",
+    perms: everything("VX", "all", ADMIN_AREA), notes: ["Can look and export, never change anything.", "No access to Administration."] },
+];
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs = {}, html = "") => Object.assign(document.createElement(tag), attrs, html ? { innerHTML: html } : {});
+const badge = (scope) => `<span class="badge" style="background:${SCOPE[scope][1]}">${SCOPE[scope][0]}</span>`;
+const acts = (s) => `<div class="acts">${[...s].map((a) => `<span class="act">${ACT[a]}</span>`).join("")}</div>`;
+const soon = (phase) => (phase > 4 ? `<span class="soon">Later phase</span>` : "");
+
+$("legend").innerHTML = `<b>Which records:</b>` + Object.values(SCOPE).map(([l, c]) => `<span class="scope"><span class="dot" style="background:${c}"></span>${l}</span>`).join("") +
+  `<span style="margin-left:auto"><span class="soon" style="border-color:#c6cde0;color:#5b6478">Later phase</span> built in phase 5 or 6</span>`;
+
+let current = ROLES[0];
+const rolesBar = $("roles");
+for (const r of ROLES) {
+  const b = el("button", { className: "role", type: "button", textContent: r.name });
+  b.onclick = () => { current = r; showRole(); };
+  r.button = b;
+  rolesBar.append(b);
+}
+
+function showRole() {
+  const r = current;
+  for (const x of ROLES) x.button.setAttribute("aria-pressed", String(x === r));
+  $("role-name").textContent = r.name;
+  $("role-desc").textContent = r.desc;
+  $("role-notes").innerHTML = r.notes.map((n) => `<li>${n}</li>`).join("");
+
+  // Sidebar
+  const side = $("sidebar");
+  side.innerHTML = "";
+  for (const [group, items] of GROUPS) {
+    const rows = [];
+    for (const [label, mod, phase, kids] of items) {
+      const shownKids = (kids || []).filter(([, m]) => r.perms[m]);
+      if (!(mod && r.perms[mod]) && !shownKids.length) continue;
+      rows.push(`<div class="item"><span>${label}</span>${soon(phase)}</div>`);
+      for (const [l, , p] of shownKids) rows.push(`<div class="item child"><span>${l}</span>${soon(p)}</div>`);
+    }
+    if (rows.length) side.insertAdjacentHTML("beforeend", `<div class="group">${group}</div>${rows.join("")}`);
+  }
+  if (!side.innerHTML) side.innerHTML = `<div class="empty">Nothing</div>`;
+
+  // Table
+  const body = $("role-table");
+  body.innerHTML = "";
+  let last = "";
+  for (const m of MODULES) {
+    const p = r.perms[m.mod];
+    if (!p) continue;
+    if (m.group !== last) {
+      body.insertAdjacentHTML("beforeend", `<tr class="grp"><td colspan="3">${m.group}</td></tr>`);
+      last = m.group;
+    }
+    const name = m.parent ? `<span class="muted">${m.parent} &rsaquo; </span>${m.label}` : m.label;
+    body.insertAdjacentHTML("beforeend", `<tr><th style="font-weight:500">${name} ${soon(m.phase)}</th><td>${acts(p[0])}</td><td>${badge(p[1])}</td></tr>`);
+  }
+}
+
+function showMatrix() {
+  const head = `<thead><tr><th>Sidebar name</th>${ROLES.map((r) => `<th><span class="rot">${r.name}</span></th>`).join("")}</tr></thead>`;
+  let body = "";
+  let last = "";
+  for (const m of MODULES) {
+    if (m.group !== last) {
+      body += `<tr class="grp"><td colspan="${ROLES.length + 1}">${m.group}</td></tr>`;
+      last = m.group;
+    }
+    body += `<tr><td style="text-align:left">${m.parent ? `<span class="muted">${m.parent} &rsaquo; </span>` : ""}${m.label} ${soon(m.phase)}</td>` +
+      ROLES.map((r) => {
+        const p = r.perms[m.mod];
+        return `<td>${p ? `<span class="cell" title="${SCOPE[p[1]][0]}" style="background:${SCOPE[p[1]][1]}">${p[0]}</span>` : `<span class="cell none">&ndash;</span>`}</td>`;
+      }).join("") + `</tr>`;
+  }
+  $("matrix").innerHTML = head + `<tbody>${body}</tbody>`;
+}
+
+function showSummary() {
+  $("summary").innerHTML = ROLES.map((r) => {
+    const mods = MODULES.filter((m) => r.perms[m.mod]);
+    const now = mods.filter((m) => m.phase <= 4);
+    const groups = [...new Set(mods.map((m) => m.group))];
+    return `<div class="card pad"><h4>${r.name}</h4><div class="count">${now.length} modules available now, ${mods.length - now.length} in later phases</div>
+      <p class="muted" style="margin:8px 0">${r.desc}</p>
+      <div class="acts">${groups.map((g) => `<span class="act">${g}</span>`).join("")}</div></div>`;
+  }).join("");
+}
+
+for (const t of document.querySelectorAll(".tab"))
+  t.onclick = () => {
+    for (const x of document.querySelectorAll(".tab")) x.setAttribute("aria-selected", String(x === t));
+    for (const v of ["role", "matrix", "summary"]) $("view-" + v).hidden = v !== t.dataset.view;
+  };
+
+showRole();
+showMatrix();
+showSummary();
+</script>
+</body>
+</html>

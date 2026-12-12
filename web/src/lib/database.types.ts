@@ -256,6 +256,104 @@ export type Database = {
           { foreignKeyName: "districts_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
         ];
       };
+      farm_activities: {
+        Row: {
+          id: string;
+          client_uuid: string | null;
+          farm_id: string;
+          farmer_id: string;
+          activity_type: string;
+          done_on: string;
+          crop: string | null;
+          recommendation_id: string | null;
+          calendar_entry_id: string | null;
+          product: string | null;
+          quantity: number | null;
+          unit: string | null;
+          area_ha: number | null;
+          labour_days: number | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          client_uuid?: string | null;
+          farm_id: string;
+          farmer_id: string;
+          activity_type: string;
+          done_on: string;
+          crop?: string | null;
+          recommendation_id?: string | null;
+          calendar_entry_id?: string | null;
+          product?: string | null;
+          quantity?: number | null;
+          unit?: string | null;
+          area_ha?: number | null;
+          labour_days?: number | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          client_uuid?: string | null;
+          farm_id?: string;
+          farmer_id?: string;
+          activity_type?: string;
+          done_on?: string;
+          crop?: string | null;
+          recommendation_id?: string | null;
+          calendar_entry_id?: string | null;
+          product?: string | null;
+          quantity?: number | null;
+          unit?: string | null;
+          area_ha?: number | null;
+          labour_days?: number | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "farm_activities_calendar_entry_id_fkey"; columns: ["calendar_entry_id"]; isOneToOne: false; referencedRelation: "application_calendar"; referencedColumns: ["id"] },
+          { foreignKeyName: "farm_activities_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
+          { foreignKeyName: "farm_activities_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
+          { foreignKeyName: "farm_activities_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "farm_activities_recommendation_id_fkey"; columns: ["recommendation_id"]; isOneToOne: false; referencedRelation: "recommendations"; referencedColumns: ["id"] },
+        ];
+      };
+      farm_activity_photos: {
+        Row: {
+          id: string;
+          activity_id: string;
+          storage_path: string;
+          created_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          activity_id: string;
+          storage_path: string;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          activity_id?: string;
+          storage_path?: string;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "farm_activity_photos_activity_id_fkey"; columns: ["activity_id"]; isOneToOne: false; referencedRelation: "farm_activities"; referencedColumns: ["id"] },
+        ];
+      };
       farm_photos: {
         Row: {
           id: string;
@@ -1756,6 +1854,42 @@ export type Database = {
         };
         Relationships: [];
       };
+      farm_activities_list: {
+        Row: {
+          id: string | null;
+          client_uuid: string | null;
+          farm_id: string | null;
+          farmer_id: string | null;
+          activity_type: string | null;
+          done_on: string | null;
+          crop: string | null;
+          recommendation_id: string | null;
+          calendar_entry_id: string | null;
+          product: string | null;
+          quantity: number | null;
+          unit: string | null;
+          area_ha: number | null;
+          labour_days: number | null;
+          notes: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          farm_code: string | null;
+          farm_name: string | null;
+          farmer_code: string | null;
+          farmer_name: string | null;
+          region_id: number | null;
+          region_name: string | null;
+          crop_name_en: string | null;
+          crop_name_sw: string | null;
+          rec_code: string | null;
+          calendar_activity: string | null;
+          calendar_due_on: string | null;
+          photo_count: number | null;
+        };
+        Relationships: [];
+      };
       farm_plots_list: {
         Row: {
           id: string | null;
@@ -2084,6 +2218,7 @@ export type Database = {
       admin_update_user: { Args: { p_user_id: string | null; p_role_key: string | null; p_region_id: number | null; p_is_active: boolean | null; p_full_name: string | null; p_phone: string | null }; Returns: Database["public"]["Tables"]["profiles"]["Row"] };
       assignable_roles: { Args: Record<PropertyKey, never>; Returns: Database["public"]["Tables"]["roles"]["Row"][] };
       audit_decision: { Args: { p_table: string | null; p_record_id: string | null; p_action: string | null; p_details?: Json | null }; Returns: undefined };
+      can_access_activity: { Args: { p_activity_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_farm: { Args: { p_farm_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_farmer: { Args: { p_farmer_id: string | null; p_action: string | null; p_module?: string | null }; Returns: boolean };
       can_access_recommendation: { Args: { p_rec_id: string | null; p_action: string | null }; Returns: boolean };

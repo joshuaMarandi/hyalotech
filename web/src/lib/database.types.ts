@@ -1212,6 +1212,69 @@ export type Database = {
           { foreignKeyName: "labs_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
         ];
       };
+      learning_resources: {
+        Row: {
+          id: string;
+          kind: string;
+          category: string;
+          title_en: string;
+          title_sw: string | null;
+          summary_en: string | null;
+          summary_sw: string | null;
+          body_en: string | null;
+          body_sw: string | null;
+          video_url: string | null;
+          storage_path: string | null;
+          crops: string[];
+          published: boolean;
+          published_at: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          kind: string;
+          category: string;
+          title_en: string;
+          title_sw?: string | null;
+          summary_en?: string | null;
+          summary_sw?: string | null;
+          body_en?: string | null;
+          body_sw?: string | null;
+          video_url?: string | null;
+          storage_path?: string | null;
+          crops?: string[];
+          published?: boolean;
+          published_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          kind?: string;
+          category?: string;
+          title_en?: string;
+          title_sw?: string | null;
+          summary_en?: string | null;
+          summary_sw?: string | null;
+          body_en?: string | null;
+          body_sw?: string | null;
+          video_url?: string | null;
+          storage_path?: string | null;
+          crops?: string[];
+          published?: boolean;
+          published_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
       linkage_requests: {
         Row: {
           id: string;
@@ -1413,6 +1476,57 @@ export type Database = {
         Relationships: [
           { foreignKeyName: "loans_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
         ];
+      };
+      news_posts: {
+        Row: {
+          id: string;
+          title_en: string;
+          title_sw: string | null;
+          body_en: string;
+          body_sw: string | null;
+          audience: string[];
+          pinned: boolean;
+          published: boolean;
+          published_at: string | null;
+          expires_on: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          title_en: string;
+          title_sw?: string | null;
+          body_en: string;
+          body_sw?: string | null;
+          audience?: string[];
+          pinned?: boolean;
+          published?: boolean;
+          published_at?: string | null;
+          expires_on?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          title_en?: string;
+          title_sw?: string | null;
+          body_en?: string;
+          body_sw?: string | null;
+          audience?: string[];
+          pinned?: boolean;
+          published?: boolean;
+          published_at?: string | null;
+          expires_on?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
       };
       officer_assignments: {
         Row: {
@@ -2210,6 +2324,53 @@ export type Database = {
           { foreignKeyName: "sample_status_history_sample_id_fkey"; columns: ["sample_id"]; isOneToOne: false; referencedRelation: "soil_samples"; referencedColumns: ["id"] },
         ];
       };
+      saved_reports: {
+        Row: {
+          id: string;
+          name: string;
+          description: string | null;
+          dataset: string;
+          filters: Json;
+          search: string | null;
+          sort: Json | null;
+          columns: string[];
+          shared: boolean;
+          owner_id: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          description?: string | null;
+          dataset: string;
+          filters?: Json;
+          search?: string | null;
+          sort?: Json | null;
+          columns?: string[];
+          shared?: boolean;
+          owner_id?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          description?: string | null;
+          dataset?: string;
+          filters?: Json;
+          search?: string | null;
+          sort?: Json | null;
+          columns?: string[];
+          shared?: boolean;
+          owner_id?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "saved_reports_owner_id_fkey"; columns: ["owner_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
       soil_results: {
         Row: {
           id: string;
@@ -2353,6 +2514,64 @@ export type Database = {
           { foreignKeyName: "soil_samples_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
           { foreignKeyName: "soil_samples_lab_id_fkey"; columns: ["lab_id"]; isOneToOne: false; referencedRelation: "labs"; referencedColumns: ["id"] },
           { foreignKeyName: "soil_samples_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
+        ];
+      };
+      support_tickets: {
+        Row: {
+          id: string;
+          client_uuid: string | null;
+          ticket_code: string;
+          subject: string;
+          body: string;
+          category: string;
+          priority: string;
+          status: string;
+          farmer_id: string | null;
+          raised_by: string;
+          assigned_to: string | null;
+          resolved_at: string | null;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          client_uuid?: string | null;
+          ticket_code: string;
+          subject: string;
+          body: string;
+          category?: string;
+          priority?: string;
+          status?: string;
+          farmer_id?: string | null;
+          raised_by?: string;
+          assigned_to?: string | null;
+          resolved_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          client_uuid?: string | null;
+          ticket_code?: string;
+          subject?: string;
+          body?: string;
+          category?: string;
+          priority?: string;
+          status?: string;
+          farmer_id?: string | null;
+          raised_by?: string;
+          assigned_to?: string | null;
+          resolved_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "support_tickets_assigned_to_fkey"; columns: ["assigned_to"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "support_tickets_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "support_tickets_raised_by_fkey"; columns: ["raised_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
         ];
       };
       survey_assignments: {
@@ -2614,6 +2833,167 @@ export type Database = {
         };
         Relationships: [
           { foreignKeyName: "sync_events_profile_id_fkey"; columns: ["profile_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      ticket_messages: {
+        Row: {
+          id: string;
+          ticket_id: string;
+          body: string;
+          author_id: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          ticket_id: string;
+          body: string;
+          author_id?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          ticket_id?: string;
+          body?: string;
+          author_id?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "ticket_messages_author_id_fkey"; columns: ["author_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "ticket_messages_ticket_id_fkey"; columns: ["ticket_id"]; isOneToOne: false; referencedRelation: "support_tickets"; referencedColumns: ["id"] },
+        ];
+      };
+      training_attendance: {
+        Row: {
+          id: string;
+          training_id: string;
+          farmer_id: string;
+          attended: boolean;
+          notes: string | null;
+          created_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          training_id: string;
+          farmer_id: string;
+          attended?: boolean;
+          notes?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          training_id?: string;
+          farmer_id?: string;
+          attended?: boolean;
+          notes?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "training_attendance_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "training_attendance_training_id_fkey"; columns: ["training_id"]; isOneToOne: false; referencedRelation: "trainings"; referencedColumns: ["id"] },
+        ];
+      };
+      training_materials: {
+        Row: {
+          id: string;
+          training_id: string;
+          name: string;
+          storage_path: string;
+          mime_type: string | null;
+          size_bytes: number | null;
+          created_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          training_id: string;
+          name: string;
+          storage_path: string;
+          mime_type?: string | null;
+          size_bytes?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          training_id?: string;
+          name?: string;
+          storage_path?: string;
+          mime_type?: string | null;
+          size_bytes?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "training_materials_training_id_fkey"; columns: ["training_id"]; isOneToOne: false; referencedRelation: "trainings"; referencedColumns: ["id"] },
+        ];
+      };
+      trainings: {
+        Row: {
+          id: string;
+          title: string;
+          topic: string;
+          description: string | null;
+          venue: string;
+          region_id: number | null;
+          district_id: number | null;
+          lat: number | null;
+          lng: number | null;
+          starts_at: string;
+          ends_at: string | null;
+          trainer: string | null;
+          capacity: number | null;
+          status: string;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          title: string;
+          topic: string;
+          description?: string | null;
+          venue: string;
+          region_id?: number | null;
+          district_id?: number | null;
+          lat?: number | null;
+          lng?: number | null;
+          starts_at: string;
+          ends_at?: string | null;
+          trainer?: string | null;
+          capacity?: number | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          title?: string;
+          topic?: string;
+          description?: string | null;
+          venue?: string;
+          region_id?: number | null;
+          district_id?: number | null;
+          lat?: number | null;
+          lng?: number | null;
+          starts_at?: string;
+          ends_at?: string | null;
+          trainer?: string | null;
+          capacity?: number | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "trainings_district_id_fkey"; columns: ["district_id"]; isOneToOne: false; referencedRelation: "districts"; referencedColumns: ["id"] },
+          { foreignKeyName: "trainings_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
         ];
       };
       villages: {
@@ -3241,6 +3621,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      saved_reports_list: {
+        Row: {
+          id: string | null;
+          name: string | null;
+          description: string | null;
+          dataset: string | null;
+          filters: Json | null;
+          search: string | null;
+          sort: Json | null;
+          columns: string[] | null;
+          shared: boolean | null;
+          owner_id: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          owner_name: string | null;
+        };
+        Relationships: [];
+      };
       soil_samples_list: {
         Row: {
           id: string | null;
@@ -3277,6 +3675,34 @@ export type Database = {
           phosphorus_mgkg: number | null;
           potassium_cmolkg: number | null;
           analysed_on: string | null;
+        };
+        Relationships: [];
+      };
+      support_tickets_list: {
+        Row: {
+          id: string | null;
+          client_uuid: string | null;
+          ticket_code: string | null;
+          subject: string | null;
+          body: string | null;
+          category: string | null;
+          priority: string | null;
+          status: string | null;
+          farmer_id: string | null;
+          raised_by: string | null;
+          assigned_to: string | null;
+          resolved_at: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          deleted_at: string | null;
+          raised_by_name: string | null;
+          raised_by_role: string | null;
+          assigned_to_name: string | null;
+          farmer_code: string | null;
+          region_id: number | null;
+          region_name: string | null;
+          message_count: number | null;
+          last_message_at: string | null;
         };
         Relationships: [];
       };
@@ -3364,6 +3790,34 @@ export type Database = {
         };
         Relationships: [];
       };
+      trainings_list: {
+        Row: {
+          id: string | null;
+          title: string | null;
+          topic: string | null;
+          description: string | null;
+          venue: string | null;
+          region_id: number | null;
+          district_id: number | null;
+          lat: number | null;
+          lng: number | null;
+          starts_at: string | null;
+          ends_at: string | null;
+          trainer: string | null;
+          capacity: number | null;
+          status: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          region_name: string | null;
+          district_name: string | null;
+          registered_count: number | null;
+          attended_count: number | null;
+          material_count: number | null;
+        };
+        Relationships: [];
+      };
       users_list: {
         Row: {
           id: string | null;
@@ -3402,12 +3856,15 @@ export type Database = {
       can_access_sample: { Args: { p_sample_id: string | null; p_module: string | null; p_action: string | null }; Returns: boolean };
       can_access_sample_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
       can_access_scan_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
+      can_access_ticket: { Args: { p_ticket_id: string | null; p_action: string | null }; Returns: boolean };
+      can_see_training: { Args: { p_region_id: number | null; p_action: string | null }; Returns: boolean };
       cancel_order: { Args: { p_order_id: string | null }; Returns: undefined };
       create_recommendation: { Args: { p: Json | null }; Returns: string };
       current_officer_id: { Args: Record<PropertyKey, never>; Returns: string };
       current_region_id: { Args: Record<PropertyKey, never>; Returns: number };
       current_role_id: { Args: Record<PropertyKey, never>; Returns: number };
       current_role_key: { Args: Record<PropertyKey, never>; Returns: string };
+      dashboard_stats: { Args: { p_from?: string | null; p_to?: string | null }; Returns: Json };
       dashboard_summary: { Args: Record<PropertyKey, never>; Returns: Json };
       dealers_near: { Args: { p_lat: number | null; p_lng: number | null; p_limit?: number | null }; Returns: { id: string | null; dealer_code: string | null; business_name: string | null; phone: string | null; address: string | null; region_name: string | null; lat: number | null; lng: number | null; delivers: boolean | null; distance_km: number | null }[] };
       decide_linkage: { Args: { p_id: string | null; p_decision: string | null; p_note?: string | null }; Returns: undefined };
@@ -3448,6 +3905,7 @@ export type Database = {
       scope_rank: { Args: { p_scope: string | null }; Returns: number };
       set_assignment_status: { Args: { p_assignment_id: string | null; p_status: string | null }; Returns: Database["public"]["Tables"]["survey_assignments"]["Row"] };
       set_calendar_done: { Args: { p_entry_id: string | null; p_done: boolean | null; p_at?: string | null }; Returns: Database["public"]["Tables"]["application_calendar"]["Row"] };
+      support_agents: { Args: Record<PropertyKey, never>; Returns: { id: string | null; full_name: string | null }[] };
       survey_definition_errors: { Args: { p_definition: Json | null }; Returns: string[] };
       survey_draft: { Args: { p_survey_id: string | null }; Returns: Database["public"]["Tables"]["survey_versions"]["Row"] };
       user_sign_in_info: { Args: { p_ids: string[] | null }; Returns: { id: string | null; last_sign_in_at: string | null; email_confirmed_at: string | null; banned_until: string | null }[] };

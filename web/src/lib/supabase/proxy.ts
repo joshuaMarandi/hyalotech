@@ -34,7 +34,10 @@ export async function updateSession(request: NextRequest) {
   const signedIn = Boolean(data?.claims?.sub);
   const { pathname } = request.nextUrl;
 
-  if (!signedIn && !isPublic(pathname)) {
+  // The Android app sends a Bearer token instead of the session cookie. The
+  // route handler checks that token itself (getApiContext), so let it through.
+  const bearer = request.headers.get("authorization")?.toLowerCase().startsWith("bearer ");
+  if (!signedIn && !isPublic(pathname) && !(bearer && pathname.startsWith("/api/"))) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: { code: "unauthorized", message: "Sign in required" } }, { status: 401 });
     }

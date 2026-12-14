@@ -239,3 +239,25 @@
     background-image: radial-gradient(28rem 14rem at 0% 0%, var(--page-glow-1), transparent 70%);
   }
 }
+
+/* Landing page: the still farm picture while the 3D farm loads. A slow drift,
+   a slight dim and a light sweep show that something is still coming. */
+@layer components {
+  .farm-waiting {
+    filter: saturate(0.75) brightness(0.9);
+    animation: farm-drift 9s ease-in-out infinite alternate;
+  }
+  .farm-sheen {
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.18) 50%, transparent 65%);
+    background-size: 250% 100%;
+    animation: farm-sheen 2.2s linear infinite;
+  }
+}
+@keyframes farm-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+@keyframes farm-sheen {
+  from { background-position: 150% 0; }
+  to { background-position: -100% 0; }
+}

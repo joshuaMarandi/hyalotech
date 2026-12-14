@@ -27,6 +27,7 @@ export function FarmStory({ hero, steps, labels }: { hero: React.ReactNode; step
   const wide = useSyncExternalStore(watchWidth, isWide, () => true);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  const [loaded, setLoaded] = useState(0);
   const [paused, setPaused] = useState(false);
   const [active, setActive] = useState(0);
   const section = useRef<HTMLElement>(null);
@@ -63,6 +64,7 @@ export function FarmStory({ hero, steps, labels }: { hero: React.ReactNode; step
     const load = async () => {
       try {
         const { createFarmScene } = await import("./scene");
+        if (!stopped) setLoaded(0.1);
         const made = await createFarmScene(canvasEl, {
           text: wide ? "left" : "below",
           space: (step) => panels.current[step]?.offsetTop ?? stageEl.clientHeight * 0.6,
@@ -73,7 +75,11 @@ export function FarmStory({ hero, steps, labels }: { hero: React.ReactNode; step
             el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -50%)`;
           },
           lowPower: !wide,
-          onReady: () => setReady(true),
+          onProgress: (share) => setLoaded((was) => Math.max(was, 0.1 + share * 0.85)),
+          onReady: () => {
+            setLoaded(1);
+            setReady(true);
+          },
           onLost: () => setFailed(true),
         });
         if (stopped) return made.dispose();
@@ -99,6 +105,7 @@ export function FarmStory({ hero, steps, labels }: { hero: React.ReactNode; step
       scene.current?.dispose();
       scene.current = null;
       setReady(false);
+      setLoaded(0);
     };
   }, [live, wide, count]);
 
@@ -137,11 +144,22 @@ export function FarmStory({ hero, steps, labels }: { hero: React.ReactNode; step
 
   return (
     <section ref={section} className="relative h-[calc(340svh-4rem)] border-b bg-accent">
-      <div ref={stage} className="sticky top-16 h-[calc(100svh-4rem)] overflow-hidden">
+      <div ref={stage} aria-busy={!ready} className={cn("sticky top-16 h-[calc(100svh-4rem)] overflow-hidden", !ready && "cursor-progress")}>
         {ready ? null : (
-          // eslint-disable-next-line @next/next/no-img-element -- plain background picture while the 3D loads
-          <img src="/landing/farm-0.webp" alt="" className="absolute inset-0 size-full object-cover" />
+          <div aria-hidden className="absolute inset-0 overflow-hidden">
+            {/* The still picture slowly drifts and dims while the 3D loads, so the page looks alive but not yet started. */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- plain background picture while the 3D loads */}
+            <img src="/landing/farm-0.webp" alt="" className="farm-waiting absolute inset-0 size-full object-cover" />
+            <div className="farm-sheen absolute inset-0" />
+          </div>
         )}
+        <div
+          aria-hidden
+          className={cn("absolute inset-x-0 top-0 z-10 h-1 bg-black/10 transition-opacity duration-700", ready && "opacity-0")}
+        >
+          <div className="h-full origin-left bg-sky-400 shadow-[0_0_10px_rgb(56_189_248)] transition-transform duration-500 ease-out" style={{ transform: `scaleX(${loaded})` }} />
+        </div>
+        <LoadRing share={loaded} done={ready} />
         {/* A lost or replaced 3D context cannot be used again: a new size class gets a new canvas. */}
         <canvas key={String(wide)} ref={canvas} aria-hidden className={cn("absolute inset-0 size-full transition-opacity duration-700", ready ? "opacity-100" : "opacity-0")} />
 
@@ -182,7 +200,7 @@ export function FarmStory({ hero, steps, labels }: { hero: React.ReactNode; step
         </div>
 
         <div className="absolute inset-x-3 bottom-2 flex items-center justify-between sm:inset-x-6">
-          <nav aria-label={labels.steps} className="flex items-center rounded-full border bg-card px-1.5">
+          <nav aria-label={labels.steps} className={cn("flex items-center rounded-full border bg-card px-1.5 transition-opacity", !ready && "pointer-events-none animate-pulse opacity-60")}>
             {[labels.start, ...steps.map((s) => s.title)].map((title, i) => (
               <button
                 key={title}
@@ -203,6 +221,39 @@ export function FarmStory({ hero, steps, labels }: { hero: React.ReactNode; step
         </div>
       </div>
     </section>
+  );
+}
+
+/** A ring that fills as the 3D files arrive, over the part of the farm where the story plays. */
+function LoadRing({ share, done }: { share: number; done: boolean }) {
+  const r = 22;
+  const length = 2 * Math.PI * r;
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "pointer-events-none absolute top-[22%] left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 lg:top-[30%] lg:left-[68%]",
+        done ? "opacity-0" : "opacity-100",
+      )}
+    >
+      <div className="glass flex size-16 items-center justify-center rounded-full border border-white/40">
+        <svg viewBox="0 0 56 56" className="size-14 -rotate-90">
+          <circle cx="28" cy="28" r={r} fill="none" strokeWidth="4" className="stroke-white/30" />
+          <circle
+            cx="28"
+            cy="28"
+            r={r}
+            fill="none"
+            strokeWidth="4"
+            strokeLinecap="round"
+            className="stroke-sky-400 transition-[stroke-dashoffset] duration-500 ease-out"
+            strokeDasharray={length}
+            strokeDashoffset={length * (1 - share)}
+          />
+        </svg>
+        <span className="absolute size-2.5 animate-ping rounded-full bg-sky-400" />
+      </div>
+    </div>
   );
 }
 

@@ -49,6 +49,8 @@ type Options = {
   onAnchor?: (name: Anchor, x: number, y: number, show: number) => void;
   lowPower?: boolean;
   onReady?: () => void;
+  /** Share of the files downloaded so far, 0 to 1 */
+  onProgress?: (share: number) => void;
   onLost?: () => void;
   base?: string;
 };
@@ -108,9 +110,16 @@ export async function createFarmScene(canvas: HTMLCanvasElement, options: Option
   const { lowPower = false, text, base = "/landing/3d/" } = options;
 
   // Files -----------------------------------------------------------------------
+  const FILES = 22;
+  let done = 0;
+  const counted = async <T,>(job: Promise<T>) => {
+    const result = await job;
+    options.onProgress?.(++done / FILES);
+    return result;
+  };
   const loader = new THREE.TextureLoader();
   const picture = async (name: string, repeat = false, colour = true) => {
-    const t = await loader.loadAsync(`${base}${name}.webp`);
+    const t = await counted(loader.loadAsync(`${base}${name}.webp`));
     if (colour) t.colorSpace = THREE.SRGBColorSpace;
     if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = lowPower ? 2 : 6;
@@ -131,8 +140,8 @@ export async function createFarmScene(canvas: HTMLCanvasElement, options: Option
     picture("maize-sick"),
     picture(lowPower ? "sky-small" : "sky"),
     picture("light"),
-    gltf.loadAsync(`${base}officer.glb`),
-    gltf.loadAsync(`${base}farmer.glb`),
+    counted(gltf.loadAsync(`${base}officer.glb`)),
+    counted(gltf.loadAsync(`${base}farmer.glb`)),
     picture("officer-body", true),
     picture("officer-body-n", true, false),
     picture("officer-head", true),

@@ -824,7 +824,8 @@
       "crops": "Mazao",
       "geography": "Kata na vijiji",
       "labs": "Maabara",
-      "system": "Mfumo"
+      "system": "Mfumo",
+      "soil": "Vigezo vya udongo"
     },
     "contactsTitle": "Mawasiliano ya msaada",
     "contactsDescription": "Huonyeshwa kwa wakulima na maafisa ugani kwenye programu ya Android.",
@@ -1626,7 +1627,8 @@
     "emptyDescription": "Weka viwango kwa kila zao ili majibu ya udongo yatathminiwe.",
     "tabs": {
       "requirements": "Mahitaji",
-      "products": "Bidhaa"
+      "products": "Bidhaa",
+      "programmes": "Mipango ya mbolea"
     },
     "fields": {
       "parameter": "Kipimo",
@@ -3190,6 +3192,97 @@
       "yieldPlaceholder": "mf. 1.2",
       "addChoice": "Ongeza chaguo la zao",
       "subsoil": "Udongo wa chini (inchi 6 hadi 24)"
+    }
+  },
+  "programmes": {
+    "add": "Mpango mpya",
+    "editTitle": "Hariri mpango",
+    "copy": "Nakili mpango",
+    "description": "Mahitaji ya zao kwa kila tani ya mavuno, na hatua za kuyatoa. Ripoti za udongo hutumia mpango hai wa zao la kwanza.",
+    "empty": "Bado hakuna mipango.",
+    "active": "Hai",
+    "inactive": "Haitumiki",
+    "pickCrop": "Chagua zao",
+    "pickProduct": "Chagua bidhaa",
+    "saved": "Mpango umehifadhiwa",
+    "requirements": "Mahitaji ya virutubisho (kg kwa ekari)",
+    "requirementsHint": "Hitaji = kwa tani x lengo la mavuno + kiasi cha kudumu - kigezo cha udongo x kilichopo udongoni. Acha safu tupu kama zao halihitaji.",
+    "steps": "Hatua za uwekaji",
+    "stepsHint": "Hatua za kudumu hutumia kiasi chao. Hatua za pengo hujaza kilichobaki, kwa mpangilio wa hesabu, baada ya hatua za kudumu.",
+    "noSteps": "Bado hakuna hatua.",
+    "addStep": "Ongeza hatua",
+    "stepN": "Hatua {n}",
+    "moveUp": "Panda juu",
+    "moveDown": "Shuka chini",
+    "removeStep": "Ondoa hatua",
+    "valuesNote": "Tumia thamani kutoka kitabu au zilizothibitishwa na mtaalamu wa kilimo tu.",
+    "fields": {
+      "name": "Jina la mpango",
+      "yieldGoal": "Lengo la mavuno (tani kwa ekari)",
+      "steps": "Hatua",
+      "status": "Hali",
+      "notes": "Maelezo",
+      "perTonne": "Kwa tani",
+      "constant": "Kiasi cha kudumu",
+      "soilParameter": "Toa thamani ya udongo",
+      "soilFactor": "Kigezo cha udongo",
+      "dapFrom": "Kuanzia siku",
+      "dapTo": "Hadi siku",
+      "method": "Jinsi kiasi kinavyohesabiwa",
+      "share": "Sehemu (0 hadi 1)",
+      "calcOrder": "Mpangilio wa hesabu",
+      "decimals": "Zungusha juu hadi desimali",
+      "inBalance": "Inahesabiwa kwenye mizani"
+    },
+    "methods": {
+      "fixed": "Kiasi cha kudumu",
+      "fill_gap": "Jaza pengo lililobaki",
+      "share_of_gap": "Sehemu ya pengo lililobaki",
+      "share_of_requirement": "Sehemu ya hitaji lote",
+      "none": "Hakuna bidhaa (ukaguzi, mavuno)"
+    },
+    "errors": {
+      "crop": "Chagua zao.",
+      "name": "Upe mpango jina.",
+      "yield": "Lengo la mavuno liwe zaidi ya 0.",
+      "volume": "Ujazo wa udongo uwe zaidi ya 0.",
+      "number": "Thamani moja ya mahitaji si namba.",
+      "stepNumber": "Hatua {n}: thamani moja si namba.",
+      "fixed": "Hatua {n}: hatua ya kudumu inahitaji bidhaa na kiasi.",
+      "gap": "Hatua {n}: chagua bidhaa na kirutubisho inachojaza.",
+      "share": "Hatua {n}: sehemu iwe zaidi ya 0 na isizidi 1.",
+      "dap": "Hatua {n}: siku ya kuanzia iko baada ya siku ya mwisho."
+    }
+  },
+  "soilParams": {
+    "search": "Tafuta vigezo",
+    "add": "Ongeza kigezo",
+    "edit": "Hariri kigezo",
+    "empty": "Hakuna vigezo vya udongo.",
+    "hint": "Kile maabara huingiza kwa kila sampuli na ripoti za udongo huonyesha. Zima kigezo badala ya kukiondoa.",
+    "codeTaken": "Kigezo kingine tayari kinatumia msimbo huu.",
+    "codeLocked": "Msimbo hauwezi kubadilika baada ya matokeo kuutumia.",
+    "freeText": "Maandishi huru",
+    "optionsHint": "Tenganisha majibu kwa koma. Acha tupu kwa maandishi huru.",
+    "kinds": {
+      "numeric": "Namba",
+      "text": "Maelezo"
+    },
+    "fields": {
+      "code": "Msimbo",
+      "name": "Kigezo",
+      "nameEn": "Jina (Kiingereza)",
+      "nameSw": "Jina (Kiswahili)",
+      "unit": "Kipimo",
+      "kind": "Aina",
+      "group": "Sehemu ya ripoti",
+      "range": "Thamani zinazoruhusiwa",
+      "min": "Thamani ya chini inayokubalika",
+      "max": "Thamani ya juu inayokubalika",
+      "options": "Majibu",
+      "order": "Mpangilio",
+      "perAcre": "Onyesha kg kwa ekari kwenye ripoti",
+      "ratable": "Hupimwa dhidi ya mahitaji ya zao"
     }
   }
 }

@@ -824,7 +824,8 @@
       "crops": "Crops",
       "geography": "Wards and villages",
       "labs": "Laboratories",
-      "system": "System"
+      "system": "System",
+      "soil": "Soil parameters"
     },
     "contactsTitle": "Support contacts",
     "contactsDescription": "Shown to farmers and field officers in the Android app.",
@@ -1626,7 +1627,8 @@
     "emptyDescription": "Add thresholds for each crop so soil results can be rated.",
     "tabs": {
       "requirements": "Requirements",
-      "products": "Products"
+      "products": "Products",
+      "programmes": "Fertilizer programmes"
     },
     "fields": {
       "parameter": "Parameter",
@@ -3190,6 +3192,97 @@
       "yieldPlaceholder": "e.g. 1.2",
       "addChoice": "Add crop choice",
       "subsoil": "Subsoil (6 to 24 inches)"
+    }
+  },
+  "programmes": {
+    "add": "New programme",
+    "editTitle": "Edit programme",
+    "copy": "Copy programme",
+    "description": "What the crop needs per tonne of yield, and the steps that supply it. Soil reports use the active programme for the first crop choice.",
+    "empty": "No programmes yet.",
+    "active": "Active",
+    "inactive": "Not active",
+    "pickCrop": "Pick a crop",
+    "pickProduct": "Pick a product",
+    "saved": "Programme saved",
+    "requirements": "Nutrient requirements (kg per acre)",
+    "requirementsHint": "Need = per tonne x yield goal + fixed amount - soil factor x what the soil already holds. Leave a row blank if the crop has no need for it.",
+    "steps": "Application steps",
+    "stepsHint": "Fixed steps use their rate. Gap steps fill what is still missing, in calculation order, after the fixed steps.",
+    "noSteps": "No steps yet.",
+    "addStep": "Add step",
+    "stepN": "Step {n}",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "removeStep": "Remove step",
+    "valuesNote": "Use only values from the workbook or confirmed by the agronomist.",
+    "fields": {
+      "name": "Programme name",
+      "yieldGoal": "Yield goal (t per acre)",
+      "steps": "Steps",
+      "status": "Status",
+      "notes": "Notes",
+      "perTonne": "Per tonne",
+      "constant": "Fixed amount",
+      "soilParameter": "Subtract soil value",
+      "soilFactor": "Soil factor",
+      "dapFrom": "From day",
+      "dapTo": "To day",
+      "method": "How the rate is worked out",
+      "share": "Share (0 to 1)",
+      "calcOrder": "Calculation order",
+      "decimals": "Round up to decimals",
+      "inBalance": "Counts in balance"
+    },
+    "methods": {
+      "fixed": "Fixed rate",
+      "fill_gap": "Fill the remaining gap",
+      "share_of_gap": "Share of the remaining gap",
+      "share_of_requirement": "Share of the full need",
+      "none": "No product (scouting, harvest)"
+    },
+    "errors": {
+      "crop": "Pick a crop.",
+      "name": "Give the programme a name.",
+      "yield": "Yield goal must be more than 0.",
+      "volume": "Soil volume must be more than 0.",
+      "number": "A requirement value is not a number.",
+      "stepNumber": "Step {n}: a value is not a number.",
+      "fixed": "Step {n}: a fixed step needs a product and a rate.",
+      "gap": "Step {n}: pick the product and the nutrient it fills.",
+      "share": "Step {n}: share must be more than 0 and at most 1.",
+      "dap": "Step {n}: the from day is after the to day."
+    }
+  },
+  "soilParams": {
+    "search": "Search parameters",
+    "add": "Add parameter",
+    "edit": "Edit parameter",
+    "empty": "No soil parameters.",
+    "hint": "What labs enter for each sample and what soil reports show. Switch a parameter off instead of removing it.",
+    "codeTaken": "Another parameter already uses this code.",
+    "codeLocked": "The code cannot change once results use it.",
+    "freeText": "Free text",
+    "optionsHint": "Separate answers with commas. Leave blank for free text.",
+    "kinds": {
+      "numeric": "Number",
+      "text": "Description"
+    },
+    "fields": {
+      "code": "Code",
+      "name": "Parameter",
+      "nameEn": "Name (English)",
+      "nameSw": "Name (Swahili)",
+      "unit": "Unit",
+      "kind": "Type",
+      "group": "Report section",
+      "range": "Allowed values",
+      "min": "Lowest value accepted",
+      "max": "Highest value accepted",
+      "options": "Answers",
+      "order": "Order",
+      "perAcre": "Show kg per acre on the report",
+      "ratable": "Rated against crop requirements"
     }
   }
 }

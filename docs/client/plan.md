@@ -84,7 +84,7 @@ All 39 pages move onto these before Part 1. Page subtitles and intro text go.
 The workbook's cached results match the prompt's figures, so they are the
 expected values for an automated test: lime 500, manure 800, DAP 53, zinc
 sulphate 3.7 and 0.8, urea 80, Hortiplus 150 and 15, borax 2.8 twice,
-ammonium sulphate 18.1; mineral totals N 81.9, P2O5 50.5, K2O 41.7 (these
+ammonium sulphate 17.8 (see problem 15; the saved value is 18.1); mineral totals N 81.9, P2O5 50.5, K2O 41.7 (these
 totals include manure, as row 74 does); K2O and Zn Short.
 
 ### Problems in the workbook, for the agronomist
@@ -118,6 +118,24 @@ Also found:
     Country and Block.
 14. Totals for the area multiply by 500 acres (J7): lime comes to 250 t
     (5,000 bags). The maths is right; check that 500 acres is intended.
+15. Ammonium sulphate (D68) is saved as 18.1, but its formula gives 17.8 when
+    recalculated: the formula subtracts sulphur from every row including the
+    late zinc application (H71), and the saved value was computed before that
+    row was counted. The app follows the formula (17.8). Confirm which is
+    intended.
+
+How the app stores values (decided while building):
+
+- Results are kept per parameter in `soil_result_values`. Old results were
+  moved in with unit conversions to ppm: nitrogen % x 10,000; potassium
+  cmol/kg x 391; calcium x 200.4; magnesium x 121.5. The old results table is
+  still filled from the new one, so older screens keep working.
+- Old crop requirements (optimal min and max only) are kept and marked "needs
+  review" until the agronomist enters the four level boundaries.
+- Fertilizer programmes are edited under Crop requirements > Fertilizer
+  programmes and saved in one step (requirements and steps together).
+- Soil parameters are edited in Settings > Soil parameters; a parameter is
+  switched off, never deleted, and its code cannot change.
 
 Agronomic values not in the workbook stay empty and are marked "Awaiting
 agronomist confirmation".

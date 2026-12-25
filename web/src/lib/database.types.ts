@@ -4438,6 +4438,7 @@ export type Database = {
       review_pest_scan: { Args: { p_scan_id: string | null; p_library_id: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["pest_scans"]["Row"] };
       review_response: { Args: { p_response_id: string | null; p_status: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["survey_responses"]["Row"] };
       safe_uuid: { Args: { p: string | null }; Returns: string };
+      save_crop_programme: { Args: { p_programme: Json | null; p_requirements: Json | null; p_steps: Json | null }; Returns: string };
       save_role_permissions: { Args: { p_role_id: number | null; p_items: Json | null }; Returns: undefined };
       scan_visible: { Args: { p_farmer_id: string | null; p_created_by: string | null; p_action: string | null }; Returns: boolean };
       scope_allows_assignment: { Args: { p_scope: string | null; p_officer_id: string | null; p_region_id: number | null }; Returns: boolean };

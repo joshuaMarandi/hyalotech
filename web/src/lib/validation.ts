@@ -485,6 +485,38 @@ export const labSchema = z.object({
 
 export type LabInput = z.infer<typeof labSchema>;
 
+// Client change requests, Part 1: soil parameters (Settings) -------------------
+const optionalNumber = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || Number.isFinite(Number(v.replace(",", "."))), msg("number"));
+
+export const soilParameterSchema = z
+  .object({
+    code: z.string().trim().regex(/^[a-z][a-z0-9_]{1,40}$/, msg("codeSlug")),
+    name_en: requiredText(80),
+    name_sw: requiredText(80),
+    unit: z.string().trim().max(20, msg("maxLength", { max: 20 })),
+    kind: z.enum(["numeric", "text"]),
+    report_group: z.enum(["nutrient", "property", "description"]),
+    options: z.string().trim().max(600, msg("maxLength", { max: 600 })),
+    min_value: optionalNumber,
+    max_value: optionalNumber,
+    per_acre: z.boolean(),
+    ratable: z.boolean(),
+    display_order: z
+      .string()
+      .trim()
+      .refine((v) => /^\d{1,4}$/.test(v), msg("wholeNumber")),
+    is_active: z.boolean(),
+  })
+  .refine((d) => d.min_value === "" || d.max_value === "" || Number(d.min_value.replace(",", ".")) < Number(d.max_value.replace(",", ".")), {
+    path: ["max_value"],
+    message: msg("range"),
+  });
+
+export type SoilParameterInput = z.infer<typeof soilParameterSchema>;
+
 // Phase 5: farm activity log (FR-FIN-01, FR-FIN-02) -------------------------
 export const ACTIVITY_TYPES = [
   "land_preparation", "planting", "weeding", "fertilizer", "foliar", "spraying", "irrigation", "harvesting", "other",

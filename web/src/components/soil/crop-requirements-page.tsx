@@ -23,6 +23,7 @@ import { createClient } from "@/lib/supabase/client";
 import { cropRequirementsDataset, productsDataset, type CropRequirementRow, type FertilizerProductRow } from "@/lib/datasets";
 import { PRODUCT_KINDS, PRODUCT_STAGES } from "@/lib/validation";
 import { ProductFormDialog } from "./product-form-dialog";
+import { ProgrammesTab } from "./programmes-tab";
 import { RequirementFormDialog } from "./requirement-form-dialog";
 import { useParameterName, useSoilParameters } from "./soil-data";
 
@@ -341,12 +342,16 @@ export function CropRequirementsPage() {
         <TabsList>
           <TabsTrigger value="requirements">{t("reqs.tabs.requirements")}</TabsTrigger>
           <TabsTrigger value="products">{t("reqs.tabs.products")}</TabsTrigger>
+          <TabsTrigger value="programmes">{t("reqs.tabs.programmes")}</TabsTrigger>
         </TabsList>
         <TabsContent value="requirements" className="pt-4">
           <RequirementsTab />
         </TabsContent>
         <TabsContent value="products" className="pt-4">
           <ProductsTab />
+        </TabsContent>
+        <TabsContent value="programmes" className="pt-4">
+          <ProgrammesTab />
         </TabsContent>
       </Tabs>
     </>

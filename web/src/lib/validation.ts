@@ -569,7 +569,12 @@ export const activitySchema = z
     product: z.string().trim().max(200, msg("maxLength", { max: 200 })),
     quantity: boundedNumber(0, 1_000_000),
     unit: z.string(),
+    plot_id: z.string(),
     area_ha: boundedNumber(0.0001, 100_000),
+    labour_workers: z
+      .string()
+      .trim()
+      .refine((v) => v === "" || (/^\d{1,5}$/.test(v) && Number(v) <= 10_000), msg("wholeNumber")),
     labour_days: boundedNumber(0, 10_000),
     notes: z.string().trim().max(1000, msg("maxLength", { max: 1000 })),
   })

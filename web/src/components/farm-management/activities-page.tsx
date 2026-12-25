@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Activity, Camera, Plus } from "lucide-react";
+import { Activity, Plus } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useQueryClient } from "@tanstack/react-query";
@@ -20,7 +20,7 @@ import { useCan } from "@/components/providers/session-provider";
 import { useCropNames, useRegions } from "@/hooks/use-reference";
 import { activitiesDataset, type ActivityListRow } from "@/lib/datasets";
 import { createClient } from "@/lib/supabase/client";
-import { ACTIVITY_TYPES, type ActivityType, type ActivityUnit } from "@/lib/validation";
+import { ACTIVITY_TYPES, type ActivityType } from "@/lib/validation";
 import { ActivityFormDialog } from "./activity-form-dialog";
 
 const col = createColumnHelper<typeof dataTableFeatures, ActivityListRow>();
@@ -82,45 +82,33 @@ export function ActivitiesPage() {
       cell: (c) => (
         <div>
           <div className="font-mono text-xs">{c.getValue()}</div>
-          <div className="text-xs text-muted-foreground">{c.row.original.crop ? cropName(c.row.original.crop) : ""}</div>
+          <div className="text-xs text-muted-foreground">
+            {[c.row.original.plot_is_whole_farm ? t("activities.wholeFarm") : c.row.original.plot_name, c.row.original.crop ? cropName(c.row.original.crop) : null]
+              .filter(Boolean)
+              .join(" · ")}
+          </div>
         </div>
       ),
     }),
-    col.accessor("product", {
-      header: t("activities.fields.product"),
+    col.accessor("plot_size_ha", {
+      header: t("activities.fields.plotSize"),
+      cell: (c) =>
+        c.getValue() !== null && c.getValue() !== undefined ? (
+          <span className="whitespace-nowrap tabular-nums">{t("activities.hectares", { n: format.number(Number(c.getValue()), { maximumFractionDigits: 2 }) })}</span>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        ),
+    }),
+    col.accessor("labour_days", {
+      header: t("activities.fields.labourUsed"),
       cell: (c) => {
         const r = c.row.original;
-        if (!r.product && r.quantity === null) return null;
-        return (
-          <div className="text-sm">
-            <div>{r.product}</div>
-            {r.quantity !== null ? (
-              <div className="text-xs text-muted-foreground tabular-nums">
-                {format.number(Number(r.quantity), { maximumFractionDigits: 3 })} {r.unit ? t(`activities.units.${r.unit as ActivityUnit}`) : ""}
-              </div>
-            ) : null}
-          </div>
-        );
+        const parts = [
+          r.labour_workers !== null && r.labour_workers !== undefined ? t("activities.workers", { n: r.labour_workers }) : null,
+          r.labour_days !== null && r.labour_days !== undefined ? t("activities.personDays", { n: format.number(Number(r.labour_days), { maximumFractionDigits: 2 }) }) : null,
+        ].filter(Boolean);
+        return parts.length ? <span className="whitespace-nowrap text-sm">{parts.join(", ")}</span> : <span className="text-muted-foreground">-</span>;
       },
-    }),
-    col.accessor("rec_code", {
-      header: t("activities.fields.plan"),
-      cell: (c) =>
-        c.getValue() ? (
-          <div className="text-xs">
-            <div className="font-mono">{c.getValue()}</div>
-            {c.row.original.calendar_activity ? <div className="max-w-48 truncate text-muted-foreground">{c.row.original.calendar_activity}</div> : null}
-          </div>
-        ) : null,
-    }),
-    col.accessor("photo_count", {
-      header: () => (
-        <>
-          <Camera className="size-4" aria-hidden />
-          <span className="sr-only">{t("activities.fields.photos")}</span>
-        </>
-      ),
-      cell: (c) => (c.getValue() ? <span className="tabular-nums">{c.getValue()}</span> : null),
     }),
     col.display({
       id: "actions",
@@ -160,7 +148,7 @@ export function ActivitiesPage() {
         query={query}
         state={state}
         onStateChange={update}
-        sortable={["done_on", "activity_type", "farmer_name", "farm_code"]}
+        sortable={["done_on", "activity_type", "farmer_name", "farm_code", "plot_size_ha", "labour_days"]}
         searchPlaceholder={t("activities.searchPlaceholder")}
         getRowId={(r) => r.id ?? ""}
         onRowClick={canEdit ? edit : undefined}

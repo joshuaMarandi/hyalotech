@@ -2190,7 +2190,11 @@
       "plan": "Mpango wa mbolea",
       "task": "Kazi ya kalenda",
       "photos": "Picha",
-      "notes": "Maelezo"
+      "notes": "Maelezo",
+      "plot": "Kipande",
+      "plotSize": "Ukubwa wa kipande",
+      "labourUsed": "Nguvu kazi iliyotumika",
+      "labourWorkers": "Wafanyakazi"
     },
     "types": {
       "land_preparation": "Kuandaa shamba",
@@ -2210,7 +2214,14 @@
       "ml": "ml",
       "bags": "mifuko",
       "other": "nyingine"
-    }
+    },
+    "wholeFarm": "Shamba zima",
+    "hectares": "ha {n}",
+    "workers": "{n, plural, one {mfanyakazi #} other {wafanyakazi #}}",
+    "personDays": "siku za mtu {n}",
+    "plotSizeIs": "Ukubwa wa kipande: ha {n}",
+    "plotSizeUnknown": "Ukubwa wa kipande hiki haujarekodiwa.",
+    "costHint": "Gharama hazirekodiwi hapa: ziongeze kwenye Fedha, Matumizi, kwa shamba na kipande hicho hicho."
   },
   "irrigation": {
     "description": "Ratiba za kumwagilia mashamba na umwagiliaji uliofanyika.",

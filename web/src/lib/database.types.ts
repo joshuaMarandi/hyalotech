@@ -673,6 +673,8 @@ export type Database = {
           updated_at: string;
           created_by: string | null;
           deleted_at: string | null;
+          plot_id: string | null;
+          labour_workers: number | null;
         };
         Insert: {
           id?: string;
@@ -694,6 +696,8 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          plot_id?: string | null;
+          labour_workers?: number | null;
         };
         Update: {
           id?: string;
@@ -715,12 +719,15 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          plot_id?: string | null;
+          labour_workers?: number | null;
         };
         Relationships: [
           { foreignKeyName: "farm_activities_calendar_entry_id_fkey"; columns: ["calendar_entry_id"]; isOneToOne: false; referencedRelation: "application_calendar"; referencedColumns: ["id"] },
           { foreignKeyName: "farm_activities_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
           { foreignKeyName: "farm_activities_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
           { foreignKeyName: "farm_activities_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "farm_activities_plot_id_fkey"; columns: ["plot_id"]; isOneToOne: false; referencedRelation: "plots"; referencedColumns: ["id"] },
           { foreignKeyName: "farm_activities_recommendation_id_fkey"; columns: ["recommendation_id"]; isOneToOne: false; referencedRelation: "recommendations"; referencedColumns: ["id"] },
         ];
       };
@@ -4384,6 +4391,11 @@ export type Database = {
           calendar_activity: string | null;
           calendar_due_on: string | null;
           photo_count: number | null;
+          plot_id: string | null;
+          plot_name: string | null;
+          plot_is_whole_farm: boolean | null;
+          plot_size_ha: number | null;
+          labour_workers: number | null;
         };
         Relationships: [];
       };

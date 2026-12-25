@@ -2190,7 +2190,11 @@
       "plan": "Fertilizer plan",
       "task": "Calendar task",
       "photos": "Photos",
-      "notes": "Notes"
+      "notes": "Notes",
+      "plot": "Plot",
+      "plotSize": "Plot size",
+      "labourUsed": "Labour used",
+      "labourWorkers": "Workers"
     },
     "types": {
       "land_preparation": "Land preparation",
@@ -2210,7 +2214,14 @@
       "ml": "ml",
       "bags": "bags",
       "other": "other"
-    }
+    },
+    "wholeFarm": "Whole farm",
+    "hectares": "{n} ha",
+    "workers": "{n, plural, one {# worker} other {# workers}}",
+    "personDays": "{n} person-days",
+    "plotSizeIs": "Plot size: {n} ha",
+    "plotSizeUnknown": "The size of this plot is not recorded.",
+    "costHint": "Costs are not recorded here: add them under Finance, Expenses, with the same farm and plot."
   },
   "irrigation": {
     "description": "Watering schedules for farms and the waterings done.",

@@ -30,6 +30,7 @@ import {
   type ActivityInput,
   type ActivityType,
 } from "@/lib/validation";
+import { useFarmPlots } from "@/components/finance/expense-data";
 import { ActivityPhotos } from "./activity-photos";
 
 const NONE = "none";
@@ -44,7 +45,9 @@ const empty = (): ActivityInput => ({
   product: "",
   quantity: "",
   unit: "",
+  plot_id: "",
   area_ha: "",
+  labour_workers: "",
   labour_days: "",
   notes: "",
 });
@@ -74,7 +77,8 @@ export function ActivityFormDialog({
   const form = useForm<ActivityInput>({ resolver: zodResolver(activitySchema), defaultValues: empty() });
   const { errors } = form.formState;
   const editing = Boolean(activity);
-  const [type, farmId, recId] = useWatch({ control: form.control, name: ["activity_type", "farm_id", "recommendation_id"] });
+  const [type, farmId, recId, plotId] = useWatch({ control: form.control, name: ["activity_type", "farm_id", "recommendation_id", "plot_id"] });
+  const plots = useFarmPlots(farmId);
   const usesInput = INPUT_ACTIVITIES.includes(type as ActivityType);
   const usesPlan = PLAN_ACTIVITIES.includes(type as ActivityType);
 
@@ -105,7 +109,9 @@ export function ActivityFormDialog({
         product: activity.product ?? "",
         quantity: str(activity.quantity),
         unit: activity.unit ?? "",
+        plot_id: activity.plot_is_whole_farm ? "" : (activity.plot_id ?? ""),
         area_ha: str(activity.area_ha),
+        labour_workers: str(activity.labour_workers),
         labour_days: str(activity.labour_days),
         notes: activity.notes ?? "",
       });
@@ -128,6 +134,11 @@ export function ActivityFormDialog({
       return data;
     },
   });
+
+  // Plot size comes from the chosen plot; the whole farm uses its mapped or recorded size.
+  const chosenPlot = (plots.data ?? []).find((p) => (plotId ? p.id === plotId : p.is_whole_farm));
+  const farmSize = (farms.data ?? []).find((f) => f.id === farmId)?.size_ha;
+  const plotSize = chosenPlot?.area_ha ?? (chosenPlot?.is_whole_farm || !chosenPlot ? farmSize : null);
 
   // Approved plans of the farm. Roles that cannot see plans get an empty list.
   const plans = useQuery({
@@ -172,7 +183,10 @@ export function ActivityFormDialog({
         product: input ? v.product || null : null,
         quantity: input ? toNumber(v.quantity) : null,
         unit: input && v.quantity ? v.unit || null : null,
+        // Empty means the whole-farm plot; the database fills it in.
+        plot_id: v.plot_id || null,
         area_ha: toNumber(v.area_ha),
+        labour_workers: v.labour_workers === "" ? null : Number(v.labour_workers),
         labour_days: toNumber(v.labour_days),
         notes: v.notes || null,
       };
@@ -219,6 +233,7 @@ export function ActivityFormDialog({
                   onChange={(f) => {
                     setFarmer(f);
                     form.setValue("farm_id", "");
+                    form.setValue("plot_id", "");
                     form.setValue("recommendation_id", "");
                     form.setValue("calendar_entry_id", "");
                   }}
@@ -235,6 +250,7 @@ export function ActivityFormDialog({
                       disabled={!farmer || editing}
                       onValueChange={(id) => {
                         field.onChange(id);
+                        form.setValue("plot_id", "");
                         form.setValue("recommendation_id", "");
                         form.setValue("calendar_entry_id", "");
                       }}
@@ -382,10 +398,46 @@ export function ActivityFormDialog({
             ) : null}
 
             <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="a_plot">{t("activities.fields.plot")}</FieldLabel>
+                <Controller
+                  control={form.control}
+                  name="plot_id"
+                  render={({ field }) => (
+                    <Select value={field.value || NONE} disabled={!farmId} onValueChange={(v) => field.onChange(v === NONE ? "" : v)}>
+                      <SelectTrigger id="a_plot" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={NONE}>{t("activities.wholeFarm")}</SelectItem>
+                        {(plots.data ?? [])
+                          .filter((p) => !p.is_whole_farm)
+                          .map((p) => (
+                            <SelectItem key={p.id} value={p.id}>
+                              {p.area_ha ? `${p.name} - ${t("activities.hectares", { n: format.number(Number(p.area_ha), { maximumFractionDigits: 2 }) })}` : p.name}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+                <FieldDescription>
+                  {farmId
+                    ? plotSize !== null && plotSize !== undefined
+                      ? t("activities.plotSizeIs", { n: format.number(Number(plotSize), { maximumFractionDigits: 2 }) })
+                      : t("activities.plotSizeUnknown")
+                    : t("activities.chooseFarm")}
+                </FieldDescription>
+              </Field>
               <Field data-invalid={Boolean(errors.area_ha)}>
                 <FieldLabel htmlFor="a_area">{t("activities.fields.area")}</FieldLabel>
                 <Input id="a_area" inputMode="decimal" aria-invalid={Boolean(errors.area_ha)} {...form.register("area_ha")} />
                 <FormFieldError error={errors.area_ha} />
+              </Field>
+              <Field data-invalid={Boolean(errors.labour_workers)}>
+                <FieldLabel htmlFor="a_workers">{t("activities.fields.labourWorkers")}</FieldLabel>
+                <Input id="a_workers" inputMode="numeric" aria-invalid={Boolean(errors.labour_workers)} {...form.register("labour_workers")} />
+                <FormFieldError error={errors.labour_workers} />
               </Field>
               <Field data-invalid={Boolean(errors.labour_days)}>
                 <FieldLabel htmlFor="a_labour">{t("activities.fields.labourDays")}</FieldLabel>
@@ -393,6 +445,7 @@ export function ActivityFormDialog({
                 <FormFieldError error={errors.labour_days} />
               </Field>
             </div>
+            <p className="text-xs text-muted-foreground">{t("activities.costHint")}</p>
             <Field data-invalid={Boolean(errors.notes)}>
               <FieldLabel htmlFor="a_notes">{t("activities.fields.notes")}</FieldLabel>
               <Textarea id="a_notes" rows={2} {...form.register("notes")} />

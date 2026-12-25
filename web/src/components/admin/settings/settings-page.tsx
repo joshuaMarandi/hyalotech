@@ -9,6 +9,7 @@ import { GeographySettings } from "./geography-settings";
 import { LabsSettings } from "./labs-settings";
 import { MaintenanceSettings } from "./maintenance-settings";
 import { LiveWalksSettings } from "./live-walks-settings";
+import { IdleSettings } from "./idle-settings";
 import { SupportContactsForm } from "./support-contacts-form";
 
 const TABS = ["contacts", "crops", "geography", "labs", "system"];
@@ -45,6 +46,7 @@ export function SettingsPage({ initialTab }: { initialTab?: string }) {
             <div className="space-y-6">
               <MaintenanceSettings />
               <LiveWalksSettings />
+              <IdleSettings />
             </div>
           </TabsContent>
         ) : null}

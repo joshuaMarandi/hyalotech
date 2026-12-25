@@ -424,3 +424,15 @@ Gradients and blur are defined only in `web/src/app/globals.css` and
 still rejects them anywhere else, so components use the shared tokens. The
 public landing page and printed pages stay light.
 
+
+## D-052 MDV-style shell replaces the glass look (supersedes D-051 on web)
+The client's change request (docs/client/plan.md, Part 0) sets one layout for
+every signed-in page: a dark collapsible sidebar, a sticky top bar holding the
+breadcrumb, page title, date filter and tools, and clean pages with no titles
+or intro text in the content. It forbids gradients, "including the current
+background glow". The web app therefore drops the glows and translucent cards:
+cards are solid, and only the top bar keeps a light frosted blur. The colours
+(#0C1D4E, #1D4ED8), the light and dark themes and the theme switch stay. In
+dark mode the primary is lifted to #3B82F6 so buttons and links keep enough
+contrast on the navy page. Type is DM Sans with Geist Mono for codes and
+figures. The Android app keeps D-051 until its own pass in this change request.

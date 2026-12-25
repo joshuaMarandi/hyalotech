@@ -83,7 +83,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
               </Alert>
             ) : null}
             <div className="rounded-xl border bg-card p-6 shadow-sm">
-              <LoginForm next={next} initialError={inactive ? "inactive" : undefined} />
+              <LoginForm next={next} initialError={inactive ? "inactive" : undefined} idle={params.reason === "idle"} />
             </div>
           </div>
         </div>

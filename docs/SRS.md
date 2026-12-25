@@ -134,7 +134,7 @@ kept as an idempotency key so a repeated upload cannot create a duplicate.
 
 | ID | Requirement |
 |---|---|
-| NFR-UI-01 | No emoji; glass style (translucent panels, soft blur, faint brand glows) from the design tokens, dark by default with a light mode; shadcn/ui only on web (D-051) |
+| NFR-UI-01 | No emoji; no gradients or glows; solid cards with a frosted top bar only, from the design tokens, light and dark themes with a switch; shadcn/ui only on web (D-052) |
 | NFR-UI-02 | Create, edit, view, approve and confirm flows in Dialog, Sheet or AlertDialog |
 | NFR-UI-03 | Every list: search, filters, sorting, pagination, export where needed |
 | NFR-UI-04 | Android touch targets at least 48dp, high contrast for sunlight |

@@ -108,7 +108,8 @@
     "accountInactive": "This account is not active. Contact your administrator.",
     "signOut": "Sign out",
     "brandTagline": "Digital agriculture and farm intelligence",
-    "backToHome": "Back to home"
+    "backToHome": "Back to home",
+    "signedOutIdle": "You were signed out because the app was not used for a while. Sign in again to continue."
   },
   "topbar": {
     "searchPlaceholder": "Search...",
@@ -896,7 +897,13 @@
     "liveWalksTurnOn": "Turn on",
     "liveWalksTurnOff": "Turn off",
     "liveWalksSavedOn": "Live boundary walks are on",
-    "liveWalksSavedOff": "Live boundary walks are off"
+    "liveWalksSavedOff": "Live boundary walks are off",
+    "idleTitle": "Automatic sign-out",
+    "idleDescription": "Signs people out after a period without using the app, so an unattended computer is not left open. A countdown shows in the top bar for the last two minutes.",
+    "idleLabel": "Sign out after",
+    "idleOff": "Never",
+    "idleMinutes": "{n} minutes",
+    "idleSaved": "Automatic sign-out saved"
   },
   "surveys": {
     "description": "Questionnaires that field officers fill in on the Android app.",

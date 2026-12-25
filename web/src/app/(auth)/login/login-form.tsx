@@ -22,7 +22,7 @@ const errorMessage = {
   inactive: "accountInactive",
 } as const satisfies Record<ErrorKey, string>;
 
-export function LoginForm({ next, initialError }: { next: string; initialError?: ErrorKey }) {
+export function LoginForm({ next, initialError, idle }: { next: string; initialError?: ErrorKey; idle?: boolean }) {
   const t = useTranslations("auth");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -50,6 +50,7 @@ export function LoginForm({ next, initialError }: { next: string; initialError?:
   return (
     <form onSubmit={onSubmit} noValidate>
       <FieldGroup>
+        {idle && !error ? <p className="rounded-lg bg-info-bg p-3 text-sm text-info">{t("signedOutIdle")}</p> : null}
         {error ? (
           <Alert variant="destructive" role="alert">
             <AlertDescription>{t(errorMessage[error])}</AlertDescription>

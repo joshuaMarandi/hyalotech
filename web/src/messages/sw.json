@@ -108,7 +108,8 @@
     "accountInactive": "Akaunti hii haitumiki kwa sasa. Wasiliana na msimamizi wako.",
     "signOut": "Toka",
     "brandTagline": "Kilimo cha kidijitali na taarifa za shamba",
-    "backToHome": "Rudi mwanzo"
+    "backToHome": "Rudi mwanzo",
+    "signedOutIdle": "Umetolewa kwa sababu programu haikutumika kwa muda. Ingia tena ili kuendelea."
   },
   "topbar": {
     "searchPlaceholder": "Tafuta...",
@@ -896,7 +897,13 @@
     "liveWalksTurnOn": "Washa",
     "liveWalksTurnOff": "Zima",
     "liveWalksSavedOn": "Upimaji wa mipaka moja kwa moja umewashwa",
-    "liveWalksSavedOff": "Upimaji wa mipaka moja kwa moja umezimwa"
+    "liveWalksSavedOff": "Upimaji wa mipaka moja kwa moja umezimwa",
+    "idleTitle": "Kutoka kiotomatiki",
+    "idleDescription": "Huwatoa watumiaji baada ya muda bila kutumia programu, ili kompyuta iliyoachwa isibaki wazi. Hesabu ya kurudi nyuma huonekana kwenye upau wa juu kwa dakika mbili za mwisho.",
+    "idleLabel": "Toka baada ya",
+    "idleOff": "Kamwe",
+    "idleMinutes": "Dakika {n}",
+    "idleSaved": "Kutoka kiotomatiki kumehifadhiwa"
   },
   "surveys": {
     "description": "Dodoso ambazo maafisa ugani hujaza kwenye programu ya Android.",

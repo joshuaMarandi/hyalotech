@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/api/v1/health"];
+const PUBLIC_PATHS = ["/login", "/auth", "/api/v1/health", "/manifest.webmanifest"];
 
 function isPublic(pathname: string) {
   // "/" is the public landing page.

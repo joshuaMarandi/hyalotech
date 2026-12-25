@@ -32,6 +32,7 @@ export interface ListQuery<Self> {
   eq(column: string, value: string | number | boolean): Self;
   is(column: string, value: null | boolean): Self;
   not(column: string, operator: string, value: unknown): Self;
+  gt(column: string, value: string | number): Self;
   gte(column: string, value: string | number): Self;
   lte(column: string, value: string | number): Self;
   contains(column: string, value: string[]): Self;

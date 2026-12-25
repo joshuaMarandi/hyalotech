@@ -237,9 +237,9 @@ export function ExpenseFormDialog({
     label: `${f.farm_code}${f.name ? ` ${f.name}` : ""} - ${cropName(f.crop)}, ${format.number(Number(f.size_ha), { maximumFractionDigits: 2 })} ha`,
   }));
   if (expense?.farm_id && !farmOptions.some((f) => f.value === expense.farm_id)) farmOptions.push({ value: expense.farm_id, label: expense.farm_code ?? "" });
-  const plotOptions = (plots.data ?? []).map((p) => ({
+  const plotOptions = (plots.data ?? []).filter((p) => !p.is_whole_farm).map((p) => ({
     value: p.id,
-    label: `${p.is_whole_farm ? t("finance.wholeFarm") : p.name}${p.area_ha ? `, ${format.number(Number(p.area_ha), { maximumFractionDigits: 2 })} ha` : ""}`,
+    label: `${p.name}${p.area_ha ? `, ${format.number(Number(p.area_ha), { maximumFractionDigits: 2 })} ha` : ""}`,
   }));
   const units = EXPENSE_UNITS.map((u) => ({ value: u, label: t(`finance.qtyUnits.${u}`) }));
 

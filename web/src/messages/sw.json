@@ -42,7 +42,8 @@
     "chooseFarm": "Chagua shamba",
     "draftRestored": "Ulichoandika bila kuhifadhi kimerudishwa.",
     "discardDraft": "Kifute",
-    "companyAddress": "Ubungo, Dar es Salaam, Tanzania"
+    "companyAddress": "Ubungo, Dar es Salaam, Tanzania",
+    "wholeFarm": "Shamba zima"
   },
   "nav": {
     "groups": {
@@ -77,7 +78,7 @@
     "irrigation": "Umwagiliaji",
     "finance": "Fedha",
     "expenses": "Matumizi",
-    "harvests": "Mavuno na mauzo",
+    "harvests": "Mavuno",
     "loans": "Mikopo",
     "priceReferences": "Bei elekezi",
     "agroDealers": "Wauzaji wa pembejeo",
@@ -94,7 +95,8 @@
     "rolesPermissions": "Majukumu na ruhusa",
     "auditLog": "Kumbukumbu za ukaguzi",
     "settings": "Mipangilio",
-    "profile": "Wasifu"
+    "profile": "Wasifu",
+    "sales": "Mauzo"
   },
   "auth": {
     "signInTitle": "Ingia kwenye Hyalotech",
@@ -2287,7 +2289,23 @@
       "subcategory": "Kundi dogo",
       "item": "Kipengele cha gharama",
       "plot": "Kipande",
-      "farmPlot": "Shamba / kipande"
+      "farmPlot": "Shamba / kipande",
+      "harvestDate": "Tarehe ya mavuno",
+      "variety": "Aina",
+      "quantityHarvested": "Kiasi kilichovunwa",
+      "quantitySold": "Kiasi kilichouzwa",
+      "remainingStock": "Kilichobaki",
+      "weightPerUnit": "Uzito kwa kipimo (kg)",
+      "quantityKg": "Kiasi (kg)",
+      "soldKg": "Kilichouzwa (kg)",
+      "remainingKg": "Kilichobaki (kg)",
+      "totalValue": "Thamani yote",
+      "paymentStatus": "Hali ya malipo",
+      "amountPaid": "Kiasi kilicholipwa (TZS)",
+      "amountOwed": "Kiasi kinachodaiwa (TZS)",
+      "salePoint": "Mahali pa kuuzia",
+      "market": "Soko au mahali ilipopelekwa",
+      "saleType": "Aina ya mauzo"
     },
     "categories": {
       "seed": "Mbegu",
@@ -2357,7 +2375,7 @@
       "archiveText": "Haitahesabiwa tena kwenye faida na hasara."
     },
     "harvests": {
-      "description": "Kile shamba lilichozalisha.",
+      "description": "Makundi ya mavuno, kilichouzwa na kilichobaki.",
       "count": "{count, plural, =0 {Hakuna mavuno} other {Mavuno #}}",
       "add": "Ongeza mavuno",
       "addTitle": "Ongeza mavuno",
@@ -2368,30 +2386,57 @@
       "emptyDescription": "Rekodi kila mavuno na kiasi chake.",
       "created": "Mavuno yameongezwa",
       "updated": "Mavuno yamesasishwa",
-      "archived": "Mavuno yamehifadhiwa kwenye kumbukumbu",
-      "archiveTitle": "Hifadhi mavuno haya kwenye kumbukumbu?",
-      "archiveText": "Mauzo yake yanabaki.",
-      "tab": "Mavuno"
+      "archived": "Mavuno yamefutwa",
+      "archiveTitle": "Futa mavuno haya?",
+      "archiveText": "Mavuno yenye mauzo hayawezi kufutwa; ghairi mauzo yake kwanza.",
+      "tab": "Mavuno",
+      "weightNeeded": "Uzito unahitajika",
+      "weightHint": "Unahitajika kwa mifuko, kreti na vipimo vingine, ili akiba itunzwe kwa kg.",
+      "perUnit": "kg {kg} kila kimoja",
+      "soldOut": "Imeisha",
+      "stockLeft": "Ipo akiba",
+      "cards": {
+        "harvested": "Jumla iliyovunwa",
+        "sold": "Jumla iliyouzwa",
+        "remaining": "Akiba iliyobaki",
+        "revenue": "Jumla ya mapato ya mauzo",
+        "capped": "Jumla zinahusu mavuno 10,000 ya kwanza; punguza vichujio kupata takwimu kamili."
+      }
     },
     "sales": {
-      "description": "Mazao yaliyouzwa na fedha zilizopokelewa.",
+      "description": "Mauzo ya mavuno, yakitolewa kwenye akiba ya kila mkulima.",
       "count": "{count, plural, =0 {Hakuna mauzo} other {Mauzo #}}",
       "add": "Ongeza mauzo",
       "addTitle": "Ongeza mauzo",
       "editTitle": "Hariri mauzo",
-      "formDescription": "Mazao yaliyouzwa na fedha zilizopokelewa.",
+      "formDescription": "Mauzo yanatolewa kwenye makundi ya mavuno ya mkulima. Hayawezi kuzidi akiba iliyobaki.",
       "searchPlaceholder": "Tafuta mkulima, shamba au mnunuzi",
       "emptyTitle": "Bado hakuna mauzo",
       "emptyDescription": "Rekodi mauzo ili kuona mapato.",
       "created": "Mauzo yameongezwa",
       "updated": "Mauzo yamesasishwa",
-      "archived": "Mauzo yamehifadhiwa kwenye kumbukumbu",
-      "archiveTitle": "Hifadhi mauzo haya kwenye kumbukumbu?",
-      "archiveText": "Hayatahesabiwa tena kwenye faida na hasara.",
+      "archived": "Mauzo yameghairiwa",
+      "archiveTitle": "Ghairi mauzo haya?",
+      "archiveText": "Kiasi chake kinarudi kwenye akiba na hakihesabiwi tena kama mapato. Historia inabaki.",
       "tab": "Mauzo",
       "title": "Mauzo",
       "recordFromHarvest": "Rekodi mauzo",
-      "fromHarvest": "Kutoka mavuno ya {farm} tarehe {date}."
+      "fromHarvest": "Kutoka mavuno ya {farm} tarehe {date}.",
+      "totalValue": "Thamani yote",
+      "batches": "Toa kwenye makundi ya mavuno",
+      "batchesHint": "Ya zamani kwanza. Badilisha kg kwa kila kundi ikihitajika.",
+      "oldestFirst": "Jaza ya zamani kwanza",
+      "pickFarmer": "Chagua mkulima kuona akiba yake.",
+      "noBatches": "Mkulima huyu hana akiba ya mavuno. Mauzo yatahifadhiwa bila akiba.",
+      "takeKg": "Toa (kg)",
+      "takeFrom": "kg kutoka mavuno ya {date}",
+      "allocated": "Makundi: {batches} kati ya {sale}",
+      "chooseBatches": "Chagua makundi ambayo mauzo haya yanatoka.",
+      "weightNeeded": "Weka uzito kwa kipimo ili mauzo yatolewe kwenye akiba.",
+      "batchesMismatch": "Makundi yanafikia kg {batches} lakini mauzo ni kg {sale}.",
+      "fromBatches": "{count, plural, one {Kutoka kundi #} other {Kutoka makundi #}}",
+      "notFromStock": "Si kutoka akiba iliyorekodiwa",
+      "owed": "{amount} inadaiwa"
     },
     "loans": {
       "description": "Fedha alizokopa mkulima na kilicholipwa.",
@@ -2456,6 +2501,22 @@
       "deleteTitle": "Futa risiti hii?",
       "deleteText": "Faili litaondolewa. Gharama itabaki.",
       "count": "{count, plural, one {risiti #} other {risiti #}}"
+    },
+    "fromBatch": "Kutoka kwenye kundi la mavuno",
+    "gradeShort": "Daraja {grade}",
+    "marketHint": "Jina la soko au ilikopelekwa.",
+    "paymentStatuses": {
+      "paid": "Imelipwa",
+      "partial": "Imelipwa sehemu",
+      "unpaid": "Haijalipwa"
+    },
+    "salePoints": {
+      "farm": "Shambani",
+      "market": "Sokoni"
+    },
+    "saleTypes": {
+      "wholesale": "Jumla",
+      "retail": "Rejareja"
     }
   },
   "prices": {

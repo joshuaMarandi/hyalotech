@@ -120,6 +120,7 @@ export const navigation: NavGroup[] = [
         children: [
           { title: "expenses", href: "/farm-management/finance/expenses", module: "expenses", phase: 5, create: true },
           { title: "harvests", href: "/farm-management/finance/harvests", module: "harvests", phase: 5, create: true },
+          { title: "sales", href: "/farm-management/finance/sales", module: "harvests", phase: 5, create: true },
           { title: "loans", href: "/farm-management/finance/loans", module: "loans", phase: 5, create: true },
         ],
       },

@@ -42,7 +42,8 @@
     "chooseFarm": "Choose a farm",
     "draftRestored": "Your unsaved input was restored.",
     "discardDraft": "Discard it",
-    "companyAddress": "Ubungo, Dar es Salaam, Tanzania"
+    "companyAddress": "Ubungo, Dar es Salaam, Tanzania",
+    "wholeFarm": "Whole farm"
   },
   "nav": {
     "groups": {
@@ -77,7 +78,7 @@
     "irrigation": "Irrigation",
     "finance": "Finance",
     "expenses": "Expenses",
-    "harvests": "Harvests and sales",
+    "harvests": "Harvests",
     "loans": "Loans",
     "priceReferences": "Price references",
     "agroDealers": "Agro-dealers",
@@ -94,7 +95,8 @@
     "rolesPermissions": "Roles and permissions",
     "auditLog": "Audit log",
     "settings": "Settings",
-    "profile": "Profile"
+    "profile": "Profile",
+    "sales": "Sales"
   },
   "auth": {
     "signInTitle": "Sign in to Hyalotech",
@@ -2287,7 +2289,23 @@
       "subcategory": "Subcategory",
       "item": "Expense item",
       "plot": "Plot",
-      "farmPlot": "Farm / plot"
+      "farmPlot": "Farm / plot",
+      "harvestDate": "Harvest date",
+      "variety": "Variety",
+      "quantityHarvested": "Quantity harvested",
+      "quantitySold": "Quantity sold",
+      "remainingStock": "Remaining stock",
+      "weightPerUnit": "Weight per unit (kg)",
+      "quantityKg": "Quantity (kg)",
+      "soldKg": "Sold (kg)",
+      "remainingKg": "Remaining (kg)",
+      "totalValue": "Total value",
+      "paymentStatus": "Payment status",
+      "amountPaid": "Amount paid (TZS)",
+      "amountOwed": "Amount owed (TZS)",
+      "salePoint": "Sale point",
+      "market": "Market or destination",
+      "saleType": "Sale type"
     },
     "categories": {
       "seed": "Seed",
@@ -2357,7 +2375,7 @@
       "archiveText": "It no longer counts in profit and loss."
     },
     "harvests": {
-      "description": "What a farm produced.",
+      "description": "Harvest batches, what was sold and what is left.",
       "count": "{count, plural, =0 {No harvests} one {# harvest} other {# harvests}}",
       "add": "Add harvest",
       "addTitle": "Add harvest",
@@ -2368,30 +2386,57 @@
       "emptyDescription": "Record each harvest batch with its quantity.",
       "created": "Harvest added",
       "updated": "Harvest updated",
-      "archived": "Harvest archived",
-      "archiveTitle": "Archive this harvest?",
-      "archiveText": "Its sales are kept.",
-      "tab": "Harvests"
+      "archived": "Harvest deleted",
+      "archiveTitle": "Delete this harvest?",
+      "archiveText": "A harvest with sales cannot be deleted; cancel its sales first.",
+      "tab": "Harvests",
+      "weightNeeded": "Weight needed",
+      "weightHint": "Needed for bags, crates and other units, so stock is kept in kg.",
+      "perUnit": "{kg} kg each",
+      "soldOut": "Sold out",
+      "stockLeft": "Stock left",
+      "cards": {
+        "harvested": "Total harvested",
+        "sold": "Total sold",
+        "remaining": "Remaining stock",
+        "revenue": "Total sales revenue",
+        "capped": "Totals cover the first 10,000 harvests; narrow the filters for exact figures."
+      }
     },
     "sales": {
-      "description": "Produce sold and the money received.",
+      "description": "Sales of harvests, taken from each farmer's stock.",
       "count": "{count, plural, =0 {No sales} one {# sale} other {# sales}}",
       "add": "Add sale",
       "addTitle": "Add sale",
       "editTitle": "Edit sale",
-      "formDescription": "Produce sold and the money received.",
+      "formDescription": "A sale is taken from the farmer's harvest batches. It cannot be more than the stock left.",
       "searchPlaceholder": "Search farmer, farm or buyer",
       "emptyTitle": "No sales yet",
       "emptyDescription": "Record sales to see income.",
       "created": "Sale added",
       "updated": "Sale updated",
-      "archived": "Sale archived",
-      "archiveTitle": "Archive this sale?",
-      "archiveText": "It no longer counts in profit and loss.",
+      "archived": "Sale cancelled",
+      "archiveTitle": "Cancel this sale?",
+      "archiveText": "Its quantity goes back to stock and it no longer counts as revenue. The history is kept.",
       "tab": "Sales",
       "title": "Sales",
       "recordFromHarvest": "Record sale",
-      "fromHarvest": "From the harvest of {farm} on {date}."
+      "fromHarvest": "From the harvest of {farm} on {date}.",
+      "totalValue": "Total value",
+      "batches": "Take from harvest batches",
+      "batchesHint": "Oldest first. Change the kg per batch if needed.",
+      "oldestFirst": "Fill oldest first",
+      "pickFarmer": "Choose a farmer to see their stock.",
+      "noBatches": "This farmer has no harvest stock left. The sale is saved without stock.",
+      "takeKg": "Take (kg)",
+      "takeFrom": "kg from the harvest of {date}",
+      "allocated": "Batches: {batches} of {sale}",
+      "chooseBatches": "Choose the batches this sale comes from.",
+      "weightNeeded": "Enter the weight per unit so the sale can be taken from stock.",
+      "batchesMismatch": "The batches add up to {batches} kg but the sale is {sale} kg.",
+      "fromBatches": "{count, plural, one {From # batch} other {From # batches}}",
+      "notFromStock": "Not from recorded stock",
+      "owed": "{amount} owed"
     },
     "loans": {
       "description": "Money borrowed by a farmer and what has been repaid.",
@@ -2456,6 +2501,22 @@
       "deleteTitle": "Delete this receipt?",
       "deleteText": "The file is removed. The expense stays.",
       "count": "{count, plural, one {# receipt} other {# receipts}}"
+    },
+    "fromBatch": "From the batch",
+    "gradeShort": "Grade {grade}",
+    "marketHint": "Market name or where it went.",
+    "paymentStatuses": {
+      "paid": "Paid",
+      "partial": "Partly paid",
+      "unpaid": "Unpaid"
+    },
+    "salePoints": {
+      "farm": "At the farm",
+      "market": "At the market"
+    },
+    "saleTypes": {
+      "wholesale": "Wholesale",
+      "retail": "Retail"
     }
   },
   "prices": {

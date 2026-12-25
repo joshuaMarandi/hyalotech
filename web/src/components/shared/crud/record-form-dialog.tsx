@@ -19,6 +19,7 @@ import { FormFieldError } from "@/components/shared/form-field-error";
 import { FarmerPicker, type FarmerOption } from "@/components/forms/farmer-picker";
 import { useCropNames, useDistricts, useRegions } from "@/hooks/use-reference";
 import { createClient } from "@/lib/supabase/client";
+import { useFarmPlots } from "@/components/finance/expense-data";
 import { cn } from "@/lib/utils";
 
 const NONE = "__none__";
@@ -51,6 +52,8 @@ export type FieldSpec = Base &
     | { type: "farmer" }
     /** A farm of the farmer in `farmerField`. */
     | { type: "farm"; farmerField: string; allowNone?: string }
+    /** A plot of the farm in `farmField`; empty means the whole farm. */
+    | { type: "plot"; farmField: string; allowNone?: string }
   );
 
 // Two columns in the dialog, three once it is wide (@5xl/dialog); "full" always spans the row.
@@ -366,7 +369,11 @@ function FormField({
         />,
       );
     case "farm":
-      return wrap(<FarmSelect id={id} spec={spec} form={form} disabled={disabled} farmerPicked={farmer} noneLabel={spec.allowNone} placeholder={t("chooseFarm")} />);
+      return wrap(
+        <FarmSelect id={id} spec={spec} form={form} disabled={disabled} farmerPicked={farmer} noneLabel={spec.allowNone} placeholder={t("chooseFarm")} fields={fields} />,
+      );
+    case "plot":
+      return wrap(<PlotSelect id={id} spec={spec} form={form} disabled={disabled} />);
   }
 }
 
@@ -460,6 +467,7 @@ function FarmSelect({
   farmerPicked,
   noneLabel,
   placeholder,
+  fields,
 }: {
   id: string;
   spec: Extract<FieldSpec, { type: "farm" }>;
@@ -468,6 +476,7 @@ function FarmSelect({
   farmerPicked: FarmerOption | null;
   noneLabel?: string;
   placeholder: string;
+  fields: FieldSpec[];
 }) {
   const format = useFormatter();
   const cropName = useCropNames();
@@ -503,6 +512,35 @@ function FarmSelect({
           disabled={disabled || !farmerId}
           allowNone={noneLabel}
           placeholder={placeholder}
+          options={options}
+          onChange={(v) => {
+            field.onChange(v);
+            for (const other of fields) if (other.type === "plot" && other.farmField === spec.name) form.setValue(other.name, "");
+          }}
+        />
+      )}
+    />
+  );
+}
+
+function PlotSelect({ id, spec, form, disabled }: { id: string; spec: Extract<FieldSpec, { type: "plot" }>; form: ReturnType<typeof useForm<FormValues>>; disabled: boolean }) {
+  const t = useTranslations("common");
+  const format = useFormatter();
+  const farmId = String(useWatch({ control: form.control, name: spec.farmField }) ?? "");
+  const plots = useFarmPlots(farmId);
+  const options = (plots.data ?? [])
+    .filter((p) => !p.is_whole_farm)
+    .map((p) => ({ value: p.id, label: `${p.name}${p.area_ha ? `, ${format.number(Number(p.area_ha), { maximumFractionDigits: 2 })} ha` : ""}` }));
+  return (
+    <Controller
+      control={form.control}
+      name={spec.name}
+      render={({ field }) => (
+        <SelectBox
+          id={id}
+          value={String(field.value ?? "")}
+          disabled={disabled || !farmId}
+          allowNone={spec.allowNone ?? t("wholeFarm")}
           options={options}
           onChange={field.onChange}
         />

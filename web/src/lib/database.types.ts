@@ -1192,6 +1192,15 @@ export type Database = {
           updated_at: string;
           created_by: string | null;
           deleted_at: string | null;
+          plot_id: string | null;
+          variety: string | null;
+          weight_per_unit_kg: number | null;
+          quantity_kg: number | null;
+          payment_status: string;
+          amount_paid_tzs: number | null;
+          sale_point: string | null;
+          market: string | null;
+          sale_type: string | null;
         };
         Insert: {
           id?: string;
@@ -1213,6 +1222,15 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          plot_id?: string | null;
+          variety?: string | null;
+          weight_per_unit_kg?: number | null;
+          quantity_kg?: number | null;
+          payment_status?: string;
+          amount_paid_tzs?: number | null;
+          sale_point?: string | null;
+          market?: string | null;
+          sale_type?: string | null;
         };
         Update: {
           id?: string;
@@ -1234,12 +1252,22 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          plot_id?: string | null;
+          variety?: string | null;
+          weight_per_unit_kg?: number | null;
+          quantity_kg?: number | null;
+          payment_status?: string;
+          amount_paid_tzs?: number | null;
+          sale_point?: string | null;
+          market?: string | null;
+          sale_type?: string | null;
         };
         Relationships: [
           { foreignKeyName: "harvest_sales_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
           { foreignKeyName: "harvest_sales_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
           { foreignKeyName: "harvest_sales_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
           { foreignKeyName: "harvest_sales_harvest_id_fkey"; columns: ["harvest_id"]; isOneToOne: false; referencedRelation: "harvests"; referencedColumns: ["id"] },
+          { foreignKeyName: "harvest_sales_plot_id_fkey"; columns: ["plot_id"]; isOneToOne: false; referencedRelation: "plots"; referencedColumns: ["id"] },
         ];
       };
       harvests: {
@@ -1259,6 +1287,10 @@ export type Database = {
           updated_at: string;
           created_by: string | null;
           deleted_at: string | null;
+          plot_id: string | null;
+          variety: string | null;
+          weight_per_unit_kg: number | null;
+          quantity_kg: number | null;
         };
         Insert: {
           id?: string;
@@ -1276,6 +1308,10 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          plot_id?: string | null;
+          variety?: string | null;
+          weight_per_unit_kg?: number | null;
+          quantity_kg?: number | null;
         };
         Update: {
           id?: string;
@@ -1293,11 +1329,16 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          plot_id?: string | null;
+          variety?: string | null;
+          weight_per_unit_kg?: number | null;
+          quantity_kg?: number | null;
         };
         Relationships: [
           { foreignKeyName: "harvests_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
           { foreignKeyName: "harvests_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
           { foreignKeyName: "harvests_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "harvests_plot_id_fkey"; columns: ["plot_id"]; isOneToOne: false; referencedRelation: "plots"; referencedColumns: ["id"] },
         ];
       };
       irrigation_runs: {
@@ -2716,6 +2757,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      sale_allocations: {
+        Row: {
+          id: string;
+          sale_id: string;
+          harvest_id: string;
+          quantity_kg: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          sale_id: string;
+          harvest_id: string;
+          quantity_kg: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          sale_id?: string;
+          harvest_id?: string;
+          quantity_kg?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "sale_allocations_harvest_id_fkey"; columns: ["harvest_id"]; isOneToOne: false; referencedRelation: "harvests"; referencedColumns: ["id"] },
+          { foreignKeyName: "sale_allocations_sale_id_fkey"; columns: ["sale_id"]; isOneToOne: false; referencedRelation: "harvest_sales"; referencedColumns: ["id"] },
+        ];
+      };
       sample_status_history: {
         Row: {
           id: number;
@@ -4037,12 +4105,24 @@ export type Database = {
           updated_at: string | null;
           created_by: string | null;
           deleted_at: string | null;
+          plot_id: string | null;
+          variety: string | null;
+          weight_per_unit_kg: number | null;
+          quantity_kg: number | null;
+          payment_status: string | null;
+          amount_paid_tzs: number | null;
+          sale_point: string | null;
+          market: string | null;
+          sale_type: string | null;
           farm_code: string | null;
           farmer_code: string | null;
           farmer_name: string | null;
           region_id: number | null;
           region_name: string | null;
           harvested_on: string | null;
+          plot_name: string | null;
+          amount_owed_tzs: number | null;
+          batch_count: number | null;
         };
         Relationships: [];
       };
@@ -4063,14 +4143,23 @@ export type Database = {
           updated_at: string | null;
           created_by: string | null;
           deleted_at: string | null;
+          plot_id: string | null;
+          variety: string | null;
+          weight_per_unit_kg: number | null;
+          quantity_kg: number | null;
           farm_code: string | null;
           farm_name: string | null;
           farmer_code: string | null;
           farmer_name: string | null;
           region_id: number | null;
           region_name: string | null;
+          plot_name: string | null;
+          plot_is_whole_farm: boolean | null;
           sold_quantity: number | null;
+          sold_kg: number | null;
+          remaining_kg: number | null;
           sold_amount_tzs: number | null;
+          needs_weight: boolean | null;
         };
         Relationships: [];
       };
@@ -4596,6 +4685,7 @@ export type Database = {
       can_access_ticket: { Args: { p_ticket_id: string | null; p_action: string | null }; Returns: boolean };
       can_edit_sample_points: { Args: { p_sample_id: string | null }; Returns: boolean };
       can_see_training: { Args: { p_region_id: number | null; p_action: string | null }; Returns: boolean };
+      cancel_harvest_sale: { Args: { p_sale: string | null }; Returns: undefined };
       cancel_order: { Args: { p_order_id: string | null }; Returns: undefined };
       create_recommendation: { Args: { p: Json | null }; Returns: string };
       current_officer_id: { Args: Record<PropertyKey, never>; Returns: string };
@@ -4608,10 +4698,14 @@ export type Database = {
       dealers_near: { Args: { p_lat: number | null; p_lng: number | null; p_limit?: number | null }; Returns: { id: string | null; dealer_code: string | null; business_name: string | null; phone: string | null; address: string | null; region_name: string | null; lat: number | null; lng: number | null; delivers: boolean | null; distance_km: number | null }[] };
       decide_linkage: { Args: { p_id: string | null; p_decision: string | null; p_note?: string | null }; Returns: undefined };
       decide_recommendation: { Args: { p_rec_id: string | null; p_decision: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["recommendations"]["Row"] };
+      delete_harvest: { Args: { p_harvest: string | null }; Returns: undefined };
       ensure_expense_item: { Args: { p_subcategory: string | null; p_name: string | null }; Returns: string };
       expense_legacy_category: { Args: { p_category: string | null; p_subcategory: string | null }; Returns: string };
       farmer_insert_allowed: { Args: { p_region_id: number | null; p_profile_id: string | null }; Returns: boolean };
       geojson_area_ha: { Args: { p_geom: Json | null }; Returns: number };
+      harvest_allocated_kg: { Args: { p_harvest: string | null }; Returns: number };
+      harvest_batches_available: { Args: { p_farmer: string | null; p_crop?: string | null; p_except_sale?: string | null }; Returns: { id: string | null; harvested_on: string | null; farm_id: string | null; farm_code: string | null; plot_name: string | null; crop: string | null; variety: string | null; grade: string | null; unit: string | null; weight_per_unit_kg: number | null; quantity_kg: number | null; remaining_kg: number | null }[] };
+      harvest_check_stock: { Args: { p_harvest: string | null }; Returns: undefined };
       has_permission: { Args: { p_module: string | null; p_action: string | null; p_submodule?: string | null }; Returns: boolean };
       irrigation_providers: { Args: Record<PropertyKey, never>; Returns: { id: string | null; full_name: string | null; phone: string | null }[] };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -4639,6 +4733,7 @@ export type Database = {
       review_response: { Args: { p_response_id: string | null; p_status: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["survey_responses"]["Row"] };
       safe_uuid: { Args: { p: string | null }; Returns: string };
       save_crop_programme: { Args: { p_programme: Json | null; p_requirements: Json | null; p_steps: Json | null }; Returns: string };
+      save_harvest_sale: { Args: { p_sale: Json | null; p_allocations: Json | null }; Returns: string };
       save_role_permissions: { Args: { p_role_id: number | null; p_items: Json | null }; Returns: undefined };
       scan_visible: { Args: { p_farmer_id: string | null; p_created_by: string | null; p_action: string | null }; Returns: boolean };
       scope_allows_assignment: { Args: { p_scope: string | null; p_officer_id: string | null; p_region_id: number | null }; Returns: boolean };

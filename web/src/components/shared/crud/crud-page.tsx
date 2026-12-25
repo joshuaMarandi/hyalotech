@@ -19,7 +19,7 @@ import { RowActions } from "@/components/shared/data-table/row-actions";
 import { useList, useListState } from "@/components/shared/data-table/use-list";
 import { useCan } from "@/components/providers/session-provider";
 import type { FarmerOption } from "@/components/forms/farmer-picker";
-import type { DatasetDef } from "@/lib/list";
+import type { DatasetDef, ListState } from "@/lib/list";
 import { createClient } from "@/lib/supabase/client";
 import { RecordFormDialog, type FieldSpec, type FormValues, type Option } from "./record-form-dialog";
 
@@ -57,6 +57,8 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
   filters = [],
   form,
   customForm,
+  summary,
+  onArchive,
   canCreateOverride,
   rowActions,
   onRowClick,
@@ -83,6 +85,10 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
   form?: CrudForm<Row>;
   /** A module with its own create and edit dialog instead of `form`. */
   customForm?: { onAdd: () => void; onEdit: (row: Row) => void };
+  /** Summary cards above the table, following the list's filters. */
+  summary?: (state: ListState) => React.ReactNode;
+  /** Replaces the plain archive update, e.g. with a database function. Returns an error message. */
+  onArchive?: (row: Row) => Promise<string | void>;
   canCreateOverride?: boolean;
   rowActions?: (row: Row) => React.ReactNode;
   onRowClick?: (row: Row) => void;
@@ -161,9 +167,11 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
   const doArchive = async () => {
     if (!archive?.id) return;
     setArchiving(true);
-    const { error } = await db().from(table).update({ deleted_at: new Date().toISOString() }).eq("id", archive.id);
+    const message = onArchive
+      ? await onArchive(archive)
+      : (await db().from(table).update({ deleted_at: new Date().toISOString() }).eq("id", archive.id)).error?.message;
     setArchiving(false);
-    if (error) return void toast.error(error.message);
+    if (message) return void toast.error(message);
     toast.success(t(`${prefix}.archived`));
     setArchive(null);
     await refresh();
@@ -218,6 +226,7 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
         </>
       )}
       {above}
+      {summary ? summary(effective) : null}
       <DataTable
         columns={allColumns}
         query={query}

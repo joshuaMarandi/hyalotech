@@ -637,31 +637,53 @@ export const expenseGroupSchema = z.object({
 });
 export type ExpenseGroupInput = z.infer<typeof expenseGroupSchema>;
 
-export const harvestSchema = z.object({
-  farmer_id: uuidRequired,
-  farm_id: uuidRequired,
-  crop: z.string(),
-  season: text(20),
-  harvested_on: pastDate,
-  quantity: requiredNumber(0.01, 1_000_000_000),
-  unit: z.enum(HARVEST_UNITS, msg("required")),
-  grade: text(40),
-  notes: text(1000),
-});
+export const HARVEST_GRADES = ["A", "B", "C", "AA", "AB"] as const;
+export const SALE_PAYMENT_STATUSES = ["paid", "partial", "unpaid"] as const;
+export const SALE_POINTS = ["farm", "market"] as const;
+export const SALE_TYPES = ["wholesale", "retail"] as const;
+/** Units whose kg is known without a weight per unit. */
+export const unitHasKg = (unit: string) => unit === "kg" || unit === "tonnes";
 
-export const saleSchema = z.object({
-  farmer_id: uuidRequired,
-  farm_id: z.string(),
-  crop: z.string(),
-  season: text(20),
-  sold_on: pastDate,
-  quantity: requiredNumber(0.01, 1_000_000_000),
-  unit: z.enum(HARVEST_UNITS, msg("required")),
-  unit_price_tzs: requiredNumber(0, 10_000_000_000),
-  buyer: text(120),
-  payment_method: z.string(),
-  notes: text(1000),
-});
+export const harvestSchema = z
+  .object({
+    farmer_id: uuidRequired,
+    farm_id: uuidRequired,
+    plot_id: z.string(),
+    crop: z.string(),
+    variety: text(80),
+    season: text(20),
+    harvested_on: pastDate,
+    quantity: requiredNumber(0.01, 1_000_000_000),
+    unit: z.enum(HARVEST_UNITS, msg("required")),
+    weight_per_unit_kg: boundedNumber(0.001, 5000),
+    grade: text(40),
+    notes: text(1000),
+  })
+  .refine((d) => unitHasKg(d.unit) || d.weight_per_unit_kg !== "", { path: ["weight_per_unit_kg"], message: msg("required") });
+
+export const saleSchema = z
+  .object({
+    farmer_id: uuidRequired,
+    farm_id: z.string(),
+    crop: z.string(),
+    variety: text(80),
+    season: text(20),
+    sold_on: pastDate,
+    quantity: requiredNumber(0.01, 1_000_000_000),
+    unit: z.enum(HARVEST_UNITS, msg("required")),
+    weight_per_unit_kg: boundedNumber(0.001, 5000),
+    unit_price_tzs: requiredNumber(0, 10_000_000_000),
+    buyer: text(120),
+    payment_method: z.string(),
+    payment_status: z.enum(SALE_PAYMENT_STATUSES),
+    amount_paid_tzs: boundedNumber(0, 100_000_000_000),
+    sale_point: z.string(),
+    market: text(120),
+    sale_type: z.string(),
+    notes: text(1000),
+  })
+  .refine((d) => d.payment_status !== "partial" || d.amount_paid_tzs !== "", { path: ["amount_paid_tzs"], message: msg("required") });
+export type SaleInput = z.infer<typeof saleSchema>;
 
 export const loanSchema = z
   .object({

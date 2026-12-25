@@ -85,3 +85,25 @@ export async function requirePermission(module: string, action: Action = "view")
   }
   return user;
 }
+
+/** A buyer portal page: the permission and a buyer account (Part 6). */
+export async function requireBuyerPage(module: string, action: Action = "view"): Promise<SessionUser> {
+  const user = await requirePermission(module, action);
+  const { isBuyerRole } = await import("@/lib/types");
+  if (!isBuyerRole(user.role.key)) {
+    const { notFound } = await import("next/navigation");
+    notFound();
+  }
+  return user;
+}
+
+/** A staff or farmer page that buyer accounts never open, even with the permission. */
+export async function requireStaffPage(module: string, action: Action = "view"): Promise<SessionUser> {
+  const user = await requirePermission(module, action);
+  const { isBuyerRole } = await import("@/lib/types");
+  if (isBuyerRole(user.role.key)) {
+    const { notFound } = await import("next/navigation");
+    notFound();
+  }
+  return user;
+}

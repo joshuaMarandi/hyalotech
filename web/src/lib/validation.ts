@@ -79,6 +79,9 @@ const roleKey = z.enum([
   "service_provider",
   "financial_provider",
   "management_viewer",
+  "buyer",
+  "aggregator",
+  "distributor",
 ]);
 
 export const createUserSchema = z.object({
@@ -852,3 +855,92 @@ export const savedReportSchema = z.object({
   description: text(500),
   shared: z.boolean(),
 });
+
+// Buyer marketplace (Part 6)
+export const PRODUCE_UNITS = ["kg", "mt", "bags", "crates"] as const;
+export const PRODUCE_GRADES = ["export", "A", "B", "C", "AA", "AB"] as const;
+export const PRODUCE_AVAILABILITY = ["ready_now", "scheduled", "future"] as const;
+export const PRODUCE_METHODS = ["conventional", "organic", "other"] as const;
+export const LISTING_STATUSES = ["draft", "published", "paused", "closed"] as const;
+export const INQUIRY_STATUSES = ["pending", "accepted", "declined", "withdrawn"] as const;
+export const PRODUCE_ORDER_STATUSES = ["pending", "confirmed", "in_transit", "delivered", "completed", "declined", "cancelled"] as const;
+export const REQUEST_STATUSES = ["open", "fulfilled", "closed", "cancelled"] as const;
+export const BUYER_TYPES = ["exporter", "local"] as const;
+export const REQUEST_UNITS = ["kg", "mt"] as const;
+
+export const listingSchema = z
+  .object({
+    farmer_id: uuidRequired,
+    harvest_id: z.string(),
+    crop: z.string().min(1, msg("required")),
+    variety: text(80),
+    quantity: requiredNumber(0.01, 1_000_000_000),
+    unit: z.enum(PRODUCE_UNITS),
+    weight_per_unit_kg: boundedNumber(0.01, 5000),
+    price_tzs: boundedNumber(0, 10_000_000_000),
+    price_negotiable: z.boolean(),
+    harvest_date: optionalDate,
+    grade: z.string(),
+    moisture_pct: boundedNumber(0, 60),
+    production_method: z.string(),
+    availability: z.enum(PRODUCE_AVAILABILITY),
+    available_from: optionalDate,
+    status: z.enum(LISTING_STATUSES),
+    description: text(1000),
+  })
+  .refine((d) => d.unit === "kg" || d.unit === "mt" || d.weight_per_unit_kg !== "", { path: ["weight_per_unit_kg"], message: msg("required") })
+  .refine((d) => d.price_negotiable || d.price_tzs !== "", { path: ["price_tzs"], message: msg("required") })
+  .refine((d) => d.availability !== "ready_now" || d.harvest_id !== "", { path: ["harvest_id"], message: msg("required") })
+  .refine((d) => d.availability === "ready_now" || d.available_from !== "", { path: ["available_from"], message: msg("required") });
+export type ListingInput = z.infer<typeof listingSchema>;
+
+export const purchaseRequestSchema = z
+  .object({
+    crop: z.string().min(1, msg("required")),
+    variety: text(80),
+    quantity: requiredNumber(0.01, 1_000_000_000),
+    unit: z.enum(REQUEST_UNITS),
+    grade: z.string(),
+    max_moisture_pct: boundedNumber(0, 60),
+    source_region_ids: z.array(z.string()),
+    delivery_location: text(200),
+    delivery_from: optionalDate,
+    delivery_to: optionalDate,
+    price_tzs_per_kg: boundedNumber(0, 10_000_000),
+    negotiable: z.boolean(),
+    buyer_type: z.string(),
+    notes: text(1000),
+    status: z.enum(REQUEST_STATUSES),
+  })
+  .refine((d) => d.negotiable || d.price_tzs_per_kg !== "", { path: ["price_tzs_per_kg"], message: msg("required") })
+  .refine((d) => d.delivery_from === "" || d.delivery_to === "" || d.delivery_to >= d.delivery_from, { path: ["delivery_to"], message: msg("endAfterStart") });
+
+export const produceOrderSchema = z.object({
+  quantity_kg: requiredNumber(0.01, 1_000_000_000),
+  price_tzs_per_kg: requiredNumber(0, 10_000_000),
+  delivery_location: text(200),
+  delivery_date: optionalDate,
+  notes: text(1000),
+});
+export type ProduceOrderInput = z.infer<typeof produceOrderSchema>;
+
+export const inquirySchema = z.object({
+  quantity_kg: boundedNumber(0.01, 1_000_000_000),
+  message: requiredText(1000),
+});
+export type InquiryInput = z.infer<typeof inquirySchema>;
+
+export const buyerProfileSchema = z.object({
+  business_name: requiredText(160),
+  buyer_type: z.string(),
+  contact_person: text(120),
+  phone: optionalPhone,
+  email: z.union([z.literal(""), emailSchema]),
+  region_id: z.string(),
+  district_id: z.string(),
+  address: text(300),
+  tin: text(30),
+  crops: z.array(z.string()),
+  description: text(1000),
+});
+export type BuyerProfileInput = z.infer<typeof buyerProfileSchema>;

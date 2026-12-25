@@ -4,11 +4,15 @@ import { rangeFromParams } from "@/lib/date-range";
 import { requireUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
+import { isBuyerRole } from "@/lib/types";
+import { BuyerDashboard } from "@/components/produce/buyer-pages";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const user = await requireUser();
+  // Buyer accounts get the buyer portal dashboard (Part 6).
+  if (isBuyerRole(user.role.key)) return <BuyerDashboard />;
   const range = rangeFromParams(await searchParams, "all");
   const ranged = Boolean(range.from || range.to);
   const supabase = await createClient();

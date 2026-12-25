@@ -10,7 +10,10 @@ export type RoleKey =
   | "agro_dealer"
   | "service_provider"
   | "financial_provider"
-  | "management_viewer";
+  | "management_viewer"
+  | "buyer"
+  | "aggregator"
+  | "distributor";
 
 export const ROLE_KEYS: RoleKey[] = [
   "super_admin",
@@ -23,7 +26,14 @@ export const ROLE_KEYS: RoleKey[] = [
   "service_provider",
   "financial_provider",
   "management_viewer",
+  "buyer",
+  "aggregator",
+  "distributor",
 ];
+
+/** Buyer accounts use the buyer portal and its own menu. */
+export const BUYER_ROLES: RoleKey[] = ["buyer", "aggregator", "distributor"];
+export const isBuyerRole = (role: RoleKey | string | null | undefined) => BUYER_ROLES.includes(role as RoleKey);
 
 export type NotificationPrefs = { email: boolean; in_app: boolean; sms: boolean };
 

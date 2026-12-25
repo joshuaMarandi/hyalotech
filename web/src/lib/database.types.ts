@@ -214,6 +214,73 @@ export type Database = {
         };
         Relationships: [];
       };
+      buyer_profiles: {
+        Row: {
+          profile_id: string;
+          business_name: string;
+          buyer_type: string | null;
+          contact_person: string | null;
+          phone: string | null;
+          email: string | null;
+          region_id: number | null;
+          district_id: number | null;
+          address: string | null;
+          tin: string | null;
+          crops: string[];
+          description: string | null;
+          notify_matches: boolean;
+          notify_replies: boolean;
+          verified_at: string | null;
+          verified_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          profile_id: string;
+          business_name: string;
+          buyer_type?: string | null;
+          contact_person?: string | null;
+          phone?: string | null;
+          email?: string | null;
+          region_id?: number | null;
+          district_id?: number | null;
+          address?: string | null;
+          tin?: string | null;
+          crops?: string[];
+          description?: string | null;
+          notify_matches?: boolean;
+          notify_replies?: boolean;
+          verified_at?: string | null;
+          verified_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          profile_id?: string;
+          business_name?: string;
+          buyer_type?: string | null;
+          contact_person?: string | null;
+          phone?: string | null;
+          email?: string | null;
+          region_id?: number | null;
+          district_id?: number | null;
+          address?: string | null;
+          tin?: string | null;
+          crops?: string[];
+          description?: string | null;
+          notify_matches?: boolean;
+          notify_replies?: boolean;
+          verified_at?: string | null;
+          verified_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "buyer_profiles_district_id_fkey"; columns: ["district_id"]; isOneToOne: false; referencedRelation: "districts"; referencedColumns: ["id"] },
+          { foreignKeyName: "buyer_profiles_profile_id_fkey"; columns: ["profile_id"]; isOneToOne: true; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "buyer_profiles_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
+        ];
+      };
       crop_programmes: {
         Row: {
           id: string;
@@ -949,6 +1016,8 @@ export type Database = {
           updated_at: string;
           created_by: string | null;
           deleted_at: string | null;
+          verified_at: string | null;
+          verified_by: string | null;
         };
         Insert: {
           id?: string;
@@ -971,6 +1040,8 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          verified_at?: string | null;
+          verified_by?: string | null;
         };
         Update: {
           id?: string;
@@ -993,6 +1064,8 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          verified_at?: string | null;
+          verified_by?: string | null;
         };
         Relationships: [
           { foreignKeyName: "farmers_district_id_fkey"; columns: ["district_id"]; isOneToOne: false; referencedRelation: "districts"; referencedColumns: ["id"] },
@@ -2362,6 +2435,271 @@ export type Database = {
           { foreignKeyName: "price_references_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
         ];
       };
+      produce_inquiries: {
+        Row: {
+          id: string;
+          listing_id: string;
+          buyer_id: string;
+          quantity_kg: number | null;
+          message: string;
+          status: string;
+          reply: string | null;
+          responded_at: string | null;
+          responded_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          listing_id: string;
+          buyer_id?: string;
+          quantity_kg?: number | null;
+          message: string;
+          status?: string;
+          reply?: string | null;
+          responded_at?: string | null;
+          responded_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          listing_id?: string;
+          buyer_id?: string;
+          quantity_kg?: number | null;
+          message?: string;
+          status?: string;
+          reply?: string | null;
+          responded_at?: string | null;
+          responded_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "produce_inquiries_buyer_id_fkey"; columns: ["buyer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "produce_inquiries_listing_id_fkey"; columns: ["listing_id"]; isOneToOne: false; referencedRelation: "produce_listings"; referencedColumns: ["id"] },
+        ];
+      };
+      produce_listing_files: {
+        Row: {
+          id: string;
+          listing_id: string;
+          kind: string;
+          storage_path: string;
+          file_name: string;
+          mime_type: string;
+          size_bytes: number | null;
+          created_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          listing_id: string;
+          kind: string;
+          storage_path: string;
+          file_name: string;
+          mime_type: string;
+          size_bytes?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          listing_id?: string;
+          kind?: string;
+          storage_path?: string;
+          file_name?: string;
+          mime_type?: string;
+          size_bytes?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "produce_listing_files_listing_id_fkey"; columns: ["listing_id"]; isOneToOne: false; referencedRelation: "produce_listings"; referencedColumns: ["id"] },
+        ];
+      };
+      produce_listings: {
+        Row: {
+          id: string;
+          listing_code: string;
+          farmer_id: string;
+          farm_id: string | null;
+          harvest_id: string | null;
+          crop: string;
+          variety: string | null;
+          quantity: number;
+          unit: string;
+          weight_per_unit_kg: number | null;
+          quantity_kg: number | null;
+          price_tzs: number | null;
+          price_negotiable: boolean;
+          harvest_date: string | null;
+          region_id: number | null;
+          district_id: number | null;
+          ward_id: number | null;
+          grade: string | null;
+          grade_verified_at: string | null;
+          grade_verified_by: string | null;
+          moisture_pct: number | null;
+          moisture_verified_at: string | null;
+          moisture_verified_by: string | null;
+          production_method: string | null;
+          availability: string;
+          available_from: string | null;
+          status: string;
+          description: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          listing_code: string;
+          farmer_id: string;
+          farm_id?: string | null;
+          harvest_id?: string | null;
+          crop: string;
+          variety?: string | null;
+          quantity: number;
+          unit: string;
+          weight_per_unit_kg?: number | null;
+          quantity_kg?: number | null;
+          price_tzs?: number | null;
+          price_negotiable?: boolean;
+          harvest_date?: string | null;
+          region_id?: number | null;
+          district_id?: number | null;
+          ward_id?: number | null;
+          grade?: string | null;
+          grade_verified_at?: string | null;
+          grade_verified_by?: string | null;
+          moisture_pct?: number | null;
+          moisture_verified_at?: string | null;
+          moisture_verified_by?: string | null;
+          production_method?: string | null;
+          availability?: string;
+          available_from?: string | null;
+          status?: string;
+          description?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          listing_code?: string;
+          farmer_id?: string;
+          farm_id?: string | null;
+          harvest_id?: string | null;
+          crop?: string;
+          variety?: string | null;
+          quantity?: number;
+          unit?: string;
+          weight_per_unit_kg?: number | null;
+          quantity_kg?: number | null;
+          price_tzs?: number | null;
+          price_negotiable?: boolean;
+          harvest_date?: string | null;
+          region_id?: number | null;
+          district_id?: number | null;
+          ward_id?: number | null;
+          grade?: string | null;
+          grade_verified_at?: string | null;
+          grade_verified_by?: string | null;
+          moisture_pct?: number | null;
+          moisture_verified_at?: string | null;
+          moisture_verified_by?: string | null;
+          production_method?: string | null;
+          availability?: string;
+          available_from?: string | null;
+          status?: string;
+          description?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "produce_listings_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
+          { foreignKeyName: "produce_listings_district_id_fkey"; columns: ["district_id"]; isOneToOne: false; referencedRelation: "districts"; referencedColumns: ["id"] },
+          { foreignKeyName: "produce_listings_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
+          { foreignKeyName: "produce_listings_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "produce_listings_harvest_id_fkey"; columns: ["harvest_id"]; isOneToOne: false; referencedRelation: "harvests"; referencedColumns: ["id"] },
+          { foreignKeyName: "produce_listings_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
+          { foreignKeyName: "produce_listings_ward_id_fkey"; columns: ["ward_id"]; isOneToOne: false; referencedRelation: "wards"; referencedColumns: ["id"] },
+        ];
+      };
+      produce_orders: {
+        Row: {
+          id: string;
+          order_code: string;
+          buyer_id: string;
+          listing_id: string;
+          farmer_id: string;
+          request_id: string | null;
+          quantity_kg: number;
+          price_tzs_per_kg: number;
+          total_tzs: number | null;
+          delivery_location: string | null;
+          delivery_date: string | null;
+          notes: string | null;
+          status: string;
+          status_note: string | null;
+          sale_id: string | null;
+          confirmed_at: string | null;
+          completed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          order_code: string;
+          buyer_id?: string;
+          listing_id: string;
+          farmer_id: string;
+          request_id?: string | null;
+          quantity_kg: number;
+          price_tzs_per_kg: number;
+          total_tzs?: number | null;
+          delivery_location?: string | null;
+          delivery_date?: string | null;
+          notes?: string | null;
+          status?: string;
+          status_note?: string | null;
+          sale_id?: string | null;
+          confirmed_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          order_code?: string;
+          buyer_id?: string;
+          listing_id?: string;
+          farmer_id?: string;
+          request_id?: string | null;
+          quantity_kg?: number;
+          price_tzs_per_kg?: number;
+          total_tzs?: number | null;
+          delivery_location?: string | null;
+          delivery_date?: string | null;
+          notes?: string | null;
+          status?: string;
+          status_note?: string | null;
+          sale_id?: string | null;
+          confirmed_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "produce_orders_buyer_id_fkey"; columns: ["buyer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "produce_orders_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "produce_orders_listing_id_fkey"; columns: ["listing_id"]; isOneToOne: false; referencedRelation: "produce_listings"; referencedColumns: ["id"] },
+          { foreignKeyName: "produce_orders_request_fk"; columns: ["request_id"]; isOneToOne: false; referencedRelation: "purchase_requests"; referencedColumns: ["id"] },
+          { foreignKeyName: "produce_orders_sale_id_fkey"; columns: ["sale_id"]; isOneToOne: false; referencedRelation: "harvest_sales"; referencedColumns: ["id"] },
+        ];
+      };
       profiles: {
         Row: {
           id: string;
@@ -2507,6 +2845,84 @@ export type Database = {
         Relationships: [
           { foreignKeyName: "programme_steps_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "fertilizer_products"; referencedColumns: ["id"] },
           { foreignKeyName: "programme_steps_programme_id_fkey"; columns: ["programme_id"]; isOneToOne: false; referencedRelation: "crop_programmes"; referencedColumns: ["id"] },
+        ];
+      };
+      purchase_requests: {
+        Row: {
+          id: string;
+          request_code: string;
+          buyer_id: string;
+          crop: string;
+          variety: string | null;
+          quantity: number;
+          unit: string;
+          quantity_kg: number | null;
+          grade: string | null;
+          max_moisture_pct: number | null;
+          source_region_ids: number[];
+          delivery_location: string | null;
+          delivery_from: string | null;
+          delivery_to: string | null;
+          price_tzs_per_kg: number | null;
+          negotiable: boolean;
+          buyer_type: string | null;
+          notes: string | null;
+          status: string;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          request_code: string;
+          buyer_id?: string;
+          crop: string;
+          variety?: string | null;
+          quantity: number;
+          unit: string;
+          quantity_kg?: number | null;
+          grade?: string | null;
+          max_moisture_pct?: number | null;
+          source_region_ids?: number[];
+          delivery_location?: string | null;
+          delivery_from?: string | null;
+          delivery_to?: string | null;
+          price_tzs_per_kg?: number | null;
+          negotiable?: boolean;
+          buyer_type?: string | null;
+          notes?: string | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          request_code?: string;
+          buyer_id?: string;
+          crop?: string;
+          variety?: string | null;
+          quantity?: number;
+          unit?: string;
+          quantity_kg?: number | null;
+          grade?: string | null;
+          max_moisture_pct?: number | null;
+          source_region_ids?: number[];
+          delivery_location?: string | null;
+          delivery_from?: string | null;
+          delivery_to?: string | null;
+          price_tzs_per_kg?: number | null;
+          negotiable?: boolean;
+          buyer_type?: string | null;
+          notes?: string | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "purchase_requests_buyer_id_fkey"; columns: ["buyer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "purchase_requests_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
         ];
       };
       recommendation_items: {
@@ -2694,6 +3110,42 @@ export type Database = {
         };
         Relationships: [];
       };
+      request_matches: {
+        Row: {
+          request_id: string;
+          listing_id: string;
+          rank: number;
+          score: number;
+          available_kg: number;
+          matched_kg: number;
+          reasons: Json;
+          created_at: string;
+        };
+        Insert: {
+          request_id: string;
+          listing_id: string;
+          rank: number;
+          score: number;
+          available_kg: number;
+          matched_kg: number;
+          reasons?: Json;
+          created_at?: string;
+        };
+        Update: {
+          request_id?: string;
+          listing_id?: string;
+          rank?: number;
+          score?: number;
+          available_kg?: number;
+          matched_kg?: number;
+          reasons?: Json;
+          created_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "request_matches_listing_id_fkey"; columns: ["listing_id"]; isOneToOne: false; referencedRelation: "produce_listings"; referencedColumns: ["id"] },
+          { foreignKeyName: "request_matches_request_id_fkey"; columns: ["request_id"]; isOneToOne: false; referencedRelation: "purchase_requests"; referencedColumns: ["id"] },
+        ];
+      };
       role_permissions: {
         Row: {
           role_id: number;
@@ -2865,6 +3317,30 @@ export type Database = {
         };
         Relationships: [
           { foreignKeyName: "saved_reports_owner_id_fkey"; columns: ["owner_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      saved_suppliers: {
+        Row: {
+          buyer_id: string;
+          farmer_id: string;
+          note: string | null;
+          created_at: string;
+        };
+        Insert: {
+          buyer_id?: string;
+          farmer_id: string;
+          note?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          buyer_id?: string;
+          farmer_id?: string;
+          note?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "saved_suppliers_buyer_id_fkey"; columns: ["buyer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "saved_suppliers_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
         ];
       };
       soil_parameters: {
@@ -4379,6 +4855,151 @@ export type Database = {
         };
         Relationships: [];
       };
+      produce_inquiries_list: {
+        Row: {
+          id: string | null;
+          listing_id: string | null;
+          buyer_id: string | null;
+          quantity_kg: number | null;
+          message: string | null;
+          status: string | null;
+          reply: string | null;
+          responded_at: string | null;
+          responded_by: string | null;
+          created_at: string | null;
+          listing_code: string | null;
+          crop: string | null;
+          farmer_id: string | null;
+          crop_name_en: string | null;
+          crop_name_sw: string | null;
+          farmer_name: string | null;
+          farmer_code: string | null;
+          farmer_phone: string | null;
+          buyer_name: string | null;
+          buyer_phone: string | null;
+          region_name: string | null;
+        };
+        Relationships: [];
+      };
+      produce_listings_list: {
+        Row: {
+          id: string | null;
+          listing_code: string | null;
+          farmer_id: string | null;
+          farm_id: string | null;
+          harvest_id: string | null;
+          crop: string | null;
+          variety: string | null;
+          quantity: number | null;
+          unit: string | null;
+          weight_per_unit_kg: number | null;
+          quantity_kg: number | null;
+          price_tzs: number | null;
+          price_negotiable: boolean | null;
+          harvest_date: string | null;
+          region_id: number | null;
+          district_id: number | null;
+          ward_id: number | null;
+          grade: string | null;
+          grade_verified_at: string | null;
+          grade_verified_by: string | null;
+          moisture_pct: number | null;
+          moisture_verified_at: string | null;
+          moisture_verified_by: string | null;
+          production_method: string | null;
+          availability: string | null;
+          available_from: string | null;
+          status: string | null;
+          description: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          deleted_at: string | null;
+          available_kg: number | null;
+          farmer_name: string | null;
+          farmer_code: string | null;
+          farmer_verified: boolean | null;
+          farm_code: string | null;
+          region_name: string | null;
+          district_name: string | null;
+          ward_name: string | null;
+          crop_name_en: string | null;
+          crop_name_sw: string | null;
+          photo_path: string | null;
+          photo_count: number | null;
+          certificate_count: number | null;
+          saved: boolean | null;
+          my_inquiry_status: string | null;
+          pending_inquiries: number | null;
+        };
+        Relationships: [];
+      };
+      produce_orders_list: {
+        Row: {
+          id: string | null;
+          order_code: string | null;
+          buyer_id: string | null;
+          listing_id: string | null;
+          farmer_id: string | null;
+          request_id: string | null;
+          quantity_kg: number | null;
+          price_tzs_per_kg: number | null;
+          total_tzs: number | null;
+          delivery_location: string | null;
+          delivery_date: string | null;
+          notes: string | null;
+          status: string | null;
+          status_note: string | null;
+          sale_id: string | null;
+          confirmed_at: string | null;
+          completed_at: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          listing_code: string | null;
+          crop: string | null;
+          crop_name_en: string | null;
+          crop_name_sw: string | null;
+          farmer_name: string | null;
+          farmer_code: string | null;
+          region_name: string | null;
+          buyer_name: string | null;
+          farmer_phone: string | null;
+        };
+        Relationships: [];
+      };
+      purchase_requests_list: {
+        Row: {
+          id: string | null;
+          request_code: string | null;
+          buyer_id: string | null;
+          crop: string | null;
+          variety: string | null;
+          quantity: number | null;
+          unit: string | null;
+          quantity_kg: number | null;
+          grade: string | null;
+          max_moisture_pct: number | null;
+          source_region_ids: number[] | null;
+          delivery_location: string | null;
+          delivery_from: string | null;
+          delivery_to: string | null;
+          price_tzs_per_kg: number | null;
+          negotiable: boolean | null;
+          buyer_type: string | null;
+          notes: string | null;
+          status: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          deleted_at: string | null;
+          crop_name_en: string | null;
+          crop_name_sw: string | null;
+          buyer_name: string | null;
+          matched_kg: number | null;
+          match_count: number | null;
+          source_region_names: string | null;
+        };
+        Relationships: [];
+      };
       recommendations_list: {
         Row: {
           id: string | null;
@@ -4409,6 +5030,39 @@ export type Database = {
           approved_by_name: string | null;
           created_by_name: string | null;
           item_count: number | null;
+        };
+        Relationships: [];
+      };
+      request_matches_list: {
+        Row: {
+          request_id: string | null;
+          listing_id: string | null;
+          rank: number | null;
+          score: number | null;
+          available_kg: number | null;
+          matched_kg: number | null;
+          reasons: Json | null;
+          created_at: string | null;
+          listing_code: string | null;
+          crop: string | null;
+          variety: string | null;
+          grade: string | null;
+          grade_verified: boolean | null;
+          moisture_pct: number | null;
+          moisture_verified: boolean | null;
+          availability: string | null;
+          available_from: string | null;
+          price_tzs: number | null;
+          unit: string | null;
+          price_negotiable: boolean | null;
+          weight_per_unit_kg: number | null;
+          harvest_date: string | null;
+          farmer_id: string | null;
+          farmer_name: string | null;
+          farmer_code: string | null;
+          farmer_verified: boolean | null;
+          region_name: string | null;
+          district_name: string | null;
         };
         Relationships: [];
       };
@@ -4500,6 +5154,24 @@ export type Database = {
           point_count: number | null;
           value_count: number | null;
           ph_h2o: number | null;
+        };
+        Relationships: [];
+      };
+      suppliers_list: {
+        Row: {
+          id: string | null;
+          farmer_id: string | null;
+          farmer_name: string | null;
+          farmer_code: string | null;
+          farmer_verified: boolean | null;
+          region_name: string | null;
+          district_name: string | null;
+          region_id: number | null;
+          listing_count: number | null;
+          available_kg: number | null;
+          crops: string[] | null;
+          last_listed_at: string | null;
+          saved: boolean | null;
         };
         Relationships: [];
       };
@@ -4669,12 +5341,15 @@ export type Database = {
       apply_to_provider: { Args: { p_provider_id: string | null; p_farmer_id: string | null; p_purpose: string | null; p_message?: string | null }; Returns: string };
       assignable_roles: { Args: Record<PropertyKey, never>; Returns: Database["public"]["Tables"]["roles"]["Row"][] };
       audit_decision: { Args: { p_table: string | null; p_record_id: string | null; p_action: string | null; p_details?: Json | null }; Returns: undefined };
+      buyer_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
+      buyer_display_name: { Args: { p_buyer: string | null }; Returns: string };
       can_access_activity: { Args: { p_activity_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_dealer: { Args: { p_dealer_id: string | null; p_action: string | null; p_module?: string | null }; Returns: boolean };
       can_access_expense: { Args: { p_expense_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_farm: { Args: { p_farm_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_farmer: { Args: { p_farmer_id: string | null; p_action: string | null; p_module?: string | null }; Returns: boolean };
       can_access_irrigation: { Args: { p_schedule_id: string | null; p_action: string | null }; Returns: boolean };
+      can_access_listing: { Args: { p_listing: string | null; p_action: string | null }; Returns: boolean };
       can_access_loan: { Args: { p_loan_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_order: { Args: { p_order_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_recommendation: { Args: { p_rec_id: string | null; p_action: string | null }; Returns: boolean };
@@ -4707,14 +5382,18 @@ export type Database = {
       harvest_allocated_kg: { Args: { p_harvest: string | null }; Returns: number };
       harvest_batches_available: { Args: { p_farmer: string | null; p_crop?: string | null; p_except_sale?: string | null }; Returns: { id: string | null; harvested_on: string | null; farm_id: string | null; farm_code: string | null; plot_name: string | null; crop: string | null; variety: string | null; grade: string | null; unit: string | null; weight_per_unit_kg: number | null; quantity_kg: number | null; remaining_kg: number | null }[] };
       harvest_check_stock: { Args: { p_harvest: string | null }; Returns: undefined };
+      harvest_remaining_kg: { Args: { p_harvest: string | null }; Returns: number };
       has_permission: { Args: { p_module: string | null; p_action: string | null; p_submodule?: string | null }; Returns: boolean };
       irrigation_providers: { Args: Record<PropertyKey, never>; Returns: { id: string | null; full_name: string | null; phone: string | null }[] };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_buyer: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_irrigation_provider: { Args: { p_provider_id: string | null; p_action: string | null }; Returns: boolean };
       is_lab_member: { Args: { p_lab_id: number | null }; Returns: boolean };
       is_order_dealer: { Args: { p_dealer_id: string | null; p_action: string | null }; Returns: boolean };
       is_provider_owner: { Args: { p_provider_id: string | null }; Returns: boolean };
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      listing_available_kg: { Args: { p_listing: string | null }; Returns: number };
+      listing_contacts: { Args: { p_listing: string | null }; Returns: string[] };
       live_walk_end: { Args: { p_id: string | null }; Returns: undefined };
       live_walk_officer_name: { Args: { p_officer: string | null }; Returns: string };
       live_walk_push: { Args: { p_id: string | null; p_points: Json | null; p_lat?: number | null; p_lng?: number | null; p_accuracy?: number | null; p_status?: string | null; p_farmer_id?: string | null }; Returns: boolean };
@@ -4725,11 +5404,15 @@ export type Database = {
       my_permissions: { Args: Record<PropertyKey, never>; Returns: { module: string | null; submodule: string | null; action: string | null; scope: string | null }[] };
       my_sessions: { Args: Record<PropertyKey, never>; Returns: { id: string | null; created_at: string | null; updated_at: string | null; user_agent: string | null; ip: string | null }[] };
       notify: { Args: { p_user: string | null; p_kind: string | null; p_title: string | null; p_body?: string | null; p_href?: string | null }; Returns: undefined };
+      notify_l: { Args: { p_user: string | null; p_kind: string | null; p_en: string | null; p_sw: string | null; p_href?: string | null }; Returns: undefined };
       permission_scope: { Args: { p_module: string | null; p_action: string | null; p_submodule?: string | null }; Returns: string };
       place_order: { Args: { p_farmer_id: string | null; p_dealer_id: string | null; p_items: Json | null; p_payment_method?: string | null; p_fulfilment?: string | null; p_notes?: string | null; p_client_uuid?: string | null }; Returns: string };
       publish_survey: { Args: { p_survey_id: string | null }; Returns: Database["public"]["Tables"]["survey_versions"]["Row"] };
       recommendation_visible: { Args: { p_farmer_id: string | null; p_status: string | null; p_action: string | null }; Returns: boolean };
+      refresh_request_matches: { Args: { p_request: string | null }; Returns: Json };
+      rematch_purchase_request: { Args: { p_request: string | null }; Returns: Json };
       request_linkage: { Args: { p_provider_id: string | null; p_farmer_code: string | null; p_purpose: string | null; p_message?: string | null }; Returns: string };
+      respond_inquiry: { Args: { p_inquiry: string | null; p_accept: boolean | null; p_reply?: string | null }; Returns: undefined };
       review_pest_scan: { Args: { p_scan_id: string | null; p_library_id: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["pest_scans"]["Row"] };
       review_response: { Args: { p_response_id: string | null; p_status: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["survey_responses"]["Row"] };
       safe_uuid: { Args: { p: string | null }; Returns: string };
@@ -4745,11 +5428,15 @@ export type Database = {
       scope_rank: { Args: { p_scope: string | null }; Returns: number };
       set_assignment_status: { Args: { p_assignment_id: string | null; p_status: string | null }; Returns: Database["public"]["Tables"]["survey_assignments"]["Row"] };
       set_calendar_done: { Args: { p_entry_id: string | null; p_done: boolean | null; p_at?: string | null }; Returns: Database["public"]["Tables"]["application_calendar"]["Row"] };
+      set_farmer_verified: { Args: { p_farmer: string | null; p_verified: boolean | null }; Returns: undefined };
+      set_produce_order_status: { Args: { p_order: string | null; p_status: string | null; p_note?: string | null }; Returns: undefined };
       shell_summary: { Args: Record<PropertyKey, never>; Returns: Json };
       support_agents: { Args: Record<PropertyKey, never>; Returns: { id: string | null; full_name: string | null }[] };
       survey_definition_errors: { Args: { p_definition: Json | null }; Returns: string[] };
       survey_draft: { Args: { p_survey_id: string | null }; Returns: Database["public"]["Tables"]["survey_versions"]["Row"] };
       user_sign_in_info: { Args: { p_ids: string[] | null }; Returns: { id: string | null; last_sign_in_at: string | null; email_confirmed_at: string | null; banned_until: string | null }[] };
+      verify_listing: { Args: { p_listing: string | null; p_grade: boolean | null; p_moisture: boolean | null }; Returns: undefined };
+      withdraw_inquiry: { Args: { p_inquiry: string | null }; Returns: undefined };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

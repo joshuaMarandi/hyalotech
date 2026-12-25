@@ -16,7 +16,7 @@ import { creatableNavigation, findNav } from "@/lib/navigation";
 export function QuickCreate() {
   const t = useTranslations();
   const pathname = usePathname();
-  const items = creatableNavigation(useSession().permissions);
+  const items = creatableNavigation(useSession().permissions, useSession().role);
   if (items.length === 0 || pathname.endsWith("/new")) return null;
   const here = findNav(pathname);
   const sorted = [...items].sort((a, b) => Number(b.href === here?.href) - Number(a.href === here?.href));

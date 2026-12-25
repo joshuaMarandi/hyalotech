@@ -22,7 +22,7 @@ export function CommandMenu() {
   const t = useTranslations();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const groups = visibleNavigation(useSession().permissions);
+  const groups = visibleNavigation(useSession().permissions, useSession().role);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

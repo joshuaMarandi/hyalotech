@@ -58,7 +58,7 @@ export function AppSidebar() {
   const { isMobile, setOpenMobile, state } = useSidebar();
   // In icon mode every group shows its icons; folding only applies when expanded.
   const iconMode = state === "collapsed" && !isMobile;
-  const groups = visibleNavigation(session.permissions);
+  const groups = visibleNavigation(session.permissions, session.role);
   const [open, setOpen] = useState<string | null>(() => groups.find((g) => groupHasActive(g, pathname))?.title ?? null);
   const counts = session.counts as ShellCounts & Record<BadgeKey, number | undefined>;
   // On phones the sidebar is a sheet: close it once a link is chosen.

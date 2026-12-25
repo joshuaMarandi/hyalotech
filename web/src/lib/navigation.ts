@@ -3,6 +3,16 @@ import {
   BookOpen,
   Bug,
   ChartColumn,
+  Bookmark,
+  Building2,
+  Handshake,
+  MessageSquareText,
+  PackageSearch,
+  Search,
+  SlidersHorizontal,
+  Wheat,
+  ClipboardCheck,
+  Truck,
   ClipboardList,
   Droplets,
   FileText,
@@ -32,7 +42,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { can } from "@/lib/permissions";
-import type { PermissionMap } from "@/lib/types";
+import { isBuyerRole, type PermissionMap, type RoleKey } from "@/lib/types";
 import type en from "@/messages/en.json";
 
 type NavKey = Exclude<keyof (typeof en)["nav"], "groups">;
@@ -51,6 +61,8 @@ export type NavItem = {
   badge?: BadgeKey;
   /** Offered in the top bar's quick create when the role may create; opens `${href}/new`. */
   create?: boolean;
+  /** "buyer": only in the buyer portal menu. Buyer accounts see only these items and the dashboard. */
+  audience?: "buyer";
   children?: Omit<NavItem, "icon" | "children">[];
 };
 
@@ -134,6 +146,27 @@ export const navigation: NavGroup[] = [
       { title: "products", href: "/marketplace/products", icon: Package, module: "dealer_products", phase: 5, create: true },
       { title: "orders", href: "/marketplace/orders", icon: ShoppingCart, module: "orders", phase: 5 },
       { title: "financialProviders", href: "/marketplace/financial-providers", icon: Landmark, module: "financial_providers", phase: 5 },
+      { title: "produceListings", href: "/marketplace/listings", icon: Wheat, module: "produce_listings", phase: 7, create: true },
+      { title: "produceInquiries", href: "/marketplace/inquiries", icon: MessageSquareText, module: "produce_inquiries", phase: 7 },
+      { title: "produceOrders", href: "/marketplace/produce-orders", icon: Truck, module: "produce_orders", phase: 7 },
+      { title: "buyerRequests", href: "/marketplace/purchase-requests", icon: ClipboardCheck, module: "purchase_requests", phase: 7 },
+    ],
+  },
+  {
+    title: "buyerPortal",
+    items: [
+      { title: "cropMarketplace", href: "/market", icon: Store, module: "produce_listings", phase: 7, audience: "buyer" },
+      { title: "findSuppliers", href: "/market/suppliers", icon: Search, module: "produce_listings", phase: 7, audience: "buyer" },
+      { title: "myPurchaseRequests", href: "/market/requests", icon: PackageSearch, module: "purchase_requests", phase: 7, audience: "buyer", create: true },
+      { title: "myOrders", href: "/market/orders", icon: Handshake, module: "produce_orders", phase: 7, audience: "buyer" },
+      { title: "savedSuppliers", href: "/market/saved", icon: Bookmark, module: "saved_suppliers", phase: 7, audience: "buyer" },
+    ],
+  },
+  {
+    title: "buyerAccount",
+    items: [
+      { title: "businessProfile", href: "/market/profile", icon: Building2, module: "buyer_profiles", phase: 7, audience: "buyer" },
+      { title: "buyerSettings", href: "/market/settings", icon: SlidersHorizontal, module: "buyer_profiles", phase: 7, audience: "buyer" },
     ],
   },
   {
@@ -166,24 +199,31 @@ export function canViewModule(perms: PermissionMap, module: string): boolean {
   return can(perms, module, "view");
 }
 
-export function visibleNavigation(perms: PermissionMap): NavGroup[] {
+/** Buyer accounts get the buyer portal menu (and the dashboard); everyone else never sees it. */
+function forAudience(item: NavItem, role: RoleKey | undefined): boolean {
+  if (isBuyerRole(role)) return item.audience === "buyer" || item.module === "dashboard";
+  return item.audience !== "buyer";
+}
+
+export function visibleNavigation(perms: PermissionMap, role?: RoleKey): NavGroup[] {
   return navigation
     .map((group) => ({
       ...group,
       items: group.items
+        .filter((item) => forAudience(item, role))
         .map((item) => ({ ...item, children: item.children?.filter((c) => canViewModule(perms, c.module)) }))
         .filter((item) => canViewModule(perms, item.module) || (item.children?.length ?? 0) > 0),
     }))
     .filter((group) => group.items.length > 0);
 }
 
-type FlatNav = { title: NavKey; href: string; phase: number; group: GroupKey; parent?: NavKey; module: string; create?: boolean };
+type FlatNav = { title: NavKey; href: string; phase: number; group: GroupKey; parent?: NavKey; module: string; create?: boolean; audience?: "buyer" };
 
 /** Every navigable page, flattened, for breadcrumbs, the command palette and placeholders. */
 export function flatNavigation(groups: NavGroup[] = navigation): FlatNav[] {
   return groups.flatMap((g) =>
     g.items.flatMap((item) => [
-      { title: item.title, href: item.href, phase: item.phase, group: g.title, module: item.module, create: item.create },
+      { title: item.title, href: item.href, phase: item.phase, group: g.title, module: item.module, create: item.create, audience: item.audience },
       ...(item.children ?? []).map((c) => ({ title: c.title, href: c.href, phase: c.phase, group: g.title, parent: item.title, module: c.module, create: c.create })),
     ]),
   );
@@ -211,6 +251,7 @@ export function permissionModules(): ModuleEntry[] {
 }
 
 /** Modules the role may create, for the top bar's quick create. */
-export function creatableNavigation(perms: PermissionMap): FlatNav[] {
-  return flatNavigation().filter((n) => n.create && can(perms, n.module, "create"));
+export function creatableNavigation(perms: PermissionMap, role?: RoleKey): FlatNav[] {
+  const buyer = isBuyerRole(role);
+  return flatNavigation().filter((n) => n.create && can(perms, n.module, "create") && (buyer ? n.audience === "buyer" : n.audience !== "buyer"));
 }

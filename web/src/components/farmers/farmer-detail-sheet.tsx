@@ -15,6 +15,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { RecordHistory } from "@/components/audit/record-history";
 import { initials } from "@/components/layout/user-menu";
 import { useCan } from "@/components/providers/session-provider";
+import { VerifyFarmer } from "./verify-farmer-button";
 import { useCropNames } from "@/hooks/use-reference";
 import { createClient } from "@/lib/supabase/client";
 import type { FarmerListRow, FarmListRow } from "@/lib/datasets";
@@ -99,6 +100,7 @@ export function FarmerDetailSheet({
                     {f.deleted_at ? t("common.archived") : t(`farmers.status.${f.status === "inactive" ? "inactive" : "active"}`)}
                   </StatusBadge>
                 </div>
+                {f.id && !f.deleted_at ? <VerifyFarmer farmerId={f.id} /> : null}
               </div>
               {canEdit && !f.deleted_at ? (
                 <Button size="sm" variant="outline" onClick={() => onEdit(f)}>

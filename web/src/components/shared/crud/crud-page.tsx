@@ -56,6 +56,7 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
   sortable,
   filters = [],
   form,
+  customForm,
   canCreateOverride,
   rowActions,
   onRowClick,
@@ -80,6 +81,8 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
   sortable: string[];
   filters?: CrudFilter[];
   form?: CrudForm<Row>;
+  /** A module with its own create and edit dialog instead of `form`. */
+  customForm?: { onAdd: () => void; onEdit: (row: Row) => void };
   canCreateOverride?: boolean;
   rowActions?: (row: Row) => React.ReactNode;
   onRowClick?: (row: Row) => void;
@@ -174,11 +177,11 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
       cell: ({ row }: { row: { original: Row } }) => {
         const r = row.original;
         const extra = rowActions?.(r);
-        if (!(form && canEdit) && !canDelete && !extra && !onRowClick) return null;
+        if (!((form || customForm) && canEdit) && !canDelete && !extra && !onRowClick) return null;
         return (
           <RowActions
             onView={onRowClick ? () => onRowClick(r) : undefined}
-            onEdit={form && canEdit && !r.deleted_at ? () => setDialog({ open: true, row: r }) : undefined}
+            onEdit={(form || customForm) && canEdit && !r.deleted_at ? () => (customForm ? customForm.onEdit(r) : setDialog({ open: true, row: r })) : undefined}
             onArchive={canDelete && !r.deleted_at ? () => setArchive(r) : undefined}
           >
             {extra}
@@ -198,7 +201,7 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
       </Link>
     </Button>
   ) : (
-    <Button onClick={() => setDialog({ open: true, row: null })}>
+    <Button onClick={() => (customForm ? customForm.onAdd() : setDialog({ open: true, row: null }))}>
       <Plus aria-hidden />
       {t(`${prefix}.add`)}
     </Button>
@@ -207,10 +210,10 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
   return (
     <>
       {embedded ? (
-        form && canCreate ? <div className="flex justify-end">{addButton}</div> : null
+        (form || customForm) && canCreate ? <div className="flex justify-end">{addButton}</div> : null
       ) : (
         <>
-          <PageHeader title={title} description={t(`${prefix}.description`)} actions={form && canCreate ? addButton : null} />
+          <PageHeader title={title} description={t(`${prefix}.description`)} actions={(form || customForm) && canCreate ? addButton : null} />
           {dataset.dateKey ? <DateRangeFilter defaultPeriod={dataset.defaultPeriod} /> : null}
         </>
       )}
@@ -223,7 +226,7 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
         sortable={sortable}
         searchPlaceholder={t(`${prefix}.searchPlaceholder`)}
         getRowId={(r) => r.id ?? ""}
-        onRowClick={onRowClick ?? (form && canEdit ? (r) => setDialog({ open: true, row: r }) : undefined)}
+        onRowClick={onRowClick ?? (customForm && canEdit ? customForm.onEdit : form && canEdit ? (r) => setDialog({ open: true, row: r }) : undefined)}
         filterDefs={filters}
         onFilterChange={setFilter}
         onClearFilters={reset}
@@ -234,7 +237,7 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
           icon: Icon,
           title: filtered ? t("table.noMatches") : t(`${prefix}.emptyTitle`),
           description: filtered ? t("table.noMatchesHint") : t(`${prefix}.emptyDescription`),
-          action: !filtered && form && canCreate ? addButton : undefined,
+          action: !filtered && (form || customForm) && canCreate ? addButton : undefined,
         }}
       />
       {form ? (

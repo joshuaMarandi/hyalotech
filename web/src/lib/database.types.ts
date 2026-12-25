@@ -468,6 +468,123 @@ export type Database = {
           { foreignKeyName: "districts_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
         ];
       };
+      expense_categories: {
+        Row: {
+          code: string;
+          name_en: string;
+          name_sw: string;
+          position: number;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          code: string;
+          name_en: string;
+          name_sw: string;
+          position?: number;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          code?: string;
+          name_en?: string;
+          name_sw?: string;
+          position?: number;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      expense_items: {
+        Row: {
+          id: string;
+          subcategory_id: string;
+          name: string;
+          is_active: boolean;
+          created_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          subcategory_id: string;
+          name: string;
+          is_active?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          subcategory_id?: string;
+          name?: string;
+          is_active?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "expense_items_subcategory_id_fkey"; columns: ["subcategory_id"]; isOneToOne: false; referencedRelation: "expense_subcategories"; referencedColumns: ["id"] },
+        ];
+      };
+      expense_legacy_map: {
+        Row: {
+          legacy: string;
+          category_code: string | null;
+          subcategory: string | null;
+          review: boolean;
+        };
+        Insert: {
+          legacy: string;
+          category_code?: string | null;
+          subcategory?: string | null;
+          review: boolean;
+        };
+        Update: {
+          legacy?: string;
+          category_code?: string | null;
+          subcategory?: string | null;
+          review?: boolean;
+        };
+        Relationships: [
+          { foreignKeyName: "expense_legacy_map_category_code_fkey"; columns: ["category_code"]; isOneToOne: false; referencedRelation: "expense_categories"; referencedColumns: ["code"] },
+        ];
+      };
+      expense_subcategories: {
+        Row: {
+          id: string;
+          category_code: string;
+          name_en: string;
+          name_sw: string;
+          position: number;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          category_code: string;
+          name_en: string;
+          name_sw: string;
+          position?: number;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          category_code?: string;
+          name_en?: string;
+          name_sw?: string;
+          position?: number;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "expense_subcategories_category_code_fkey"; columns: ["category_code"]; isOneToOne: false; referencedRelation: "expense_categories"; referencedColumns: ["code"] },
+        ];
+      };
       farm_activities: {
         Row: {
           id: string;
@@ -566,6 +683,41 @@ export type Database = {
           { foreignKeyName: "farm_activity_photos_activity_id_fkey"; columns: ["activity_id"]; isOneToOne: false; referencedRelation: "farm_activities"; referencedColumns: ["id"] },
         ];
       };
+      farm_expense_receipts: {
+        Row: {
+          id: string;
+          expense_id: string;
+          storage_path: string;
+          file_name: string;
+          mime_type: string;
+          size_bytes: number | null;
+          created_at: string;
+          created_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          expense_id: string;
+          storage_path: string;
+          file_name: string;
+          mime_type: string;
+          size_bytes?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          expense_id?: string;
+          storage_path?: string;
+          file_name?: string;
+          mime_type?: string;
+          size_bytes?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "farm_expense_receipts_expense_id_fkey"; columns: ["expense_id"]; isOneToOne: false; referencedRelation: "farm_expenses"; referencedColumns: ["id"] },
+        ];
+      };
       farm_expenses: {
         Row: {
           id: string;
@@ -583,6 +735,13 @@ export type Database = {
           updated_at: string;
           created_by: string | null;
           deleted_at: string | null;
+          category_code: string | null;
+          subcategory_id: string | null;
+          item_id: string | null;
+          plot_id: string | null;
+          quantity: number | null;
+          quantity_unit: string | null;
+          needs_review: boolean;
         };
         Insert: {
           id?: string;
@@ -600,6 +759,13 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          category_code?: string | null;
+          subcategory_id?: string | null;
+          item_id?: string | null;
+          plot_id?: string | null;
+          quantity?: number | null;
+          quantity_unit?: string | null;
+          needs_review?: boolean;
         };
         Update: {
           id?: string;
@@ -617,11 +783,22 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          category_code?: string | null;
+          subcategory_id?: string | null;
+          item_id?: string | null;
+          plot_id?: string | null;
+          quantity?: number | null;
+          quantity_unit?: string | null;
+          needs_review?: boolean;
         };
         Relationships: [
+          { foreignKeyName: "farm_expenses_category_code_fkey"; columns: ["category_code"]; isOneToOne: false; referencedRelation: "expense_categories"; referencedColumns: ["code"] },
           { foreignKeyName: "farm_expenses_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
           { foreignKeyName: "farm_expenses_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
           { foreignKeyName: "farm_expenses_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
+          { foreignKeyName: "farm_expenses_item_id_fkey"; columns: ["item_id"]; isOneToOne: false; referencedRelation: "expense_items"; referencedColumns: ["id"] },
+          { foreignKeyName: "farm_expenses_plot_id_fkey"; columns: ["plot_id"]; isOneToOne: false; referencedRelation: "plots"; referencedColumns: ["id"] },
+          { foreignKeyName: "farm_expenses_subcategory_id_fkey"; columns: ["subcategory_id"]; isOneToOne: false; referencedRelation: "expense_subcategories"; referencedColumns: ["id"] },
         ];
       };
       farm_photos: {
@@ -3680,12 +3857,28 @@ export type Database = {
           updated_at: string | null;
           created_by: string | null;
           deleted_at: string | null;
+          category_code: string | null;
+          subcategory_id: string | null;
+          item_id: string | null;
+          plot_id: string | null;
+          quantity: number | null;
+          quantity_unit: string | null;
+          needs_review: boolean | null;
           farm_code: string | null;
           farm_name: string | null;
           farmer_code: string | null;
           farmer_name: string | null;
           region_id: number | null;
           region_name: string | null;
+          category_name_en: string | null;
+          category_name_sw: string | null;
+          subcategory_name_en: string | null;
+          subcategory_name_sw: string | null;
+          item_name: string | null;
+          plot_name: string | null;
+          plot_is_whole_farm: boolean | null;
+          plot_area_ha: number | null;
+          receipt_count: number | null;
         };
         Relationships: [];
       };
@@ -4389,6 +4582,7 @@ export type Database = {
       audit_decision: { Args: { p_table: string | null; p_record_id: string | null; p_action: string | null; p_details?: Json | null }; Returns: undefined };
       can_access_activity: { Args: { p_activity_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_dealer: { Args: { p_dealer_id: string | null; p_action: string | null; p_module?: string | null }; Returns: boolean };
+      can_access_expense: { Args: { p_expense_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_farm: { Args: { p_farm_id: string | null; p_action: string | null }; Returns: boolean };
       can_access_farmer: { Args: { p_farmer_id: string | null; p_action: string | null; p_module?: string | null }; Returns: boolean };
       can_access_irrigation: { Args: { p_schedule_id: string | null; p_action: string | null }; Returns: boolean };
@@ -4414,6 +4608,8 @@ export type Database = {
       dealers_near: { Args: { p_lat: number | null; p_lng: number | null; p_limit?: number | null }; Returns: { id: string | null; dealer_code: string | null; business_name: string | null; phone: string | null; address: string | null; region_name: string | null; lat: number | null; lng: number | null; delivers: boolean | null; distance_km: number | null }[] };
       decide_linkage: { Args: { p_id: string | null; p_decision: string | null; p_note?: string | null }; Returns: undefined };
       decide_recommendation: { Args: { p_rec_id: string | null; p_decision: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["recommendations"]["Row"] };
+      ensure_expense_item: { Args: { p_subcategory: string | null; p_name: string | null }; Returns: string };
+      expense_legacy_category: { Args: { p_category: string | null; p_subcategory: string | null }; Returns: string };
       farmer_insert_allowed: { Args: { p_region_id: number | null; p_profile_id: string | null }; Returns: boolean };
       geojson_area_ha: { Args: { p_geom: Json | null }; Returns: number };
       has_permission: { Args: { p_module: string | null; p_action: string | null; p_submodule?: string | null }; Returns: boolean };

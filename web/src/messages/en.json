@@ -825,7 +825,8 @@
       "geography": "Wards and villages",
       "labs": "Laboratories",
       "system": "System",
-      "soil": "Soil parameters"
+      "soil": "Soil parameters",
+      "expenses": "Expense categories"
     },
     "contactsTitle": "Support contacts",
     "contactsDescription": "Shown to farmers and field officers in the Android app.",
@@ -2281,7 +2282,12 @@
       "status": "Status",
       "expenses": "Expenses",
       "profit": "Profit",
-      "reference": "Reference"
+      "reference": "Reference",
+      "mainCategory": "Main category",
+      "subcategory": "Subcategory",
+      "item": "Expense item",
+      "plot": "Plot",
+      "farmPlot": "Farm / plot"
     },
     "categories": {
       "seed": "Seed",
@@ -2414,6 +2420,42 @@
       "deleteText": "The balance is worked out again.",
       "history": "Payments",
       "none": "No payments yet."
+    },
+    "allFarms": "Not for one farm",
+    "plotHint": "Leave as whole farm when the cost was for the whole farm.",
+    "plotNeedsFarm": "Choose a farm first.",
+    "chooseCategory": "Choose a main category",
+    "itemHint": "Pick a suggestion or type a new item.",
+    "noCategory": "No main category",
+    "needsReview": "Needs review",
+    "qtyUnits": {
+      "kg": "kg",
+      "g": "g",
+      "tonnes": "tonnes",
+      "litres": "litres",
+      "ml": "ml",
+      "bags": "bags",
+      "crates": "crates",
+      "pieces": "pieces",
+      "acres": "acres",
+      "ha": "ha",
+      "hours": "hours",
+      "days": "days",
+      "trips": "trips",
+      "person_days": "person-days",
+      "other": "other"
+    },
+    "receipts": {
+      "title": "Receipts",
+      "add": "Add receipt",
+      "hint": "Photos or PDF, up to 5 at a time. A PDF can be up to 5 MB.",
+      "badFile": "Only photos and PDF files up to 5 MB can be attached.",
+      "failed": "A receipt could not be uploaded. The expense was saved; try adding it again.",
+      "deleted": "Receipt deleted",
+      "delete": "Delete {name}",
+      "deleteTitle": "Delete this receipt?",
+      "deleteText": "The file is removed. The expense stays.",
+      "count": "{count, plural, one {# receipt} other {# receipts}}"
     }
   },
   "prices": {
@@ -3293,6 +3335,22 @@
       "order": "Order",
       "perAcre": "Show kg per acre on the report",
       "ratable": "Rated against crop requirements"
+    }
+  },
+  "expenseCats": {
+    "editCategory": "Edit main category",
+    "addSub": "Add subcategory",
+    "editSub": "Edit subcategory",
+    "search": "Search subcategories",
+    "empty": "No subcategories under this main category yet.",
+    "formDescription": "Names in both languages appear in the expense form and reports.",
+    "inactiveHint": "Switched off entries stay on old expenses but cannot be chosen for new ones.",
+    "nameTaken": "This main category already has a subcategory with that name.",
+    "saved": "Saved",
+    "fields": {
+      "position": "Order",
+      "nameEn": "Name in English",
+      "nameSw": "Name in Swahili"
     }
   }
 }

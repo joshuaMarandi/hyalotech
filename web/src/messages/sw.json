@@ -825,7 +825,8 @@
       "geography": "Kata na vijiji",
       "labs": "Maabara",
       "system": "Mfumo",
-      "soil": "Vigezo vya udongo"
+      "soil": "Vigezo vya udongo",
+      "expenses": "Makundi ya gharama"
     },
     "contactsTitle": "Mawasiliano ya msaada",
     "contactsDescription": "Huonyeshwa kwa wakulima na maafisa ugani kwenye programu ya Android.",
@@ -2281,7 +2282,12 @@
       "status": "Hali",
       "expenses": "Gharama",
       "profit": "Faida",
-      "reference": "Kumbukumbu"
+      "reference": "Kumbukumbu",
+      "mainCategory": "Kundi kuu",
+      "subcategory": "Kundi dogo",
+      "item": "Kipengele cha gharama",
+      "plot": "Kipande",
+      "farmPlot": "Shamba / kipande"
     },
     "categories": {
       "seed": "Mbegu",
@@ -2414,6 +2420,42 @@
       "deleteText": "Salio litahesabiwa upya.",
       "history": "Malipo",
       "none": "Bado hakuna malipo."
+    },
+    "allFarms": "Si kwa shamba moja",
+    "plotHint": "Acha shamba zima kama gharama ilikuwa ya shamba lote.",
+    "plotNeedsFarm": "Chagua shamba kwanza.",
+    "chooseCategory": "Chagua kundi kuu",
+    "itemHint": "Chagua pendekezo au andika kipengele kipya.",
+    "noCategory": "Hakuna kundi kuu",
+    "needsReview": "Inahitaji kukaguliwa",
+    "qtyUnits": {
+      "kg": "kg",
+      "g": "g",
+      "tonnes": "tani",
+      "litres": "lita",
+      "ml": "ml",
+      "bags": "mifuko",
+      "crates": "kreti",
+      "pieces": "vipande",
+      "acres": "ekari",
+      "ha": "ha",
+      "hours": "saa",
+      "days": "siku",
+      "trips": "safari",
+      "person_days": "siku za mtu",
+      "other": "nyingine"
+    },
+    "receipts": {
+      "title": "Risiti",
+      "add": "Ongeza risiti",
+      "hint": "Picha au PDF, hadi 5 kwa wakati mmoja. PDF isizidi MB 5.",
+      "badFile": "Picha na faili za PDF zisizozidi MB 5 tu ndizo zinaweza kuambatishwa.",
+      "failed": "Risiti haikupakiwa. Gharama imehifadhiwa; jaribu kuiongeza tena.",
+      "deleted": "Risiti imefutwa",
+      "delete": "Futa {name}",
+      "deleteTitle": "Futa risiti hii?",
+      "deleteText": "Faili litaondolewa. Gharama itabaki.",
+      "count": "{count, plural, one {risiti #} other {risiti #}}"
     }
   },
   "prices": {
@@ -3293,6 +3335,22 @@
       "order": "Mpangilio",
       "perAcre": "Onyesha kg kwa ekari kwenye ripoti",
       "ratable": "Hupimwa dhidi ya mahitaji ya zao"
+    }
+  },
+  "expenseCats": {
+    "editCategory": "Hariri kundi kuu",
+    "addSub": "Ongeza kundi dogo",
+    "editSub": "Hariri kundi dogo",
+    "search": "Tafuta makundi madogo",
+    "empty": "Bado hakuna makundi madogo chini ya kundi kuu hili.",
+    "formDescription": "Majina kwa lugha zote mbili yanaonekana kwenye fomu ya gharama na ripoti.",
+    "inactiveHint": "Vilivyozimwa vinabaki kwenye gharama za zamani lakini haviwezi kuchaguliwa kwa mpya.",
+    "nameTaken": "Kundi kuu hili tayari lina kundi dogo lenye jina hilo.",
+    "saved": "Imehifadhiwa",
+    "fields": {
+      "position": "Mpangilio",
+      "nameEn": "Jina kwa Kiingereza",
+      "nameSw": "Jina kwa Kiswahili"
     }
   }
 }

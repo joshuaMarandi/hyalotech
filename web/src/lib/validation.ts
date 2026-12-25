@@ -603,17 +603,39 @@ const optionalDate = z.union([z.literal(""), isoDate]);
 const uuidRequired = z.string().uuid(msg("required"));
 const text = (max: number) => z.string().trim().max(max, msg("maxLength", { max }));
 
-export const expenseSchema = z.object({
-  farmer_id: uuidRequired,
-  farm_id: z.string(),
-  crop: z.string(),
-  season: text(20),
-  spent_on: pastDate,
-  category: z.enum(EXPENSE_CATEGORIES, msg("required")),
-  amount_tzs: requiredNumber(1, 1_000_000_000_000),
-  description: text(200),
-  notes: text(1000),
+export const EXPENSE_UNITS = ["kg", "g", "tonnes", "litres", "ml", "bags", "crates", "pieces", "acres", "ha", "hours", "days", "trips", "person_days", "other"] as const;
+
+export const expenseSchema = z
+  .object({
+    farmer_id: uuidRequired,
+    farm_id: z.string(),
+    plot_id: z.string(),
+    crop: z.string(),
+    season: text(20),
+    spent_on: pastDate,
+    category_code: z.string().min(1, msg("required")),
+    subcategory_id: z.string(),
+    item: text(120),
+    amount_tzs: requiredNumber(1, 1_000_000_000_000),
+    quantity: boundedNumber(0.001, 1_000_000_000),
+    quantity_unit: z.string(),
+    description: text(200),
+    notes: text(1000),
+  })
+  .refine((d) => d.item === "" || d.item.length >= 2, { path: ["item"], message: msg("minLength", { min: 2 }) })
+  .refine((d) => d.item === "" || d.subcategory_id !== "", { path: ["subcategory_id"], message: msg("required") })
+  .refine((d) => (d.quantity === "") === (d.quantity_unit === ""), { path: ["quantity_unit"], message: msg("required") });
+export type ExpenseInput = z.infer<typeof expenseSchema>;
+
+/** A main category or subcategory of expenses, edited in Settings. */
+export const expenseGroupSchema = z.object({
+  category_code: z.string(),
+  name_en: requiredText(80).refine((v) => v.trim().length >= 2, msg("minLength", { min: 2 })),
+  name_sw: requiredText(80).refine((v) => v.trim().length >= 2, msg("minLength", { min: 2 })),
+  position: requiredNumber(0, 10_000),
+  is_active: z.boolean(),
 });
+export type ExpenseGroupInput = z.infer<typeof expenseGroupSchema>;
 
 export const harvestSchema = z.object({
   farmer_id: uuidRequired,

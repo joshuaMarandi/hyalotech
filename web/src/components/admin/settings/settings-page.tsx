@@ -8,12 +8,13 @@ import { CropsSettings } from "./crops-settings";
 import { GeographySettings } from "./geography-settings";
 import { LabsSettings } from "./labs-settings";
 import { SoilParametersSettings } from "./soil-parameters-settings";
+import { ExpenseCategoriesSettings } from "./expense-categories-settings";
 import { MaintenanceSettings } from "./maintenance-settings";
 import { LiveWalksSettings } from "./live-walks-settings";
 import { IdleSettings } from "./idle-settings";
 import { SupportContactsForm } from "./support-contacts-form";
 
-const TABS = ["contacts", "crops", "geography", "labs", "soil", "system"];
+const TABS = ["contacts", "crops", "geography", "labs", "soil", "expenses", "system"];
 
 export function SettingsPage({ initialTab }: { initialTab?: string }) {
   const t = useTranslations();
@@ -29,6 +30,7 @@ export function SettingsPage({ initialTab }: { initialTab?: string }) {
           <TabsTrigger value="geography">{t("settings.tabs.geography")}</TabsTrigger>
           <TabsTrigger value="labs">{t("settings.tabs.labs")}</TabsTrigger>
           <TabsTrigger value="soil">{t("settings.tabs.soil")}</TabsTrigger>
+          <TabsTrigger value="expenses">{t("settings.tabs.expenses")}</TabsTrigger>
           {isSuperAdmin ? <TabsTrigger value="system">{t("settings.tabs.system")}</TabsTrigger> : null}
         </TabsList>
         <TabsContent value="contacts" className="pt-4">
@@ -45,6 +47,9 @@ export function SettingsPage({ initialTab }: { initialTab?: string }) {
         </TabsContent>
         <TabsContent value="soil" className="pt-4">
           <SoilParametersSettings />
+        </TabsContent>
+        <TabsContent value="expenses" className="pt-4">
+          <ExpenseCategoriesSettings />
         </TabsContent>
         {isSuperAdmin ? (
           <TabsContent value="system" className="pt-4">

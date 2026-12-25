@@ -72,16 +72,16 @@ export function SoilReportView({ data }: { data: SoilReportData }) {
     <div className="space-y-6">
       {/* 1. Header */}
       <Section title={t("soilReport.sections.header")}>
-        <div className="mb-4 flex items-start gap-4 border-b pb-4">
+        <div className="mb-4 flex flex-wrap items-start gap-4 border-b pb-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- small static logo, also used when printing */}
           <img src="/brand/logo.png" alt="" className="size-12 rounded-md border bg-white object-contain p-1" />
-          <div className="text-sm">
+          <div className="min-w-0 flex-1 text-sm">
             <div className="font-semibold">{t("common.company")}</div>
             <div className="text-muted-foreground">{t("common.companyAddress")}</div>
             <div className="text-muted-foreground">hyalotech.hyalosustainers.com</div>
           </div>
-          <div className="ml-auto text-right">
-            <div className="font-mono text-sm">{report.report_code}</div>
+          <div className="flex basis-full items-center gap-2 sm:ml-auto sm:block sm:basis-auto sm:text-right">
+            <div className="font-mono text-sm whitespace-nowrap">{report.report_code}</div>
             <StatusBadge tone={report.status === "final" ? "success" : "warning"}>{t(`soilReport.status.${report.status as "draft"}`)}</StatusBadge>
           </div>
         </div>
@@ -98,7 +98,7 @@ export function SoilReportView({ data }: { data: SoilReportData }) {
       {/* 2. Results */}
       <Section title={t("soilReport.sections.results")}>
         <div className="grid gap-4 lg:grid-cols-[1fr_16rem]">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto print:overflow-visible">
             <table className="w-full min-w-[40rem] text-sm">
               <thead>
                 <tr>
@@ -151,7 +151,7 @@ export function SoilReportView({ data }: { data: SoilReportData }) {
         </div>
 
         {choices.length ? (
-          <div className="mt-6 overflow-x-auto">
+          <div className="mt-6 overflow-x-auto print:overflow-visible">
             <table className="w-full min-w-[36rem] text-sm">
               <thead>
                 <tr>
@@ -178,7 +178,7 @@ export function SoilReportView({ data }: { data: SoilReportData }) {
                           {n(c.requirements[k as ProgrammeNutrient])}
                         </Td>
                       ))}
-                      <Td className="text-muted-foreground">{k === "lime" || k === "manure" ? first?.method : methodFor(k as ProgrammeNutrient) || first?.method}</Td>
+                      <Td className="text-muted-foreground">{(k === "lime" || k === "manure" ? null : methodFor(k as ProgrammeNutrient)) || "-"}</Td>
                     </tr>
                   );
                 })}
@@ -191,7 +191,7 @@ export function SoilReportView({ data }: { data: SoilReportData }) {
 
       {/* 3. Requirement levels by depth */}
       <Section title={t("soilReport.sections.depth")}>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto print:overflow-visible">
           <table className="w-full min-w-[40rem] text-sm">
             <thead>
               <tr>
@@ -288,8 +288,8 @@ export function SoilReportView({ data }: { data: SoilReportData }) {
           </Section>
 
           <Section title={t("soilReport.sections.timeline")}>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[64rem] text-sm">
+            <div className="overflow-x-auto print:overflow-visible">
+              <table className="w-full min-w-[64rem] text-sm print:min-w-0 print:text-[9px]">
                 <thead>
                   <tr>
                     <Th>{t("soilReport.cols.stage")}</Th>

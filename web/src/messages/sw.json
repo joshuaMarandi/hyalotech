@@ -112,7 +112,8 @@
     "savedSuppliers": "Wasambazaji niliowahifadhi",
     "businessProfile": "Wasifu wa biashara",
     "buyerSettings": "Mipangilio",
-    "surveyReports": "Ripoti"
+    "surveyReports": "Ripoti",
+    "demoPlots": "Mashamba ya maonyesho"
   },
   "auth": {
     "signInTitle": "Ingia kwenye Hyalotech",
@@ -4000,6 +4001,526 @@
       "farmers": "Wakulima waliofikiwa",
       "officers": "Maafisa",
       "attachments": "Viambatisho"
+    }
+  },
+  "demo": {
+    "add": "Sajili shamba la maonyesho",
+    "addTitle": "Sajili shamba la maonyesho",
+    "editTitle": "Hariri usajili",
+    "formDescription": "Sehemu A na A1 za Fomu ya Shamba la Maonyesho. Mtaalamu wa kilimo huidhinisha kabla kazi yoyote ya shambani kurekodiwa.",
+    "searchPlaceholder": "Tafuta namba, jina, mwenyeji, kijiji au afisa",
+    "emptyTitle": "Bado hakuna mashamba ya maonyesho",
+    "emptyDescription": "Sajili shamba la kwanza la maonyesho la kampuni.",
+    "created": "Shamba la maonyesho limesajiliwa",
+    "updated": "Usajili umesasishwa",
+    "archived": "Shamba la maonyesho limehifadhiwa kwenye kumbukumbu",
+    "archiveTitle": "Hifadhi shamba hili la maonyesho kwenye kumbukumbu?",
+    "archiveText": "Halitaonekana tena kwenye orodha. Kumbukumbu zake zinabaki.",
+    "count": "{count, plural, =0 {Hakuna mashamba ya maonyesho} one {Shamba # la maonyesho} other {Mashamba # ya maonyesho}}",
+    "description": "Mashamba ya maonyesho ya kampuni, kuanzia usajili hadi kufungwa.",
+    "awaitingReview": "Linasubiri mtaalamu wa kilimo",
+    "notFound": "Shamba hili la maonyesho halikupatikana au huwezi kulifungua.",
+    "noFarm": "Hakuna kumbukumbu ya shamba",
+    "noSample": "Hakuna sampuli ya udongo",
+    "acres": "ekari",
+    "allBlocks": "Vitalu vyote",
+    "workers": "wafanyakazi",
+    "daysShort": "siku",
+    "overdue": "imechelewa",
+    "everyDays": "Kila siku {days}",
+    "visitN": "Ziara {n}",
+    "attendance": "Wanaume {men}, wanawake {women} (vijana {youth}) · jumla {total}",
+    "totalCost": "Gharama yote",
+    "noCosts": "Bado hakuna gharama zilizorekodiwa.",
+    "noBlocks": "Ongeza vitalu vya ulinganisho kwanza.",
+    "awaiting": {
+      "registration": "Usajili umetumwa kwa mtaalamu wa kilimo ukaguliwe.",
+      "results": "Matokeo yametumwa kwa mtaalamu wa kilimo kwa ukaguzi wa mwisho."
+    },
+    "actions": {
+      "submitRegistration": "Tuma iidhinishwe",
+      "approve": "Idhinisha",
+      "return": "Rudisha kwa marekebisho",
+      "submitResults": "Tuma matokeo",
+      "approveResults": "Idhinisha na funga",
+      "print": "Chapisha au PDF"
+    },
+    "submitted": {
+      "registration": "Imetumwa kwa mtaalamu wa kilimo",
+      "results": "Matokeo yametumwa kwa mtaalamu wa kilimo"
+    },
+    "submit": {
+      "registration": {
+        "title": "Tuma usajili uidhinishwe?",
+        "text": "Mtaalamu wa kilimo atajulishwa. Unahitaji zao, mmiliki wa eneo, GPS, eneo, mpaka, ridhaa ya mmiliki wa ardhi, picha nne za eneo zenye GPS na muda, na kitalu kimoja cha bidhaa na kimoja cha udhibiti.",
+        "confirm": "Tuma"
+      },
+      "results": {
+        "title": "Tuma matokeo kwa ukaguzi wa mwisho?",
+        "text": "Mtaalamu wa kilimo atajulishwa na anaweza kuidhinisha na kufunga shamba, au kulirudisha. Andika hitimisho kwanza.",
+        "confirm": "Tuma matokeo"
+      }
+    },
+    "sub": {
+      "added": "Kumbukumbu imeongezwa",
+      "deleted": "Kumbukumbu imefutwa",
+      "deleteTitle": "Futa kumbukumbu hii?",
+      "deleteText": "Itaondolewa kwenye shamba la maonyesho. Historia ya mabadiliko inabaki na nakala.",
+      "empty": "Bado hakuna kilichorekodiwa."
+    },
+    "costSource": {
+      "expense": "Gharama",
+      "land_preparation": "Maandalizi ya shamba",
+      "crop_care": "Utunzaji wa mazao",
+      "application": "Matumizi ya bidhaa"
+    },
+    "checklist": {
+      "registration": "Fomu ya usajili imekamilika (eneo, mpaka, GPS, zao)",
+      "consent_photos": "Ridhaa ya mmiliki wa ardhi na picha 4 za eneo zenye GPS",
+      "approved_first": "Idhini ya mtaalamu wa kilimo kabla ya shughuli yoyote",
+      "blocks": "Kitalu cha bidhaa na kitalu cha udhibiti",
+      "baseline": "Sampuli ya udongo ya awali na picha ya awali",
+      "land_planting": "Maandalizi ya shamba na kupanda vimerekodiwa",
+      "care_monitoring": "Matumizi ya bidhaa na ziara za ufuatiliaji",
+      "expenses": "Gharama zimerekodiwa",
+      "harvest": "Mavuno ya kila kitalu, pamoja na picha",
+      "field_day": "Siku ya wakulima au mafunzo",
+      "final_review": "Ukaguzi wa mwisho na kufunga",
+      "done": "imekamilika",
+      "missing": "haijakamilika",
+      "visitPhotosMissing": "{count, plural, one {Picha # ya kitalu inakosekana kwenye ziara.} other {Picha # za vitalu zinakosekana kwenye ziara.}}"
+    },
+    "photos": {
+      "add": "Ongeza picha",
+      "choose": "Piga au chagua picha",
+      "rules": "Angalau picha 4 za eneo zenye GPS na muda kabla ya idhini, picha moja kwa kila kitalu kila ziara, na ridhaa ya mmiliki wa ardhi.",
+      "gpsNote": "Mahali ulipo kwa GPS na muda wa picha huhifadhiwa na kila picha. Ruhusu mahali kivinjari kikiuliza.",
+      "none": "Bado hakuna picha.",
+      "badType": "Ni faili za JPG, PNG, WebP au PDF tu zinazoweza kuongezwa.",
+      "tooBig": "Kila faili isizidi MB 10.",
+      "noGps": "Imehifadhiwa bila GPS: mahali kulikataliwa au hakupatikani.",
+      "noGpsShort": "Hakuna GPS",
+      "noTime": "Hakuna muda",
+      "deleteTitle": "Futa picha hii?"
+    },
+    "review": {
+      "status": "Hali ya ukaguzi",
+      "statuses": {
+        "complete": "Imekamilika",
+        "corrections": "Marekebisho yanahitajika"
+      },
+      "comments": "Maoni",
+      "commentsNeeded": "Andika kinachohitaji kurekebishwa.",
+      "none": "Bado hakuna ukaguzi.",
+      "stages": {
+        "registration": "Usajili",
+        "results": "Matokeo"
+      },
+      "actions": {
+        "submitted": "Imetumwa kukaguliwa",
+        "approved": "Imeidhinishwa",
+        "returned": "Imerudishwa kwa marekebisho"
+      },
+      "confirm": {
+        "approved": "Idhinisha",
+        "returned": "Rudisha"
+      },
+      "title": {
+        "registration": {
+          "approved": "Idhinisha usajili",
+          "returned": "Rudisha usajili"
+        },
+        "results": {
+          "approved": "Idhinisha matokeo na funga",
+          "returned": "Rudisha matokeo"
+        }
+      },
+      "text": {
+        "registration": {
+          "approved": "Kazi ya shambani inaweza kurekodiwa baada ya kuidhinishwa. Afisa atajulishwa.",
+          "returned": "Shamba linarudi kuwa rasimu pamoja na maoni yako ili afisa arekebishe."
+        },
+        "results": {
+          "approved": "Shamba la maonyesho litafungwa na halitaweza kubadilishwa tena.",
+          "returned": "Afisa atajulishwa akamilishe au arekebishe matokeo."
+        }
+      },
+      "done": {
+        "registration": {
+          "approved": "Usajili umeidhinishwa",
+          "returned": "Usajili umerudishwa"
+        },
+        "results": {
+          "approved": "Shamba la maonyesho limefungwa",
+          "returned": "Matokeo yamerudishwa"
+        }
+      }
+    },
+    "tabs": {
+      "blocks": "Vitalu",
+      "baseline": "Hali ya awali",
+      "field": "Kazi za shambani",
+      "applications": "Matumizi",
+      "visits": "Ziara",
+      "money": "Gharama",
+      "harvest": "Mavuno",
+      "fieldDay": "Siku ya wakulima",
+      "results": "Matokeo",
+      "photos": "Picha na orodha",
+      "review": "Ukaguzi"
+    },
+    "sections": {
+      "registration": "A. Usajili",
+      "details": "A1. Taarifa za maonyesho",
+      "blocks": "A2. Vitalu vya ulinganisho",
+      "reviews": "B na M. Ukaguzi",
+      "baseline": "C. Hali ya awali: udongo na eneo",
+      "land": "D. Maandalizi ya shamba",
+      "planting": "E. Kupanda",
+      "germination": "Uotaji kwa kila kitalu",
+      "applications": "F. Ratiba ya matumizi ya bidhaa",
+      "care": "G. Utunzaji wa mazao",
+      "visits": "H. Ziara za ufuatiliaji",
+      "expenses": "I. Gharama",
+      "allCosts": "Gharama zote za shamba hili (kila moja mara moja)",
+      "harvest": "J. Mavuno kwa kila kitalu",
+      "harvestComments": "Maoni ya mavuno",
+      "fieldDay": "K. Siku ya wakulima na mafunzo",
+      "blockResults": "L. Matokeo kwa kila kitalu",
+      "conclusion": "Maoni na hitimisho",
+      "photos": "Picha",
+      "checklist": "Orodha ya nyaraka"
+    },
+    "print": {
+      "title": "Ripoti ya shamba la maonyesho",
+      "none": "Hakuna kilichorekodiwa.",
+      "decision": "Uamuzi",
+      "date": "Tarehe",
+      "closedOn": "Limefungwa tarehe",
+      "parameter": "Kipimo",
+      "value": "Thamani",
+      "unit": "Kipimo cha",
+      "total": "Jumla",
+      "photoKept": "picha imehifadhiwa",
+      "sitePhotos": "Picha za eneo zenye GPS",
+      "headings": {
+        "A": "A. REGISTRATION / USAJILI",
+        "A1": "A1. DEMONSTRATION-SPECIFIC INFORMATION",
+        "A2": "A2. COMPARISON BLOCKS / VITALU VYA ULINGANISHO",
+        "B": "B. AGRONOMIST REVIEW AND APPROVAL",
+        "C": "C. BASELINE: SOIL AND SITE / HALI YA AWALI",
+        "D": "D. LAND PREPARATION LOG / MAANDALIZI YA SHAMBA",
+        "E": "E. PLANTING / KUPANDA",
+        "F": "F. PRODUCT APPLICATION CALENDAR AND LOG / RATIBA YA MATUMIZI",
+        "G": "G. CROP CARE ACTIVITIES / UTUNZAJI WA MAZAO",
+        "H": "H. MONITORING VISITS / ZIARA ZA UFUATILIAJI",
+        "I": "I. EXPENSES AND INCOME / GHARAMA NA MAPATO",
+        "J": "J. HARVEST / MAVUNO",
+        "K": "K. FIELD DAY AND FARMER TRAINING / SIKU YA WAKULIMA",
+        "L": "L. RESULTS AND CONCLUSION / MATOKEO",
+        "M": "M. FINAL REVIEW AND CLOSURE",
+        "checklist": "DOCUMENT CHECKLIST"
+      }
+    },
+    "hints": {
+      "afterApproval": "Kazi ya shambani inaweza kurekodiwa baada ya mtaalamu wa kilimo kuidhinisha usajili.",
+      "allBlocks": "Acha wazi kama inahusu vitalu vyote.",
+      "area": "Eneo lote la shamba la maonyesho kwa mita za mraba.",
+      "blockCode": "Namba fupi, mfano P1 au C1.",
+      "blocks": "Angalau kitalu kimoja chenye bidhaa na kitalu kimoja cha udhibiti chenye mbinu za kawaida za mkulima, kando kwa kando.",
+      "boundary": "Jinsi mpaka ulivyorekodiwa, mfano kutembea na GPS, vigingi, rejea ya ramani.",
+      "costOnce": "Ikiingizwa hapa mara moja, inahesabiwa kwenye gharama za shamba.",
+      "dap": "Siku baada ya kupanda. Tarehe iliyopangwa inahesabiwa kutoka tarehe halisi ya kupanda.",
+      "gps": "Nyuzi za desimali, mfano -7.123456.",
+      "harvestArea": "Acha wazi kutumia eneo la kitalu.",
+      "hostFarmer": "Mkulima anapokaribisha shamba.",
+      "nextVisit": "Ziara inayofuata {date} (kila siku {days}).",
+      "noSoil": "Unganisha sampuli ya udongo kuonyesha matokeo yake hapa badala ya kuyaandika tena.",
+      "noSoilResults": "Sampuli iliyounganishwa bado haina matokeo ya maabara.",
+      "plannedFrom": "Tarehe zilizopangwa zinahesabiwa kutoka tarehe ya kupanda, {date}.",
+      "plannedNoPlanting": "Tarehe zilizopangwa zitaonekana baada ya tarehe ya kupanda kurekodiwa.",
+      "plantedOn": "Kurekodi tarehe ya kupanda kunaonyesha shamba limeanzishwa.",
+      "reason": "Inahitajika matumizi yakikosekana au yakipangwa upya.",
+      "results": "Gharama za pamoja zinagawanywa kati ya vitalu kwa eneo. Mavuno yanatumia kg zinazouzika zikirekodiwa, vinginevyo kg mbichi. Ekari 1 = m² 4,046.856.",
+      "season": "mfano Masika 2027",
+      "separateMoney": "Fedha za shamba la maonyesho ni za kampuni na zinatenganishwa na faida na hasara ya mkulima.",
+      "soilSample": "Matokeo yanatoka kwenye moduli ya Sampuli za udongo.",
+      "vigour": "1 (dhaifu) hadi 5 (bora sana)",
+      "visitGps": "Imejazwa kutoka mahali ulipo sasa.",
+      "visitInterval": "Siku kati ya ziara za ufuatiliaji (14 kwa kawaida).",
+      "youth": "Kati ya wanaume na wanawake, vijana ni wangapi."
+    },
+    "fields": {
+      "actionAgreed": "Hatua iliyokubaliwa",
+      "activity": "Shughuli",
+      "activityOther": "Shughuli nyingine",
+      "altitude": "Mwinuko (m)",
+      "amountTzs": "Kiasi (TZS)",
+      "applicationStatus": "Hali",
+      "appliedBy": "Imewekwa na",
+      "area": "Eneo",
+      "areaM2": "Eneo (m²)",
+      "attendance": "Mahudhurio",
+      "audience": "Walengwa",
+      "baselineNotes": "Maelezo ya awali",
+      "batchNumbers": "Namba za bechi",
+      "block": "Kitalu",
+      "blockBaseline": "Maelezo ya awali ya kitalu hiki",
+      "blockCode": "Namba",
+      "blockKind": "Aina",
+      "blockName": "Jina la kitalu",
+      "blocks": "Vitalu",
+      "boundary": "Mpaka",
+      "caption": "Maelezo",
+      "code": "Namba ya mfumo",
+      "conclusion": "Hitimisho",
+      "consent": "Ridhaa ya mmiliki wa ardhi",
+      "consentPhoto": "Picha ya ridhaa imepigwa",
+      "costAcre": "Gharama kwa ekari",
+      "costTzs": "Gharama (TZS)",
+      "crop": "Zao",
+      "dap": "Siku baada ya kupanda",
+      "date": "Tarehe",
+      "days": "Siku",
+      "description": "Maelezo",
+      "directions": "Maelekezo ya kufika",
+      "diseasePct": "Magonjwa (%)",
+      "district": "Wilaya",
+      "doneOn": "Imefanyika tarehe",
+      "drainage": "Mifereji ya maji",
+      "expenseCategory": "Kundi",
+      "farm": "Shamba",
+      "farmName": "Jina la shamba au eneo",
+      "farmerComments": "Maoni ya mkulima",
+      "farmerFeedback": "Maoni ya wakulima na wageni",
+      "feedback": "Maoni",
+      "freshKg": "Mavuno mabichi (kg)",
+      "germination": "Uotaji (%)",
+      "germinationCheck": "Tarehe ya kukagua uotaji",
+      "grade": "Daraja",
+      "grossMargin": "Faida ghafi",
+      "growthStage": "Hatua ya ukuaji",
+      "harvestArea": "Eneo lililovunwa (m²)",
+      "harvestFarmerComments": "Maoni ya mkulima kuhusu mavuno",
+      "harvestOfficerComments": "Maoni ya afisa kuhusu mavuno",
+      "harvestedOn": "Tarehe ya kuvuna",
+      "heldOn": "Tarehe iliyofanyika",
+      "host": "Mwenyeji",
+      "hostFarmer": "Mkulima mwenyeji",
+      "hours": "Saa",
+      "institution": "Taasisi mshirika",
+      "labour": "Nguvu kazi",
+      "lat": "Latitudo",
+      "linkedTrial": "Jaribio au mradi unaohusiana",
+      "lng": "Longitudo",
+      "location": "Mahali",
+      "marketableKg": "Mavuno yanayouzika (kg)",
+      "men": "Wanaume",
+      "method": "Njia",
+      "moisture": "Unyevu (%)",
+      "name": "Jina la shamba",
+      "nextVisit": "Ziara inayofuata",
+      "notes": "Maelezo",
+      "objective": "Lengo",
+      "officer": "Afisa ugani",
+      "orderBuyer": "Oda: mnunuzi",
+      "orderProduct": "Oda: bidhaa",
+      "orderQty": "Oda: kiasi",
+      "orderRef": "Rejea ya oda",
+      "orders": "Oda zilizopokelewa",
+      "partnerOther": "Mshirika mwingine",
+      "partners": "Washirika",
+      "pestDisease": "Wadudu / magonjwa",
+      "pestPct": "Wadudu (%)",
+      "photoKind": "Picha ya",
+      "planned": "Kupanda - kuvuna kulikopangwa",
+      "plannedFieldDay": "Siku ya wakulima iliyopangwa",
+      "plannedHarvest": "Mavuno yaliyopangwa",
+      "plannedOn": "Tarehe iliyopangwa",
+      "plannedPlanting": "Kupanda kulikopangwa",
+      "plantHeight": "Urefu wa mmea (cm)",
+      "plantSpacing": "Nafasi kati ya mimea (cm)",
+      "plantStand": "Idadi ya mimea",
+      "plantedOn": "Tarehe ya kupanda",
+      "plantingMethod": "Njia ya kupanda",
+      "practice": "Mbinu au bidhaa",
+      "previousCrop": "Zao lililotangulia",
+      "pricePerKg": "Bei kwa kg (TZS)",
+      "problems": "Matatizo yaliyoonekana",
+      "product": "Bidhaa",
+      "products": "Bidhaa zinazoonyeshwa",
+      "productsOther": "Bidhaa nyingine",
+      "qtyUnit": "Kipimo",
+      "qtyUsed": "Kiasi kilichotumika",
+      "rate": "Kiwango",
+      "rateUnit": "Kipimo cha kiwango",
+      "reason": "Sababu",
+      "receiptRef": "Namba ya risiti",
+      "recommendation": "Pendekezo",
+      "region": "Mkoa",
+      "revenue": "Mapato",
+      "roadDistance": "Umbali kutoka barabara (m)",
+      "rowSpacing": "Nafasi kati ya mistari (cm)",
+      "season": "Msimu",
+      "seedRate": "Kiwango cha mbegu",
+      "seedRateUnit": "Kipimo cha mbegu",
+      "seedSource": "Chanzo cha mbegu",
+      "seedTreatment": "Kutibu mbegu",
+      "seedTreatmentProduct": "Dawa ya kutibu mbegu",
+      "signboard": "Bango",
+      "signboardPhoto": "Picha ya bango imepigwa",
+      "siteOwner": "Mmiliki wa eneo",
+      "slope": "Mteremko",
+      "soilSample": "Sampuli ya udongo",
+      "soilType": "Aina ya udongo",
+      "soilTypeOther": "Aina nyingine ya udongo",
+      "sort": "Mpangilio",
+      "source": "Imeingizwa chini ya",
+      "spacing": "Nafasi",
+      "status": "Hali",
+      "topics": "Mada zilizofundishwa",
+      "totalCost": "Gharama yote",
+      "variety": "Aina ya mbegu",
+      "vigour": "Nguvu ya mimea",
+      "village": "Kijiji",
+      "visitInterval": "Muda kati ya ziara",
+      "visitNo": "Ziara",
+      "visitedAt": "Tarehe na saa ya ziara",
+      "visitors": "Wageni wanaotarajiwa",
+      "visits": "Ziara",
+      "ward": "Kata",
+      "water": "Chanzo cha maji",
+      "weather": "Hali ya hewa",
+      "weeds": "Magugu",
+      "women": "Wanawake",
+      "workers": "Wafanyakazi",
+      "yieldAcre": "Mavuno (kg/ekari)",
+      "yieldChange": "Tofauti na udhibiti",
+      "yieldHa": "Mavuno (kg/ha)",
+      "yieldKg": "Mavuno (kg)",
+      "youth": "Vijana"
+    },
+    "options": {
+      "status": {
+        "draft": "Rasimu",
+        "approved": "Imeidhinishwa",
+        "established": "Limeanzishwa",
+        "in_progress": "Inaendelea",
+        "harvested": "Limevunwa",
+        "closed": "Limefungwa"
+      },
+      "products": {
+        "hortiplus": "Hortiplus",
+        "bio_b": "Bio-B",
+        "other": "Nyingine"
+      },
+      "siteOwner": {
+        "farmer": "Mkulima mwenyeji",
+        "institution": "Taasisi mshirika",
+        "company": "Mali ya kampuni"
+      },
+      "consent": {
+        "written": "Maandishi",
+        "recorded": "Imerekodiwa"
+      },
+      "water": {
+        "rainfed": "Mvua",
+        "irrigated": "Umwagiliaji"
+      },
+      "soilType": {
+        "sandy": "Kichanga",
+        "loam": "Tifutifu",
+        "clay": "Mfinyanzi",
+        "other": "Nyingine"
+      },
+      "audience": {
+        "farmers": "Wakulima",
+        "agro_dealers": "Wauzaji wa pembejeo",
+        "cooperatives": "Vyama vya ushirika",
+        "extension_officers": "Maafisa ugani",
+        "partners": "Washirika"
+      },
+      "partners": {
+        "act": "ACT",
+        "sido": "SIDO",
+        "udsm": "UDSM",
+        "other": "Nyingine"
+      },
+      "blockKind": {
+        "product": "Bidhaa",
+        "control": "Udhibiti (mbinu za mkulima)"
+      },
+      "landActivity": {
+        "clearing": "Kusafisha",
+        "ploughing": "Kulima",
+        "harrowing": "Kutifua",
+        "ridging": "Kutengeneza matuta",
+        "bed_making": "Kutengeneza vitalu",
+        "liming": "Kuweka chokaa",
+        "manure_compost": "Samadi au mboji",
+        "marking_plots": "Kuweka alama za vitalu",
+        "other": "Nyingine"
+      },
+      "careActivity": {
+        "weeding": "Kupalilia",
+        "thinning": "Kupunguza miche",
+        "staking": "Kuweka miti ya kushikilia",
+        "pruning": "Kupogoa",
+        "irrigation": "Umwagiliaji",
+        "pest_control": "Kudhibiti wadudu",
+        "other": "Nyingine"
+      },
+      "plantingMethod": {
+        "direct_sowing": "Kupanda moja kwa moja",
+        "transplanting": "Kupandikiza"
+      },
+      "seedTreatment": {
+        "none": "Hakuna",
+        "fungicide": "Dawa ya ukungu",
+        "product": "Bidhaa ya maonyesho"
+      },
+      "applicationStatus": {
+        "planned": "Imepangwa",
+        "done": "Imefanyika",
+        "missed": "Imekosekana",
+        "rescheduled": "Imepangwa upya"
+      },
+      "weather": {
+        "sunny": "Jua",
+        "cloudy": "Mawingu",
+        "rain": "Mvua",
+        "windy": "Upepo"
+      },
+      "growthStage": {
+        "germination": "Kuota",
+        "vegetative": "Ukuaji wa majani",
+        "flowering": "Kutoa maua",
+        "fruiting": "Kuzaa",
+        "maturity": "Kukomaa"
+      },
+      "expenseCategory": {
+        "seed": "Mbegu",
+        "fertilizer_products": "Mbolea na bidhaa",
+        "labour": "Nguvu kazi",
+        "land_preparation": "Maandalizi ya shamba",
+        "transport": "Usafiri",
+        "tools": "Zana",
+        "water_irrigation": "Maji na umwagiliaji",
+        "other": "Nyingine"
+      },
+      "photoKind": {
+        "site": "Eneo",
+        "signboard": "Bango",
+        "consent": "Ridhaa",
+        "baseline": "Hali ya awali",
+        "planting": "Kupanda",
+        "application": "Matumizi",
+        "log": "Kazi ya shambani",
+        "visit": "Ziara",
+        "harvest": "Mavuno",
+        "field_day": "Siku ya wakulima",
+        "receipt": "Risiti"
+      }
     }
   }
 }

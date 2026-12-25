@@ -14,6 +14,7 @@ import { activitiesDataset, irrigationDataset } from "./farm-management";
 import { dealerProductsDataset, dealersDataset, linkagesDataset, ordersDataset, pricesDataset, providersDataset } from "./marketplace";
 import { learningDataset, newsDataset, savedReportsDataset, ticketsDataset, trainingsDataset } from "./knowledge";
 import { inquiriesDataset, listingsDataset, produceOrdersDataset, purchaseRequestsDataset, suppliersDataset } from "./produce";
+import { demoPlotsDataset } from "./demo-plots";
 import { expensesDataset, harvestsDataset, loansDataset, pnlDataset, salesDataset } from "./finance";
 import { allQuestions, answerText, localized, parseDefinition, type Answers } from "@/lib/survey/logic";
 
@@ -328,6 +329,7 @@ export * from "./finance";
 export * from "./marketplace";
 export * from "./knowledge";
 export * from "./produce";
+export * from "./demo-plots";
 
 /** Datasets reachable through /api/v1/export/:dataset */
 export const exportableDatasets = {
@@ -366,6 +368,7 @@ export const exportableDatasets = {
   news: newsDataset,
   "saved-reports": savedReportsDataset,
   "produce-listings": listingsDataset,
+  "demo-plots": demoPlotsDataset,
   "produce-inquiries": inquiriesDataset,
   "produce-orders": produceOrdersDataset,
   "purchase-requests": purchaseRequestsDataset,

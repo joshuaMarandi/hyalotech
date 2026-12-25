@@ -112,7 +112,8 @@
     "savedSuppliers": "Saved suppliers",
     "businessProfile": "Business profile",
     "buyerSettings": "Settings",
-    "surveyReports": "Reports"
+    "surveyReports": "Reports",
+    "demoPlots": "Demo plots"
   },
   "auth": {
     "signInTitle": "Sign in to Hyalotech",
@@ -4000,6 +4001,526 @@
       "farmers": "Farmers reached",
       "officers": "Officers",
       "attachments": "Attachments"
+    }
+  },
+  "demo": {
+    "add": "Register demo plot",
+    "addTitle": "Register demo plot",
+    "editTitle": "Edit registration",
+    "formDescription": "Sections A and A1 of the Demonstration Plot Form. The agronomist approves it before any field work is recorded.",
+    "searchPlaceholder": "Search code, name, host, village or officer",
+    "emptyTitle": "No demo plots yet",
+    "emptyDescription": "Register the company's first demonstration plot.",
+    "created": "Demo plot registered",
+    "updated": "Registration updated",
+    "archived": "Demo plot archived",
+    "archiveTitle": "Archive this demo plot?",
+    "archiveText": "It no longer shows in lists. Its records are kept.",
+    "count": "{count, plural, =0 {No demo plots} one {# demo plot} other {# demo plots}}",
+    "description": "Company demonstration plots, from registration to closure.",
+    "awaitingReview": "Waiting for the agronomist",
+    "notFound": "This demo plot was not found or you cannot open it.",
+    "noFarm": "No farm record",
+    "noSample": "No soil sample",
+    "acres": "acres",
+    "allBlocks": "All blocks",
+    "workers": "workers",
+    "daysShort": "days",
+    "overdue": "overdue",
+    "everyDays": "Every {days} days",
+    "visitN": "Visit {n}",
+    "attendance": "{men} men, {women} women ({youth} youth) · {total} in all",
+    "totalCost": "Total cost",
+    "noCosts": "No costs recorded yet.",
+    "noBlocks": "Add the comparison blocks first.",
+    "awaiting": {
+      "registration": "The registration has been sent to the agronomist for review.",
+      "results": "The results have been sent to the agronomist for final review."
+    },
+    "actions": {
+      "submitRegistration": "Send for approval",
+      "approve": "Approve",
+      "return": "Return for correction",
+      "submitResults": "Send results",
+      "approveResults": "Approve and close",
+      "print": "Print or PDF"
+    },
+    "submitted": {
+      "registration": "Sent to the agronomist",
+      "results": "Results sent to the agronomist"
+    },
+    "submit": {
+      "registration": {
+        "title": "Send the registration for approval?",
+        "text": "The agronomist is notified. It needs the crop, site owner, GPS, area, boundary, landowner consent, at least four site photos with GPS and time, and one product and one control block.",
+        "confirm": "Send"
+      },
+      "results": {
+        "title": "Send the results for final review?",
+        "text": "The agronomist is notified and can approve and close the plot, or return it. Write the conclusion first.",
+        "confirm": "Send results"
+      }
+    },
+    "sub": {
+      "added": "Record added",
+      "deleted": "Record deleted",
+      "deleteTitle": "Delete this record?",
+      "deleteText": "It is removed from the demo plot. The change history keeps a copy.",
+      "empty": "Nothing recorded yet."
+    },
+    "costSource": {
+      "expense": "Expense",
+      "land_preparation": "Land preparation",
+      "crop_care": "Crop care",
+      "application": "Product application"
+    },
+    "checklist": {
+      "registration": "Registration form complete (area, boundary, GPS, crop)",
+      "consent_photos": "Landowner consent and at least 4 site photos with GPS",
+      "approved_first": "Agronomist approval before any activity",
+      "blocks": "Product block and control block",
+      "baseline": "Baseline soil sample and baseline photo",
+      "land_planting": "Land preparation and planting recorded",
+      "care_monitoring": "Product applications and monitoring visits",
+      "expenses": "Expenses recorded",
+      "harvest": "Harvest for every block, with a photo",
+      "field_day": "Field day or training",
+      "final_review": "Final review and closure",
+      "done": "done",
+      "missing": "missing",
+      "visitPhotosMissing": "{count, plural, one {# block photo is missing from the visits.} other {# block photos are missing from the visits.}}"
+    },
+    "photos": {
+      "add": "Add photos",
+      "choose": "Take or choose photos",
+      "rules": "At least 4 site photos with GPS and time before approval, one photo per block at each visit, and the landowner consent.",
+      "gpsNote": "Your current GPS position and the photo's time are saved with each photo. Allow location when the browser asks.",
+      "none": "No photos yet.",
+      "badType": "Only JPG, PNG, WebP or PDF files can be added.",
+      "tooBig": "Each file must be 10 MB or less.",
+      "noGps": "Saved without GPS: location was refused or not available.",
+      "noGpsShort": "No GPS",
+      "noTime": "No time",
+      "deleteTitle": "Delete this photo?"
+    },
+    "review": {
+      "status": "Review status",
+      "statuses": {
+        "complete": "Complete",
+        "corrections": "Corrections required"
+      },
+      "comments": "Comments",
+      "commentsNeeded": "Write what needs to be corrected.",
+      "none": "No reviews yet.",
+      "stages": {
+        "registration": "Registration",
+        "results": "Results"
+      },
+      "actions": {
+        "submitted": "Sent for review",
+        "approved": "Approved",
+        "returned": "Returned for correction"
+      },
+      "confirm": {
+        "approved": "Approve",
+        "returned": "Return"
+      },
+      "title": {
+        "registration": {
+          "approved": "Approve the registration",
+          "returned": "Return the registration"
+        },
+        "results": {
+          "approved": "Approve the results and close",
+          "returned": "Return the results"
+        }
+      },
+      "text": {
+        "registration": {
+          "approved": "Field work can be recorded once it is approved. The officer is notified.",
+          "returned": "The plot goes back to draft with your comments so the officer can correct it."
+        },
+        "results": {
+          "approved": "The demo plot is closed and can no longer be changed.",
+          "returned": "The officer is notified to complete or correct the results."
+        }
+      },
+      "done": {
+        "registration": {
+          "approved": "Registration approved",
+          "returned": "Registration returned"
+        },
+        "results": {
+          "approved": "Demo plot closed",
+          "returned": "Results returned"
+        }
+      }
+    },
+    "tabs": {
+      "blocks": "Blocks",
+      "baseline": "Baseline",
+      "field": "Field work",
+      "applications": "Applications",
+      "visits": "Visits",
+      "money": "Expenses",
+      "harvest": "Harvest",
+      "fieldDay": "Field day",
+      "results": "Results",
+      "photos": "Photos and checklist",
+      "review": "Review"
+    },
+    "sections": {
+      "registration": "A. Registration",
+      "details": "A1. Demonstration details",
+      "blocks": "A2. Comparison blocks",
+      "reviews": "B and M. Reviews",
+      "baseline": "C. Baseline: soil and site",
+      "land": "D. Land preparation log",
+      "planting": "E. Planting",
+      "germination": "Germination per block",
+      "applications": "F. Product application calendar and log",
+      "care": "G. Crop care activities",
+      "visits": "H. Monitoring visits",
+      "expenses": "I. Expenses",
+      "allCosts": "All costs of this plot (each counted once)",
+      "harvest": "J. Harvest per block",
+      "harvestComments": "Harvest comments",
+      "fieldDay": "K. Field day and farmer training",
+      "blockResults": "L. Results per block",
+      "conclusion": "Feedback and conclusion",
+      "photos": "Photos",
+      "checklist": "Document checklist"
+    },
+    "print": {
+      "title": "Demonstration plot report",
+      "none": "Nothing recorded.",
+      "decision": "Decision",
+      "date": "Date",
+      "closedOn": "Closed on",
+      "parameter": "Parameter",
+      "value": "Value",
+      "unit": "Unit",
+      "total": "Total",
+      "photoKept": "photo kept",
+      "sitePhotos": "Site photos with GPS",
+      "headings": {
+        "A": "A. REGISTRATION / USAJILI",
+        "A1": "A1. DEMONSTRATION-SPECIFIC INFORMATION",
+        "A2": "A2. COMPARISON BLOCKS / VITALU VYA ULINGANISHO",
+        "B": "B. AGRONOMIST REVIEW AND APPROVAL",
+        "C": "C. BASELINE: SOIL AND SITE / HALI YA AWALI",
+        "D": "D. LAND PREPARATION LOG / MAANDALIZI YA SHAMBA",
+        "E": "E. PLANTING / KUPANDA",
+        "F": "F. PRODUCT APPLICATION CALENDAR AND LOG / RATIBA YA MATUMIZI",
+        "G": "G. CROP CARE ACTIVITIES / UTUNZAJI WA MAZAO",
+        "H": "H. MONITORING VISITS / ZIARA ZA UFUATILIAJI",
+        "I": "I. EXPENSES AND INCOME / GHARAMA NA MAPATO",
+        "J": "J. HARVEST / MAVUNO",
+        "K": "K. FIELD DAY AND FARMER TRAINING / SIKU YA WAKULIMA",
+        "L": "L. RESULTS AND CONCLUSION / MATOKEO",
+        "M": "M. FINAL REVIEW AND CLOSURE",
+        "checklist": "DOCUMENT CHECKLIST"
+      }
+    },
+    "hints": {
+      "afterApproval": "Field work can be recorded once the agronomist approves the registration.",
+      "allBlocks": "Leave empty when it applies to all blocks.",
+      "area": "Total demo plot area in square metres.",
+      "blockCode": "Short code, e.g. P1 or C1.",
+      "blocks": "At least one block with the product and one control block with the farmer's usual practice, side by side.",
+      "boundary": "How the boundary was recorded, e.g. walked with GPS, pegs, map reference.",
+      "costOnce": "Entered once here, it is counted in the plot's expenses.",
+      "dap": "Days after planting. The planned date is worked out from the actual planting date.",
+      "gps": "Decimal degrees, e.g. -7.123456.",
+      "harvestArea": "Leave empty to use the block area.",
+      "hostFarmer": "When a farmer hosts the plot.",
+      "nextVisit": "Next visit due {date} (every {days} days).",
+      "noSoil": "Link a soil sample to show its results here instead of typing them again.",
+      "noSoilResults": "The linked sample has no lab results yet.",
+      "plannedFrom": "Planned dates count from the planting date, {date}.",
+      "plannedNoPlanting": "Planned dates appear once the planting date is recorded.",
+      "plantedOn": "Recording the planting date marks the plot as established.",
+      "reason": "Needed when an application is missed or rescheduled.",
+      "results": "Shared costs are split between blocks by area. Yield uses marketable kg when recorded, otherwise fresh kg. 1 acre = 4,046.856 m².",
+      "season": "e.g. Masika 2027",
+      "separateMoney": "Demo plot money is the company's and is kept apart from farmer profit and loss.",
+      "soilSample": "Results come from the Soil samples module.",
+      "vigour": "1 (poor) to 5 (excellent)",
+      "visitGps": "Filled from your current position.",
+      "visitInterval": "Days between monitoring visits (14 by default).",
+      "youth": "Of the men and women, how many are youth."
+    },
+    "fields": {
+      "actionAgreed": "Action agreed",
+      "activity": "Activity",
+      "activityOther": "Other activity",
+      "altitude": "Altitude (m)",
+      "amountTzs": "Amount (TZS)",
+      "applicationStatus": "Status",
+      "appliedBy": "Applied by",
+      "area": "Area",
+      "areaM2": "Area (m²)",
+      "attendance": "Attendance",
+      "audience": "Target audience",
+      "baselineNotes": "Baseline notes",
+      "batchNumbers": "Batch numbers",
+      "block": "Block",
+      "blockBaseline": "Baseline notes for this block",
+      "blockCode": "Code",
+      "blockKind": "Type",
+      "blockName": "Block name",
+      "blocks": "Blocks",
+      "boundary": "Boundary",
+      "caption": "Caption",
+      "code": "System ID",
+      "conclusion": "Conclusion",
+      "consent": "Landowner consent",
+      "consentPhoto": "Consent photo taken",
+      "costAcre": "Cost per acre",
+      "costTzs": "Cost (TZS)",
+      "crop": "Crop",
+      "dap": "Days after planting",
+      "date": "Date",
+      "days": "Days",
+      "description": "Description",
+      "directions": "Directions to the site",
+      "diseasePct": "Disease (%)",
+      "district": "District",
+      "doneOn": "Done on",
+      "drainage": "Drainage",
+      "expenseCategory": "Category",
+      "farm": "Farm",
+      "farmName": "Farm or site name",
+      "farmerComments": "Farmer's comments",
+      "farmerFeedback": "Farmer and visitor feedback",
+      "feedback": "Feedback",
+      "freshKg": "Fresh yield (kg)",
+      "germination": "Germination (%)",
+      "germinationCheck": "Germination check date",
+      "grade": "Grade",
+      "grossMargin": "Gross margin",
+      "growthStage": "Growth stage",
+      "harvestArea": "Harvested area (m²)",
+      "harvestFarmerComments": "Farmer's comments on the harvest",
+      "harvestOfficerComments": "Officer's comments on the harvest",
+      "harvestedOn": "Harvest date",
+      "heldOn": "Date held",
+      "host": "Host",
+      "hostFarmer": "Host farmer",
+      "hours": "Hours",
+      "institution": "Partner institution",
+      "labour": "Labour",
+      "lat": "Latitude",
+      "linkedTrial": "Linked trial or project",
+      "lng": "Longitude",
+      "location": "Location",
+      "marketableKg": "Marketable yield (kg)",
+      "men": "Men",
+      "method": "Method",
+      "moisture": "Moisture (%)",
+      "name": "Plot name",
+      "nextVisit": "Next visit",
+      "notes": "Notes",
+      "objective": "Objective",
+      "officer": "Field officer",
+      "orderBuyer": "Order: buyer",
+      "orderProduct": "Order: product",
+      "orderQty": "Order: quantity",
+      "orderRef": "Order reference",
+      "orders": "Orders taken",
+      "partnerOther": "Other partner",
+      "partners": "Partners",
+      "pestDisease": "Pests / disease",
+      "pestPct": "Pests (%)",
+      "photoKind": "Photo of",
+      "planned": "Planned planting - harvest",
+      "plannedFieldDay": "Planned field day",
+      "plannedHarvest": "Planned harvest",
+      "plannedOn": "Planned date",
+      "plannedPlanting": "Planned planting",
+      "plantHeight": "Plant height (cm)",
+      "plantSpacing": "Plant spacing (cm)",
+      "plantStand": "Plant stand",
+      "plantedOn": "Planting date",
+      "plantingMethod": "Planting method",
+      "practice": "Practice or product",
+      "previousCrop": "Previous crop",
+      "pricePerKg": "Price per kg (TZS)",
+      "problems": "Problems seen",
+      "product": "Product",
+      "products": "Products demonstrated",
+      "productsOther": "Other product",
+      "qtyUnit": "Unit",
+      "qtyUsed": "Quantity used",
+      "rate": "Rate",
+      "rateUnit": "Rate unit",
+      "reason": "Reason",
+      "receiptRef": "Receipt number",
+      "recommendation": "Recommendation",
+      "region": "Region",
+      "revenue": "Revenue",
+      "roadDistance": "Distance from road (m)",
+      "rowSpacing": "Row spacing (cm)",
+      "season": "Season",
+      "seedRate": "Seed rate",
+      "seedRateUnit": "Seed rate unit",
+      "seedSource": "Seed source",
+      "seedTreatment": "Seed treatment",
+      "seedTreatmentProduct": "Treatment product",
+      "signboard": "Signboard",
+      "signboardPhoto": "Signboard photo taken",
+      "siteOwner": "Site owner",
+      "slope": "Slope",
+      "soilSample": "Soil sample",
+      "soilType": "Soil type",
+      "soilTypeOther": "Other soil type",
+      "sort": "Order",
+      "source": "Entered under",
+      "spacing": "Spacing",
+      "status": "Status",
+      "topics": "Topics covered",
+      "totalCost": "Total cost",
+      "variety": "Variety",
+      "vigour": "Vigour",
+      "village": "Village",
+      "visitInterval": "Visit interval",
+      "visitNo": "Visit",
+      "visitedAt": "Visited at",
+      "visitors": "Expected visitors",
+      "visits": "Visits",
+      "ward": "Ward",
+      "water": "Water source",
+      "weather": "Weather",
+      "weeds": "Weeds",
+      "women": "Women",
+      "workers": "Workers",
+      "yieldAcre": "Yield (kg/acre)",
+      "yieldChange": "Change vs control",
+      "yieldHa": "Yield (kg/ha)",
+      "yieldKg": "Yield (kg)",
+      "youth": "Youth"
+    },
+    "options": {
+      "status": {
+        "draft": "Draft",
+        "approved": "Approved",
+        "established": "Established",
+        "in_progress": "In progress",
+        "harvested": "Harvested",
+        "closed": "Closed"
+      },
+      "products": {
+        "hortiplus": "Hortiplus",
+        "bio_b": "Bio-B",
+        "other": "Other"
+      },
+      "siteOwner": {
+        "farmer": "Farmer-hosted",
+        "institution": "Partner institution",
+        "company": "Company-owned"
+      },
+      "consent": {
+        "written": "Written",
+        "recorded": "Recorded"
+      },
+      "water": {
+        "rainfed": "Rain-fed",
+        "irrigated": "Irrigated"
+      },
+      "soilType": {
+        "sandy": "Sandy",
+        "loam": "Loam",
+        "clay": "Clay",
+        "other": "Other"
+      },
+      "audience": {
+        "farmers": "Farmers",
+        "agro_dealers": "Agro-dealers",
+        "cooperatives": "Cooperatives",
+        "extension_officers": "Extension officers",
+        "partners": "Partners"
+      },
+      "partners": {
+        "act": "ACT",
+        "sido": "SIDO",
+        "udsm": "UDSM",
+        "other": "Other"
+      },
+      "blockKind": {
+        "product": "Product",
+        "control": "Control (farmer practice)"
+      },
+      "landActivity": {
+        "clearing": "Clearing",
+        "ploughing": "Ploughing",
+        "harrowing": "Harrowing",
+        "ridging": "Ridging",
+        "bed_making": "Bed making",
+        "liming": "Liming",
+        "manure_compost": "Manure or compost",
+        "marking_plots": "Marking plots",
+        "other": "Other"
+      },
+      "careActivity": {
+        "weeding": "Weeding",
+        "thinning": "Thinning",
+        "staking": "Staking",
+        "pruning": "Pruning",
+        "irrigation": "Irrigation",
+        "pest_control": "Pest control",
+        "other": "Other"
+      },
+      "plantingMethod": {
+        "direct_sowing": "Direct sowing",
+        "transplanting": "Transplanting"
+      },
+      "seedTreatment": {
+        "none": "None",
+        "fungicide": "Fungicide",
+        "product": "Demo product"
+      },
+      "applicationStatus": {
+        "planned": "Planned",
+        "done": "Done",
+        "missed": "Missed",
+        "rescheduled": "Rescheduled"
+      },
+      "weather": {
+        "sunny": "Sunny",
+        "cloudy": "Cloudy",
+        "rain": "Rain",
+        "windy": "Windy"
+      },
+      "growthStage": {
+        "germination": "Germination",
+        "vegetative": "Vegetative",
+        "flowering": "Flowering",
+        "fruiting": "Fruiting",
+        "maturity": "Maturity"
+      },
+      "expenseCategory": {
+        "seed": "Seed",
+        "fertilizer_products": "Fertilizer and products",
+        "labour": "Labour",
+        "land_preparation": "Land preparation",
+        "transport": "Transport",
+        "tools": "Tools",
+        "water_irrigation": "Water and irrigation",
+        "other": "Other"
+      },
+      "photoKind": {
+        "site": "Site",
+        "signboard": "Signboard",
+        "consent": "Consent",
+        "baseline": "Baseline",
+        "planting": "Planting",
+        "application": "Application",
+        "log": "Field work",
+        "visit": "Visit",
+        "harvest": "Harvest",
+        "field_day": "Field day",
+        "receipt": "Receipt"
+      }
     }
   }
 }

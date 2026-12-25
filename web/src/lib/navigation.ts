@@ -122,6 +122,7 @@ export const navigation: NavGroup[] = [
   {
     title: "farmManagement",
     items: [
+      { title: "demoPlots", href: "/demo-plots", icon: Sprout, module: "demo_plots", phase: 5, badge: "demo_plots_to_review", create: true },
       { title: "activities", href: "/farm-management/activities", icon: Activity, module: "farm_activities", phase: 5 },
       { title: "irrigation", href: "/farm-management/irrigation", icon: Droplets, module: "irrigation", phase: 5 },
       {

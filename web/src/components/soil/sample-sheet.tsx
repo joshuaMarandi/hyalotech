@@ -19,7 +19,9 @@ import { createClient } from "@/lib/supabase/client";
 import type { SampleListRow, SampleStatus } from "@/lib/datasets";
 import { ResultsFormSheet } from "./results-form-sheet";
 import { SampleMoveDialog, type SampleMove } from "./sample-move-dialog";
-import { sampleTone, SoilReportTable, useCropRequirements, useSoilResult } from "./soil-report";
+import { sampleTone, useSoilResult } from "./soil-report";
+import { useSamplePoints } from "./soil-data";
+import { RatedValuesTable } from "./soil-values";
 
 export function useSample(id: string | null) {
   return useQuery({
@@ -114,7 +116,8 @@ export function SampleSheet({
   const s = sample.data;
   const history = useSampleHistory(sampleId);
   const result = useSoilResult(sampleId);
-  const reqs = useCropRequirements(s?.crop);
+  const points = useSamplePoints(sampleId);
+  const canReport = useCan("soil_reports", "create");
   const photo = usePhotoUrl(s?.photo_path);
   const [move, setMove] = useState<SampleMove | null>(null);
   const [resultsOpen, setResultsOpen] = useState(false);
@@ -157,11 +160,11 @@ export function SampleSheet({
                     {result.data ? t("soil.editResults") : t("soil.enterResults")}
                   </Button>
                 ) : null}
-                {status === "approved" ? (
+                {status === "approved" && canReport && !s.deleted_at ? (
                   <Button size="sm" variant="outline" asChild>
-                    <Link href={`/print/soil-report/${s.id}`} target="_blank">
+                    <Link href={`/soil/reports/new?sample=${s.id}`}>
                       <Printer aria-hidden />
-                      {t("soil.printReport")}
+                      {t("soilReport.create")}
                     </Link>
                   </Button>
                 ) : null}
@@ -197,7 +200,19 @@ export function SampleSheet({
                   <Detail label={t("geo.region")}>{s.region_name}</Detail>
                   <Detail label={t("soil.fields.sampledOn")}>{s.sampled_on ? format.dateTime(new Date(`${s.sampled_on}T12:00:00`), { dateStyle: "medium" }) : null}</Detail>
                   <Detail label={t("soil.fields.depthCm")}>{s.depth_cm ? `${s.depth_cm} cm` : null}</Detail>
-                  <Detail label={t("farms.fields.gps")}>{s.lat !== null && s.lng !== null ? `${s.lat}, ${s.lng}` : null}</Detail>
+                  <Detail label={t("soil.fields.plot")}>{s.plot_is_whole_farm ? t("soil.wholeFarm") : s.plot_name}</Detail>
+                  <Detail label={t("soil.fields.points")}>
+                    {points.data?.length ? (
+                      <ol className="space-y-0.5 tabular-nums">
+                        {points.data.map((pt) => (
+                          <li key={pt.id}>
+                            {pt.position}. {pt.lat}, {pt.lng}
+                            {pt.label ? <span className="text-muted-foreground"> ({pt.label})</span> : null}
+                          </li>
+                        ))}
+                      </ol>
+                    ) : null}
+                  </Detail>
                   <Detail label={t("soil.fields.collectedBy")}>{s.collected_by_name}</Detail>
                   <Detail label={t("soil.fields.lab")}>{s.lab_name}</Detail>
                   <Detail label={t("soil.fields.notes")}>{s.notes}</Detail>
@@ -212,7 +227,7 @@ export function SampleSheet({
                   <Skeleton className="h-48" />
                 ) : result.data ? (
                   <div className="space-y-3">
-                    <SoilReportTable result={result.data} requirements={reqs.data ?? []} cropName={cropName(s.crop)} />
+                    <RatedValuesTable sampleId={s.id ?? ""} crop={s.crop} />
                     <p className="text-xs text-muted-foreground">
                       {[result.data.lab_reference ? `${t("soil.fields.labReference")}: ${result.data.lab_reference}` : null, result.data.analysed_on ? `${t("soil.fields.analysedOn")}: ${result.data.analysed_on}` : null]
                         .filter(Boolean)

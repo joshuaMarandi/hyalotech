@@ -4,7 +4,7 @@ import type { DatasetDef } from "@/lib/list";
 export type SampleListRow = Tables<"soil_samples_list">;
 export type RecommendationListRow = Tables<"recommendations_list">;
 export type ScanListRow = Tables<"pest_scans_list">;
-export type CropRequirementRow = Tables<"crop_requirements">;
+export type CropRequirementRow = Tables<"crop_requirements_list">;
 export type FertilizerProductRow = Tables<"fertilizer_products">;
 export type PestLibraryRow = Tables<"pest_library">;
 export type PesticideRow = Tables<"pesticides"> & { pesticide_targets: { library_id: string }[] };
@@ -156,28 +156,32 @@ export const scansDataset: DatasetDef<ScanListRow> = {
 
 export const cropRequirementsDataset: DatasetDef<CropRequirementRow> = {
   module: "crop_requirements",
-  table: "crop_requirements",
+  table: "crop_requirements_list",
   select: "*",
-  search: ["crop", "parameter", "notes"],
+  search: ["crop", "crop_name_en", "parameter_code", "parameter_name_en", "parameter_name_sw", "notes"],
   filters: {
     crop: (q, v) => q.eq("crop", v),
-    parameter: (q, v) => q.eq("parameter", v),
+    parameter: (q, v) => q.eq("parameter_code", v),
+    review: (q, v) => q.eq("needs_review", v === "yes"),
   },
-  sortable: { crop: "crop", parameter: "parameter", updated_at: "updated_at" },
+  sortable: { crop: "crop", parameter_code: "parameter_order", updated_at: "updated_at" },
   defaultSort: { id: "crop", desc: false },
   exportName: "crop-requirements",
   exportColumns: [
-    { header: "soil.fields.crop", value: (r) => r.crop },
-    { header: "reqs.fields.parameter", value: (r) => r.parameter },
+    { header: "soil.fields.crop", value: (r) => r.crop_name_en ?? r.crop },
+    { header: "reqs.fields.parameter", value: (r) => r.parameter_name_en ?? r.parameter },
     { header: "reqs.fields.unit", value: (r) => r.unit },
-    { header: "reqs.fields.deficientBelow", value: (r) => r.deficient_below },
-    { header: "reqs.fields.optimalMin", value: (r) => r.optimal_min },
-    { header: "reqs.fields.optimalMax", value: (r) => r.optimal_max },
+    { header: "reqs.bounds.b1", value: (r) => r.bound_1 },
+    { header: "reqs.bounds.b2", value: (r) => r.bound_2 },
+    { header: "reqs.bounds.b3", value: (r) => r.bound_3 },
+    { header: "reqs.bounds.b4", value: (r) => r.bound_4 },
     { header: "reqs.fields.applyNutrient", value: (r) => r.apply_nutrient },
-    { header: "soil.class.deficient", value: (r) => r.apply_deficient },
-    { header: "soil.class.low", value: (r) => r.apply_low },
-    { header: "soil.class.optimal", value: (r) => r.apply_optimal },
-    { header: "soil.class.high", value: (r) => r.apply_high },
+    { header: "soil.rating.very_low", value: (r) => r.rate_1 },
+    { header: "soil.rating.low", value: (r) => r.rate_2 },
+    { header: "soil.rating.moderate", value: (r) => r.rate_3 },
+    { header: "soil.rating.high", value: (r) => r.rate_4 },
+    { header: "soil.rating.very_high", value: (r) => r.rate_5 },
+    { header: "reqs.fields.review", value: (r) => (r.needs_review ? "needs review" : "") },
     { header: "reqs.fields.notes", value: (r) => r.notes },
   ],
 };

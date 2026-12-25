@@ -214,15 +214,59 @@ export type Database = {
         };
         Relationships: [];
       };
+      crop_programmes: {
+        Row: {
+          id: string;
+          crop: string;
+          name: string;
+          yield_goal_t_acre: number;
+          soil_volume_m3_acre: number;
+          notes: string | null;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          crop: string;
+          name: string;
+          yield_goal_t_acre: number;
+          soil_volume_m3_acre?: number;
+          notes?: string | null;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          crop?: string;
+          name?: string;
+          yield_goal_t_acre?: number;
+          soil_volume_m3_acre?: number;
+          notes?: string | null;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "crop_programmes_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
+        ];
+      };
       crop_requirements: {
         Row: {
           id: string;
           crop: string;
-          parameter: string;
+          parameter: string | null;
           unit: string;
           deficient_below: number | null;
-          optimal_min: number;
-          optimal_max: number;
+          optimal_min: number | null;
+          optimal_max: number | null;
           apply_nutrient: string | null;
           apply_deficient: number;
           apply_low: number;
@@ -232,15 +276,26 @@ export type Database = {
           created_at: string;
           updated_at: string;
           created_by: string | null;
+          parameter_code: string | null;
+          bound_1: number | null;
+          bound_2: number | null;
+          bound_3: number | null;
+          bound_4: number | null;
+          rate_1: number | null;
+          rate_2: number | null;
+          rate_3: number | null;
+          rate_4: number | null;
+          rate_5: number | null;
+          needs_review: boolean;
         };
         Insert: {
           id?: string;
           crop: string;
-          parameter: string;
+          parameter?: string | null;
           unit: string;
           deficient_below?: number | null;
-          optimal_min: number;
-          optimal_max: number;
+          optimal_min?: number | null;
+          optimal_max?: number | null;
           apply_nutrient?: string | null;
           apply_deficient?: number;
           apply_low?: number;
@@ -250,15 +305,26 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           created_by?: string | null;
+          parameter_code?: string | null;
+          bound_1?: number | null;
+          bound_2?: number | null;
+          bound_3?: number | null;
+          bound_4?: number | null;
+          rate_1?: number | null;
+          rate_2?: number | null;
+          rate_3?: number | null;
+          rate_4?: number | null;
+          rate_5?: number | null;
+          needs_review?: boolean;
         };
         Update: {
           id?: string;
           crop?: string;
-          parameter?: string;
+          parameter?: string | null;
           unit?: string;
           deficient_below?: number | null;
-          optimal_min?: number;
-          optimal_max?: number;
+          optimal_min?: number | null;
+          optimal_max?: number | null;
           apply_nutrient?: string | null;
           apply_deficient?: number;
           apply_low?: number;
@@ -268,9 +334,21 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           created_by?: string | null;
+          parameter_code?: string | null;
+          bound_1?: number | null;
+          bound_2?: number | null;
+          bound_3?: number | null;
+          bound_4?: number | null;
+          rate_1?: number | null;
+          rate_2?: number | null;
+          rate_3?: number | null;
+          rate_4?: number | null;
+          rate_5?: number | null;
+          needs_review?: boolean;
         };
         Relationships: [
           { foreignKeyName: "crop_requirements_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
+          { foreignKeyName: "crop_requirements_parameter_code_fkey"; columns: ["parameter_code"]; isOneToOne: false; referencedRelation: "soil_parameters"; referencedColumns: ["code"] },
         ];
       };
       crops: {
@@ -762,6 +840,8 @@ export type Database = {
           updated_at: string;
           created_by: string | null;
           deleted_at: string | null;
+          confirm_status: string;
+          status_note: string | null;
         };
         Insert: {
           id?: string;
@@ -780,6 +860,8 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          confirm_status?: string;
+          status_note?: string | null;
         };
         Update: {
           id?: string;
@@ -798,6 +880,8 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          confirm_status?: string;
+          status_note?: string | null;
         };
         Relationships: [];
       };
@@ -1952,6 +2036,47 @@ export type Database = {
         };
         Relationships: [];
       };
+      plots: {
+        Row: {
+          id: string;
+          farm_id: string;
+          name: string;
+          area_ha: number | null;
+          is_whole_farm: boolean;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          farm_id: string;
+          name: string;
+          area_ha?: number | null;
+          is_whole_farm?: boolean;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          farm_id?: string;
+          name?: string;
+          area_ha?: number | null;
+          is_whole_farm?: boolean;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "plots_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
+        ];
+      };
       price_references: {
         Row: {
           id: string;
@@ -2071,6 +2196,96 @@ export type Database = {
         Relationships: [
           { foreignKeyName: "profiles_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
           { foreignKeyName: "profiles_role_id_fkey"; columns: ["role_id"]; isOneToOne: false; referencedRelation: "roles"; referencedColumns: ["id"] },
+        ];
+      };
+      programme_requirements: {
+        Row: {
+          programme_id: string;
+          nutrient: string;
+          per_t_yield: number;
+          constant: number;
+          soil_parameter: string | null;
+          soil_factor: number;
+        };
+        Insert: {
+          programme_id: string;
+          nutrient: string;
+          per_t_yield?: number;
+          constant?: number;
+          soil_parameter?: string | null;
+          soil_factor?: number;
+        };
+        Update: {
+          programme_id?: string;
+          nutrient?: string;
+          per_t_yield?: number;
+          constant?: number;
+          soil_parameter?: string | null;
+          soil_factor?: number;
+        };
+        Relationships: [
+          { foreignKeyName: "programme_requirements_programme_id_fkey"; columns: ["programme_id"]; isOneToOne: false; referencedRelation: "crop_programmes"; referencedColumns: ["id"] },
+          { foreignKeyName: "programme_requirements_soil_parameter_fkey"; columns: ["soil_parameter"]; isOneToOne: false; referencedRelation: "soil_parameters"; referencedColumns: ["code"] },
+        ];
+      };
+      programme_steps: {
+        Row: {
+          id: string;
+          programme_id: string;
+          position: number;
+          stage: string;
+          timing: string | null;
+          dap_from: number | null;
+          dap_to: number | null;
+          product_id: string | null;
+          method: string;
+          nutrient: string | null;
+          share: number | null;
+          fixed_rate: number | null;
+          decimals: number;
+          calc_order: number;
+          in_balance: boolean;
+          how_to_apply: string | null;
+        };
+        Insert: {
+          id?: string;
+          programme_id: string;
+          position: number;
+          stage: string;
+          timing?: string | null;
+          dap_from?: number | null;
+          dap_to?: number | null;
+          product_id?: string | null;
+          method: string;
+          nutrient?: string | null;
+          share?: number | null;
+          fixed_rate?: number | null;
+          decimals?: number;
+          calc_order?: number;
+          in_balance?: boolean;
+          how_to_apply?: string | null;
+        };
+        Update: {
+          id?: string;
+          programme_id?: string;
+          position?: number;
+          stage?: string;
+          timing?: string | null;
+          dap_from?: number | null;
+          dap_to?: number | null;
+          product_id?: string | null;
+          method?: string;
+          nutrient?: string | null;
+          share?: number | null;
+          fixed_rate?: number | null;
+          decimals?: number;
+          calc_order?: number;
+          in_balance?: boolean;
+          how_to_apply?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "programme_steps_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "fertilizer_products"; referencedColumns: ["id"] },
+          { foreignKeyName: "programme_steps_programme_id_fkey"; columns: ["programme_id"]; isOneToOne: false; referencedRelation: "crop_programmes"; referencedColumns: ["id"] },
         ];
       };
       recommendation_items: {
@@ -2404,6 +2619,186 @@ export type Database = {
           { foreignKeyName: "saved_reports_owner_id_fkey"; columns: ["owner_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
         ];
       };
+      soil_parameters: {
+        Row: {
+          id: number;
+          code: string;
+          name_en: string;
+          name_sw: string;
+          unit: string;
+          kind: string;
+          report_group: string;
+          options: string[];
+          min_value: number | null;
+          max_value: number | null;
+          per_acre: boolean;
+          ratable: boolean;
+          display_order: number;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: number;
+          code: string;
+          name_en: string;
+          name_sw: string;
+          unit?: string;
+          kind?: string;
+          report_group?: string;
+          options?: string[];
+          min_value?: number | null;
+          max_value?: number | null;
+          per_acre?: boolean;
+          ratable?: boolean;
+          display_order?: number;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: number;
+          code?: string;
+          name_en?: string;
+          name_sw?: string;
+          unit?: string;
+          kind?: string;
+          report_group?: string;
+          options?: string[];
+          min_value?: number | null;
+          max_value?: number | null;
+          per_acre?: boolean;
+          ratable?: boolean;
+          display_order?: number;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      soil_reports: {
+        Row: {
+          id: string;
+          report_code: string;
+          sample_id: string;
+          programme_id: string | null;
+          field_id: string | null;
+          field_name: string | null;
+          country: string;
+          block: string | null;
+          section: string | null;
+          acres: number | null;
+          previous_crop: string | null;
+          compass: string | null;
+          irrigation: string | null;
+          submitted_by: string | null;
+          received_on: string | null;
+          reported_on: string | null;
+          bulk_density: number;
+          soil_volume: number;
+          crop_choices: Json;
+          subsoil: Json;
+          comments: string | null;
+          snapshot_summary: string | null;
+          status: string;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          report_code: string;
+          sample_id: string;
+          programme_id?: string | null;
+          field_id?: string | null;
+          field_name?: string | null;
+          country?: string;
+          block?: string | null;
+          section?: string | null;
+          acres?: number | null;
+          previous_crop?: string | null;
+          compass?: string | null;
+          irrigation?: string | null;
+          submitted_by?: string | null;
+          received_on?: string | null;
+          reported_on?: string | null;
+          bulk_density?: number;
+          soil_volume?: number;
+          crop_choices?: Json;
+          subsoil?: Json;
+          comments?: string | null;
+          snapshot_summary?: string | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          report_code?: string;
+          sample_id?: string;
+          programme_id?: string | null;
+          field_id?: string | null;
+          field_name?: string | null;
+          country?: string;
+          block?: string | null;
+          section?: string | null;
+          acres?: number | null;
+          previous_crop?: string | null;
+          compass?: string | null;
+          irrigation?: string | null;
+          submitted_by?: string | null;
+          received_on?: string | null;
+          reported_on?: string | null;
+          bulk_density?: number;
+          soil_volume?: number;
+          crop_choices?: Json;
+          subsoil?: Json;
+          comments?: string | null;
+          snapshot_summary?: string | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "soil_reports_programme_id_fkey"; columns: ["programme_id"]; isOneToOne: false; referencedRelation: "crop_programmes"; referencedColumns: ["id"] },
+          { foreignKeyName: "soil_reports_sample_id_fkey"; columns: ["sample_id"]; isOneToOne: false; referencedRelation: "soil_samples"; referencedColumns: ["id"] },
+        ];
+      };
+      soil_result_values: {
+        Row: {
+          sample_id: string;
+          parameter_id: number;
+          value_num: number | null;
+          value_text: string | null;
+          updated_at: string;
+          entered_by: string | null;
+        };
+        Insert: {
+          sample_id: string;
+          parameter_id: number;
+          value_num?: number | null;
+          value_text?: string | null;
+          updated_at?: string;
+          entered_by?: string | null;
+        };
+        Update: {
+          sample_id?: string;
+          parameter_id?: number;
+          value_num?: number | null;
+          value_text?: string | null;
+          updated_at?: string;
+          entered_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "soil_result_values_parameter_id_fkey"; columns: ["parameter_id"]; isOneToOne: false; referencedRelation: "soil_parameters"; referencedColumns: ["id"] },
+          { foreignKeyName: "soil_result_values_sample_id_fkey"; columns: ["sample_id"]; isOneToOne: false; referencedRelation: "soil_samples"; referencedColumns: ["id"] },
+        ];
+      };
       soil_results: {
         Row: {
           id: string;
@@ -2472,6 +2867,41 @@ export type Database = {
           { foreignKeyName: "soil_results_sample_id_fkey"; columns: ["sample_id"]; isOneToOne: true; referencedRelation: "soil_samples"; referencedColumns: ["id"] },
         ];
       };
+      soil_sample_points: {
+        Row: {
+          id: number;
+          sample_id: string;
+          position: number;
+          lat: number;
+          lng: number;
+          accuracy_m: number | null;
+          label: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          sample_id: string;
+          position?: number;
+          lat: number;
+          lng: number;
+          accuracy_m?: number | null;
+          label?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          sample_id?: string;
+          position?: number;
+          lat?: number;
+          lng?: number;
+          accuracy_m?: number | null;
+          label?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "soil_sample_points_sample_id_fkey"; columns: ["sample_id"]; isOneToOne: false; referencedRelation: "soil_samples"; referencedColumns: ["id"] },
+        ];
+      };
       soil_samples: {
         Row: {
           id: string;
@@ -2495,6 +2925,7 @@ export type Database = {
           updated_at: string;
           created_by: string | null;
           deleted_at: string | null;
+          plot_id: string | null;
         };
         Insert: {
           id?: string;
@@ -2518,6 +2949,7 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          plot_id?: string | null;
         };
         Update: {
           id?: string;
@@ -2541,11 +2973,13 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          plot_id?: string | null;
         };
         Relationships: [
           { foreignKeyName: "soil_samples_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
           { foreignKeyName: "soil_samples_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
           { foreignKeyName: "soil_samples_lab_id_fkey"; columns: ["lab_id"]; isOneToOne: false; referencedRelation: "labs"; referencedColumns: ["id"] },
+          { foreignKeyName: "soil_samples_plot_id_fkey"; columns: ["plot_id"]; isOneToOne: false; referencedRelation: "plots"; referencedColumns: ["id"] },
           { foreignKeyName: "soil_samples_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
         ];
       };
@@ -3126,6 +3560,44 @@ export type Database = {
         };
         Relationships: [];
       };
+      crop_requirements_list: {
+        Row: {
+          id: string | null;
+          crop: string | null;
+          parameter: string | null;
+          unit: string | null;
+          deficient_below: number | null;
+          optimal_min: number | null;
+          optimal_max: number | null;
+          apply_nutrient: string | null;
+          apply_deficient: number | null;
+          apply_low: number | null;
+          apply_optimal: number | null;
+          apply_high: number | null;
+          notes: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          created_by: string | null;
+          parameter_code: string | null;
+          bound_1: number | null;
+          bound_2: number | null;
+          bound_3: number | null;
+          bound_4: number | null;
+          rate_1: number | null;
+          rate_2: number | null;
+          rate_3: number | null;
+          rate_4: number | null;
+          rate_5: number | null;
+          needs_review: boolean | null;
+          parameter_name_en: string | null;
+          parameter_name_sw: string | null;
+          parameter_unit: string | null;
+          parameter_order: number | null;
+          crop_name_en: string | null;
+          crop_name_sw: string | null;
+        };
+        Relationships: [];
+      };
       dealer_products_list: {
         Row: {
           id: string | null;
@@ -3672,6 +4144,34 @@ export type Database = {
         };
         Relationships: [];
       };
+      soil_reports_list: {
+        Row: {
+          id: string | null;
+          report_code: string | null;
+          sample_id: string | null;
+          programme_id: string | null;
+          field_name: string | null;
+          acres: number | null;
+          status: string | null;
+          reported_on: string | null;
+          created_at: string | null;
+          updated_at: string | null;
+          deleted_at: string | null;
+          sample_code: string | null;
+          sampled_on: string | null;
+          farmer_id: string | null;
+          farm_id: string | null;
+          region_id: number | null;
+          farmer_name: string | null;
+          farmer_code: string | null;
+          farm_code: string | null;
+          crop: string | null;
+          programme_name: string | null;
+          programme_crop: string | null;
+          region_name: string | null;
+        };
+        Relationships: [];
+      };
       soil_samples_list: {
         Row: {
           id: string | null;
@@ -3708,6 +4208,12 @@ export type Database = {
           phosphorus_mgkg: number | null;
           potassium_cmolkg: number | null;
           analysed_on: string | null;
+          plot_id: string | null;
+          plot_name: string | null;
+          plot_is_whole_farm: boolean | null;
+          point_count: number | null;
+          value_count: number | null;
+          ph_h2o: number | null;
         };
         Relationships: [];
       };
@@ -3890,6 +4396,7 @@ export type Database = {
       can_access_sample_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
       can_access_scan_media: { Args: { p_client_uuid: string | null; p_write: boolean | null }; Returns: boolean };
       can_access_ticket: { Args: { p_ticket_id: string | null; p_action: string | null }; Returns: boolean };
+      can_edit_sample_points: { Args: { p_sample_id: string | null }; Returns: boolean };
       can_see_training: { Args: { p_region_id: number | null; p_action: string | null }; Returns: boolean };
       cancel_order: { Args: { p_order_id: string | null }; Returns: undefined };
       create_recommendation: { Args: { p: Json | null }; Returns: string };

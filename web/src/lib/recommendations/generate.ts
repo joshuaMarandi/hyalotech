@@ -30,7 +30,9 @@ export async function generateRecommendation(
     db.from("crops").select("name_en, name_sw").eq("code", input.crop).maybeSingle(),
   ]);
   if (!result) return { status: 422, message: "This sample has no results" };
-  if (!reqs?.length) return { status: 422, message: "No crop requirements are set for this crop" };
+  // The first calculator uses only rows with the old three-level thresholds.
+  const legacy = (reqs ?? []).filter((r) => r.parameter && r.optimal_min !== null && r.optimal_max !== null);
+  if (!legacy.length) return { status: 422, message: "No crop requirements are set for this crop" };
 
   const engine = calculate({
     results: {
@@ -44,7 +46,7 @@ export async function generateRecommendation(
       ec_dsm: result.ec_dsm,
       micronutrients: result.micronutrients as SoilResultValues["micronutrients"],
     },
-    requirements: reqs as CropRequirement[],
+    requirements: legacy as CropRequirement[],
     products: (products ?? []) as unknown as Product[],
     area_ha: input.area_ha,
   });

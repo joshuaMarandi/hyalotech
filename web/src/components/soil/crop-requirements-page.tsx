@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Package, Plus, Sprout, Trash2 } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { createColumnHelper } from "@tanstack/react-table";
 import { toast } from "sonner";
@@ -21,9 +21,10 @@ import { useCan } from "@/components/providers/session-provider";
 import { useCropNames, useCrops } from "@/hooks/use-reference";
 import { createClient } from "@/lib/supabase/client";
 import { cropRequirementsDataset, productsDataset, type CropRequirementRow, type FertilizerProductRow } from "@/lib/datasets";
-import { PRODUCT_KINDS, PRODUCT_STAGES, SOIL_PARAMETER_KEYS } from "@/lib/validation";
+import { PRODUCT_KINDS, PRODUCT_STAGES } from "@/lib/validation";
 import { ProductFormDialog } from "./product-form-dialog";
 import { RequirementFormDialog } from "./requirement-form-dialog";
+import { useParameterName, useSoilParameters } from "./soil-data";
 
 const rcol = createColumnHelper<typeof dataTableFeatures, CropRequirementRow>();
 const pcol = createColumnHelper<typeof dataTableFeatures, FertilizerProductRow>();
@@ -39,7 +40,10 @@ function RequirementsTab() {
   const queryClient = useQueryClient();
   const { state, update, setFilter, reset } = useListState(cropRequirementsDataset as never);
   const query = useList(cropRequirementsDataset, state);
-  const [dialog, setDialog] = useState<{ open: boolean; row: CropRequirementRow | null }>({ open: false, row: null });
+  const [dialog, setDialog] = useState<{ open: boolean; crop: string | null }>({ open: false, crop: null });
+  const locale = useLocale();
+  const params = useSoilParameters();
+  const name = useParameterName();
   const [remove, setRemove] = useState<CropRequirementRow | null>(null);
   const [busy, setBusy] = useState(false);
   const n = (v: number | null) => (v === null ? "-" : format.number(v, { maximumFractionDigits: 3 }));
@@ -47,7 +51,7 @@ function RequirementsTab() {
   const doRemove = async () => {
     if (!remove) return;
     setBusy(true);
-    const { error } = await createClient().from("crop_requirements").delete().eq("id", remove.id);
+    const { error } = await createClient().from("crop_requirements").delete().eq("id", remove.id ?? "");
     setBusy(false);
     if (error) return void toast.error(error.message);
     toast.success(t("reqs.deleted"));
@@ -57,48 +61,49 @@ function RequirementsTab() {
 
   const columns: DataTableColumn<CropRequirementRow>[] = [
     rcol.accessor("crop", { header: t("soil.fields.crop"), cell: (c) => <span className="font-medium">{cropName(c.getValue())}</span> }),
-    rcol.accessor("parameter", {
+    rcol.accessor("parameter_code", {
       header: t("reqs.fields.parameter"),
       cell: (c) => (
         <div>
-          {t(`soil.params.${c.getValue() as "ph"}`)}
-          <span className="text-muted-foreground"> {c.row.original.unit !== "pH" ? `(${c.row.original.unit})` : null}</span>
+          {(locale === "sw" ? c.row.original.parameter_name_sw : c.row.original.parameter_name_en) ?? c.row.original.parameter}
+          {c.row.original.parameter_unit ? <span className="text-muted-foreground"> ({c.row.original.parameter_unit})</span> : null}
         </div>
       ),
     }),
     rcol.display({
       id: "range",
-      header: t("reqs.fields.thresholds"),
-      cell: (c) => (
-        <span className="tabular-nums whitespace-nowrap">
-          {"< "}
-          {n(c.row.original.deficient_below)} | {n(c.row.original.optimal_min)} - {n(c.row.original.optimal_max)}
-        </span>
-      ),
+      header: t("reqs.fields.bounds"),
+      cell: (c) =>
+        c.row.original.bound_1 !== null ? (
+          <span className="whitespace-nowrap tabular-nums">
+            {[c.row.original.bound_1, c.row.original.bound_2, c.row.original.bound_3, c.row.original.bound_4].map(n).join(" | ")}
+          </span>
+        ) : (
+          <span className="text-muted-foreground">{t("soil.rating.not_rated")}</span>
+        ),
     }),
     rcol.display({
       id: "apply",
       header: t("reqs.fields.applyRates"),
       cell: (c) =>
         c.row.original.apply_nutrient ? (
-          <span className="tabular-nums whitespace-nowrap">
-            {t(`recs.nutrients.${c.row.original.apply_nutrient as "n"}`)}: {n(c.row.original.apply_deficient)} / {n(c.row.original.apply_low)} / {n(c.row.original.apply_optimal)} /{" "}
-            {n(c.row.original.apply_high)}
+          <span className="whitespace-nowrap tabular-nums">
+            {t(`recs.nutrients.${c.row.original.apply_nutrient as "n"}`)}:{" "}
+            {[c.row.original.rate_1, c.row.original.rate_2, c.row.original.rate_3, c.row.original.rate_4, c.row.original.rate_5].map(n).join(" / ")}
           </span>
         ) : (
           <span className="text-muted-foreground">{t("reqs.adviceOnly")}</span>
         ),
     }),
-    rcol.accessor("notes", {
+    rcol.accessor("needs_review", {
       header: t("reqs.fields.review"),
-      cell: (c) =>
-        c.getValue()?.startsWith("Starting value") ? <StatusBadge tone="warning">{t("reqs.unconfirmed")}</StatusBadge> : <StatusBadge tone="success">{t("reqs.confirmed")}</StatusBadge>,
+      cell: (c) => (c.getValue() ? <StatusBadge tone="warning">{t("reqs.needsReview")}</StatusBadge> : <StatusBadge tone="success">{t("reqs.reviewed")}</StatusBadge>),
     }),
     rcol.display({
       id: "actions",
       header: () => <span className="sr-only">{t("common.actions")}</span>,
       cell: (c) => (
-        <RowActions onEdit={canEdit ? () => setDialog({ open: true, row: c.row.original }) : undefined}>
+        <RowActions onEdit={canEdit ? () => setDialog({ open: true, crop: c.row.original.crop ?? null }) : undefined}>
           {canDelete ? (
             <DropdownMenuItem variant="destructive" onSelect={() => setRemove(c.row.original)}>
               <Trash2 aria-hidden />
@@ -116,7 +121,7 @@ function RequirementsTab() {
     <>
       <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
         {canCreate ? (
-          <Button onClick={() => setDialog({ open: true, row: null })}>
+          <Button onClick={() => setDialog({ open: true, crop: null })}>
             <Plus aria-hidden />
             {t("reqs.add")}
           </Button>
@@ -129,10 +134,10 @@ function RequirementsTab() {
         query={query}
         state={state}
         onStateChange={update}
-        sortable={["crop", "parameter"]}
+        sortable={["crop", "parameter_code"]}
         searchPlaceholder={t("reqs.searchPlaceholder")}
-        getRowId={(r) => r.id}
-        onRowClick={canEdit ? (r) => setDialog({ open: true, row: r }) : undefined}
+        getRowId={(r) => r.id ?? ""}
+        onRowClick={canEdit ? (r) => setDialog({ open: true, crop: r.crop ?? null }) : undefined}
         filters={
           <>
             <FilterSelect
@@ -145,8 +150,16 @@ function RequirementsTab() {
               label={t("reqs.fields.parameter")}
               value={state.filters.parameter}
               onChange={(v) => setFilter("parameter", v)}
-              options={SOIL_PARAMETER_KEYS.map((p) => ({ value: p, label: t(`soil.params.${p}`) }))}
-              className="w-44"
+              options={(params.data ?? []).filter((p) => p.kind === "numeric").map((p) => ({ value: p.code, label: name(p) }))}
+            />
+            <FilterSelect
+              label={t("reqs.fields.review")}
+              value={state.filters.review}
+              onChange={(v) => setFilter("review", v)}
+              options={[
+                { value: "yes", label: t("reqs.needsReview") },
+                { value: "no", label: t("reqs.reviewed") },
+              ]}
             />
             {filtered ? (
               <Button variant="ghost" size="sm" onClick={reset}>
@@ -157,7 +170,7 @@ function RequirementsTab() {
         }
         empty={{ icon: Sprout, title: filtered ? t("table.noMatches") : t("reqs.emptyTitle"), description: filtered ? t("table.noMatchesHint") : t("reqs.emptyDescription") }}
       />
-      <RequirementFormDialog open={dialog.open} requirement={dialog.row} onOpenChange={(o) => setDialog((d) => ({ ...d, open: o }))} />
+      <RequirementFormDialog open={dialog.open} crop={dialog.crop} onOpenChange={(o) => setDialog((d) => ({ ...d, open: o }))} />
       <ConfirmDialog
         open={Boolean(remove)}
         onOpenChange={(o) => !o && setRemove(null)}
@@ -204,6 +217,11 @@ function ProductsTab() {
         <div className="min-w-40">
           <div className="font-medium">{c.getValue()}</div>
           {c.row.original.brand ? <div className="text-xs text-muted-foreground">{c.row.original.brand}</div> : null}
+          {c.row.original.confirm_status !== "confirmed" ? (
+            <StatusBadge tone="warning" className="mt-1">
+              {t(`products.confirm.${c.row.original.confirm_status as "confirm"}`)}
+            </StatusBadge>
+          ) : null}
         </div>
       ),
     }),

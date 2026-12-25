@@ -41,6 +41,15 @@ function walkPositions(walks: LiveWalk[]): FeatureCollection<Point> {
   };
 }
 
+export type SamplePoint = { lat: number; lng: number; title: string };
+
+function toSamplePoints(points: SamplePoint[]): FeatureCollection<Point> {
+  return {
+    type: "FeatureCollection",
+    features: points.map((p) => ({ type: "Feature", properties: { title: p.title }, geometry: { type: "Point", coordinates: [p.lng, p.lat] } })),
+  };
+}
+
 function toPoints(farms: FarmMapPoint[]): FeatureCollection<Point> {
   return {
     type: "FeatureCollection",
@@ -103,6 +112,7 @@ export function FarmMapView({
   onOpenFarm,
   walks = [],
   focusWalk,
+  samplePoints = [],
 }: {
   farms: FarmMapPoint[];
   ariaLabel: string;
@@ -114,6 +124,8 @@ export function FarmMapView({
   walks?: LiveWalk[];
   /** A walk to zoom to; the object changes each time the user asks. */
   focusWalk?: { id: string } | null;
+  /** Soil sample GPS points, drawn as small dots. */
+  samplePoints?: SamplePoint[];
 }) {
   const mapRef = useRef<MapLibreMap | null>(null);
   const farmsRef = useRef(farms);
@@ -137,6 +149,12 @@ export function FarmMapView({
     (map.getSource("boundaries") as GeoJSONSource | undefined)?.setData(toBoundaries(farms));
     fit(map, farms);
   }, [farms, fit]);
+
+  const samplesRef = useRef(samplePoints);
+  useEffect(() => {
+    samplesRef.current = samplePoints;
+    (mapRef.current?.getSource("sample-points") as GeoJSONSource | undefined)?.setData(toSamplePoints(samplePoints));
+  }, [samplePoints]);
 
   const walksRef = useRef(walks);
   useEffect(() => {
@@ -182,6 +200,26 @@ export function FarmMapView({
         paint: { "line-color": MAP_COLORS.accent, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.5, 14, 3] },
       });
 
+      map.addSource("sample-points", { type: "geojson", data: toSamplePoints(samplesRef.current) });
+      map.addLayer({
+        id: "sample-points",
+        type: "circle",
+        source: "sample-points",
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 2, 13, 4, 17, 6],
+          "circle-color": MAP_COLORS.warning,
+          "circle-stroke-color": "#FFFFFF",
+          "circle-stroke-width": 1,
+        },
+      });
+      map.on("click", "sample-points", (e) => {
+        const title = e.features?.[0]?.properties.title as string | undefined;
+        if (!title) return;
+        const el = document.createElement("div");
+        el.className = "font-mono text-xs";
+        el.textContent = title;
+        new maplibregl.Popup({ closeButton: true, maxWidth: "220px" }).setLngLat(e.lngLat).setDOMContent(el).addTo(map);
+      });
       map.addSource("walk-lines", { type: "geojson", data: walkLines(walksRef.current) });
       map.addSource("walk-points", { type: "geojson", data: walkPositions(walksRef.current) });
       map.addLayer({ id: "walk-lines", type: "line", source: "walk-lines", paint: { "line-color": MAP_COLORS.warning, "line-width": 3 } });

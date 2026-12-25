@@ -563,7 +563,8 @@
       "show": "Show"
     },
     "withBoundary": "{mapped} of {total} with a boundary",
-    "noBoundary": "No boundary recorded yet"
+    "noBoundary": "No boundary recorded yet",
+    "showSamples": "Soil sample points"
   },
   "map": {
     "editorLabel": "Farm boundary map",
@@ -1406,7 +1407,9 @@
       "labReference": "Lab reference",
       "methodNotes": "Method notes",
       "texture": "Texture",
-      "cec": "CEC"
+      "cec": "CEC",
+      "plot": "Plot",
+      "points": "GPS points"
     },
     "status": {
       "collected": "Collected",
@@ -1543,6 +1546,62 @@
       "issued": "Issued {date}",
       "notAvailable": "This report is not available. Only approved samples can be printed.",
       "footer": "Ratings compare each value with the crop requirements set by the Hyalosustainers agronomy team. Keep this report with your farm records."
+    },
+    "values": {
+      "notNumber": "Enter a number, for example 6.4",
+      "outOfRange": "Must be between {min} and {max}",
+      "fixErrors": "Correct the values marked in red",
+      "notMeasured": "Not measured",
+      "blankHint": "Leave a field blank if the lab did not measure it. Blank is shown as Not measured, never as 0.",
+      "methodHint": "Extraction methods, for example Mehlich 3 for phosphorus.",
+      "group": {
+        "nutrient": "Nutrients",
+        "property": "Soil properties",
+        "description": "Site description",
+        "lab": "Laboratory"
+      }
+    },
+    "options": {
+      "sand": "Sand",
+      "loamy_sand": "Loamy sand",
+      "sandy_loam": "Sandy loam",
+      "loam": "Loam",
+      "silt_loam": "Silt loam",
+      "silt": "Silt",
+      "sandy_clay_loam": "Sandy clay loam",
+      "clay_loam": "Clay loam",
+      "silty_clay_loam": "Silty clay loam",
+      "sandy_clay": "Sandy clay",
+      "silty_clay": "Silty clay",
+      "clay": "Clay",
+      "drip": "Drip",
+      "furrow": "Furrow",
+      "manual": "Manual",
+      "rainfed": "Rainfed"
+    },
+    "rating": {
+      "very_low": "Very low",
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High",
+      "very_high": "Very high",
+      "not_rated": "Not rated",
+      "not_measured": "Not measured",
+      "chart": "Scale",
+      "chartLabel": "{name}: {rating}",
+      "needsReview": "Some requirements for this crop still use the old three-level thresholds and need review. Those parameters show as Not rated until an agronomist sets the five levels."
+    },
+    "wholeFarm": "Whole farm",
+    "points": {
+      "hint": "For a composite sample, add one point for each place a core was taken. The first point is used on the map list.",
+      "plotHint": "Choose the part of the farm this sample comes from. Several samples can come from one plot.",
+      "label": "Label (optional)",
+      "add": "Add point",
+      "remove": "Remove point",
+      "useLocation": "Use my location",
+      "invalid": "Each point needs a latitude and longitude inside Tanzania",
+      "noGps": "This device cannot read GPS",
+      "gpsFailed": "Could not read the location. Allow location access and try again."
     }
   },
   "reqs": {
@@ -1579,7 +1638,36 @@
       "applyRates": "Apply rates",
       "thresholds": "Thresholds",
       "review": "Review",
-      "notes": "Notes"
+      "notes": "Notes",
+      "bounds": "Level boundaries"
+    },
+    "bounds": {
+      "b1": "Very low below",
+      "b2": "Low below",
+      "b3": "Moderate up to",
+      "b4": "High up to"
+    },
+    "needsReview": "Needs review",
+    "reviewed": "Five levels set",
+    "multi": {
+      "title": "Crop requirements",
+      "description": "Set the five levels and application rates for every parameter of one crop.",
+      "levelsHint": "A value below the first boundary is Very low, below the second Low, up to the third Moderate, up to the fourth High, and above it Very high. Leave all four empty for Not rated. Rates are kg per acre of the nutrient for each level.",
+      "pickCrop": "Choose a crop",
+      "pickCropFirst": "Choose a crop to see and add its parameters.",
+      "copyFrom": "Copy from another crop",
+      "copyPlaceholder": "Choose a crop to copy",
+      "copied": "{count, plural, =0 {Nothing new to copy} one {# parameter copied} other {# parameters copied}}. Check the values before saving.",
+      "pickParameter": "Choose a parameter",
+      "duplicate": "This parameter is already in the list",
+      "notNumber": "Use numbers only, for example 1.5",
+      "allFour": "Fill all four boundaries, or none",
+      "ascending": "Each boundary must be higher than the one before",
+      "negative": "Rates cannot be negative",
+      "fixRows": "Correct the rows marked in red",
+      "saved": "{count, plural, one {# requirement saved} other {# requirements saved}}",
+      "addRow": "Add parameter",
+      "removeRow": "Remove this parameter"
     }
   },
   "products": {
@@ -1609,7 +1697,7 @@
       "kind": "Type",
       "stage": "Stage",
       "unit": "Unit",
-      "packSize": "Pack size",
+      "packSize": "Bag size (kg or l)",
       "foliarRate": "Foliar rate per ha",
       "composition": "Composition",
       "preferred": "Preferred",
@@ -1624,7 +1712,9 @@
       "priceTzs": "Price (TZS)",
       "stock": "Stock",
       "inStock": "In stock",
-      "description": "Description"
+      "description": "Description",
+      "confirmStatus": "Library status",
+      "statusNote": "Status note"
     },
     "kinds": {
       "fertilizer": "Fertilizer",
@@ -1663,7 +1753,13 @@
       "other": "Other"
     },
     "inStock": "In stock",
-    "outOfStock": "Out of stock"
+    "outOfStock": "Out of stock",
+    "confirm": {
+      "confirmed": "Confirmed",
+      "confirm": "Confirm from bag label",
+      "assumed": "Assumed values"
+    },
+    "confirmHint": "Reports warn when they use a product that is not confirmed."
   },
   "recs": {
     "description": "Fertilizer plans from approved soil results, reviewed by an agronomist before farmers see them.",
@@ -2956,5 +3052,8 @@
       "past_6_months": "Past 6 months",
       "all": "All dates"
     }
+  },
+  "soilReport": {
+    "create": "Create soil report"
   }
 }

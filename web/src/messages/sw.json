@@ -563,7 +563,8 @@
       "show": "Onyesha"
     },
     "withBoundary": "{mapped} kati ya {total} yana mpaka",
-    "noBoundary": "Mpaka bado haujarekodiwa"
+    "noBoundary": "Mpaka bado haujarekodiwa",
+    "showSamples": "Alama za sampuli za udongo"
   },
   "map": {
     "editorLabel": "Ramani ya mipaka ya shamba",
@@ -1406,7 +1407,9 @@
       "labReference": "Kumbukumbu ya maabara",
       "methodNotes": "Maelezo ya mbinu",
       "texture": "Aina ya udongo",
-      "cec": "CEC"
+      "cec": "CEC",
+      "plot": "Kipande",
+      "points": "Alama za GPS"
     },
     "status": {
       "collected": "Imechukuliwa",
@@ -1543,6 +1546,62 @@
       "issued": "Imetolewa {date}",
       "notAvailable": "Ripoti hii haipatikani. Ni sampuli zilizoidhinishwa tu zinazoweza kuchapishwa.",
       "footer": "Tathmini inalinganisha kila thamani na mahitaji ya zao yaliyowekwa na timu ya kilimo ya Hyalosustainers. Tunza ripoti hii pamoja na kumbukumbu za shamba lako."
+    },
+    "values": {
+      "notNumber": "Weka namba, kwa mfano 6.4",
+      "outOfRange": "Lazima iwe kati ya {min} na {max}",
+      "fixErrors": "Sahihisha thamani zilizowekwa alama nyekundu",
+      "notMeasured": "Haikupimwa",
+      "blankHint": "Acha sehemu wazi kama maabara haikuipima. Wazi huonyeshwa kama Haikupimwa, si 0.",
+      "methodHint": "Njia za uchimbaji, kwa mfano Mehlich 3 kwa fosforasi.",
+      "group": {
+        "nutrient": "Virutubisho",
+        "property": "Sifa za udongo",
+        "description": "Maelezo ya eneo",
+        "lab": "Maabara"
+      }
+    },
+    "options": {
+      "sand": "Mchanga",
+      "loamy_sand": "Mchanga tifutifu",
+      "sandy_loam": "Tifutifu ya mchanga",
+      "loam": "Tifutifu",
+      "silt_loam": "Tifutifu ya tope",
+      "silt": "Tope",
+      "sandy_clay_loam": "Tifutifu ya mfinyanzi na mchanga",
+      "clay_loam": "Tifutifu ya mfinyanzi",
+      "silty_clay_loam": "Tifutifu ya mfinyanzi na tope",
+      "sandy_clay": "Mfinyanzi wa mchanga",
+      "silty_clay": "Mfinyanzi wa tope",
+      "clay": "Mfinyanzi",
+      "drip": "Matone",
+      "furrow": "Mifereji",
+      "manual": "Kwa mkono",
+      "rainfed": "Mvua"
+    },
+    "rating": {
+      "very_low": "Chini sana",
+      "low": "Chini",
+      "moderate": "Wastani",
+      "high": "Juu",
+      "very_high": "Juu sana",
+      "not_rated": "Haijapimwa daraja",
+      "not_measured": "Haikupimwa",
+      "chart": "Kipimo",
+      "chartLabel": "{name}: {rating}",
+      "needsReview": "Baadhi ya mahitaji ya zao hili bado yanatumia viwango vya zamani vitatu na yanahitaji kupitiwa. Vigezo hivyo vinaonyeshwa kama Haijapimwa daraja hadi mtaalamu wa kilimo aweke viwango vitano."
+    },
+    "wholeFarm": "Shamba zima",
+    "points": {
+      "hint": "Kwa sampuli mchanganyiko, ongeza alama moja kwa kila mahali kiini kilichukuliwa. Alama ya kwanza hutumika kwenye orodha ya ramani.",
+      "plotHint": "Chagua sehemu ya shamba ambako sampuli hii imetoka. Sampuli kadhaa zinaweza kutoka kipande kimoja.",
+      "label": "Jina (si lazima)",
+      "add": "Ongeza alama",
+      "remove": "Ondoa alama",
+      "useLocation": "Tumia mahali nilipo",
+      "invalid": "Kila alama inahitaji latitudo na longitudo ndani ya Tanzania",
+      "noGps": "Kifaa hiki hakiwezi kusoma GPS",
+      "gpsFailed": "Imeshindwa kusoma mahali. Ruhusu ufikiaji wa mahali kisha jaribu tena."
     }
   },
   "reqs": {
@@ -1579,7 +1638,36 @@
       "applyRates": "Kiasi cha kuweka",
       "thresholds": "Viwango",
       "review": "Uhakiki",
-      "notes": "Maelezo"
+      "notes": "Maelezo",
+      "bounds": "Mipaka ya viwango"
+    },
+    "bounds": {
+      "b1": "Chini sana chini ya",
+      "b2": "Chini chini ya",
+      "b3": "Wastani hadi",
+      "b4": "Juu hadi"
+    },
+    "needsReview": "Inahitaji kupitiwa",
+    "reviewed": "Viwango vitano vimewekwa",
+    "multi": {
+      "title": "Mahitaji ya zao",
+      "description": "Weka viwango vitano na viwango vya matumizi kwa kila kigezo cha zao moja.",
+      "levelsHint": "Thamani chini ya mpaka wa kwanza ni Chini sana, chini ya wa pili Chini, hadi wa tatu Wastani, hadi wa nne Juu, na juu yake Juu sana. Acha yote manne wazi kwa Haijapimwa daraja. Viwango ni kilo kwa ekari ya kirutubisho kwa kila kiwango.",
+      "pickCrop": "Chagua zao",
+      "pickCropFirst": "Chagua zao ili kuona na kuongeza vigezo vyake.",
+      "copyFrom": "Nakili kutoka zao jingine",
+      "copyPlaceholder": "Chagua zao la kunakili",
+      "copied": "{count, plural, =0 {Hakuna jipya la kunakili} one {Kigezo # kimenakiliwa} other {Vigezo # vimenakiliwa}}. Kagua thamani kabla ya kuhifadhi.",
+      "pickParameter": "Chagua kigezo",
+      "duplicate": "Kigezo hiki tayari kipo kwenye orodha",
+      "notNumber": "Tumia namba tu, kwa mfano 1.5",
+      "allFour": "Jaza mipaka yote minne, au usijaze yoyote",
+      "ascending": "Kila mpaka lazima uwe juu kuliko uliotangulia",
+      "negative": "Viwango haviwezi kuwa hasi",
+      "fixRows": "Sahihisha safu zilizowekwa alama nyekundu",
+      "saved": "{count, plural, one {Hitaji # limehifadhiwa} other {Mahitaji # yamehifadhiwa}}",
+      "addRow": "Ongeza kigezo",
+      "removeRow": "Ondoa kigezo hiki"
     }
   },
   "products": {
@@ -1609,7 +1697,7 @@
       "kind": "Aina",
       "stage": "Hatua",
       "unit": "Kipimo",
-      "packSize": "Ukubwa wa kifurushi",
+      "packSize": "Ukubwa wa mfuko (kg au l)",
       "foliarRate": "Kiasi cha kunyunyizia kwa ha",
       "composition": "Muundo",
       "preferred": "Inapendelewa",
@@ -1624,7 +1712,9 @@
       "priceTzs": "Bei (TZS)",
       "stock": "Upatikanaji",
       "inStock": "Ipo",
-      "description": "Maelezo"
+      "description": "Maelezo",
+      "confirmStatus": "Hali katika maktaba",
+      "statusNote": "Maelezo ya hali"
     },
     "kinds": {
       "fertilizer": "Mbolea",
@@ -1663,7 +1753,13 @@
       "other": "Nyingine"
     },
     "inStock": "Ipo",
-    "outOfStock": "Imeisha"
+    "outOfStock": "Imeisha",
+    "confirm": {
+      "confirmed": "Imethibitishwa",
+      "confirm": "Thibitisha kutoka lebo ya mfuko",
+      "assumed": "Thamani za kukisia"
+    },
+    "confirmHint": "Ripoti zinaonya zinapotumia bidhaa ambayo haijathibitishwa."
   },
   "recs": {
     "description": "Mipango ya mbolea kutoka majibu ya udongo yaliyoidhinishwa, hukaguliwa na mtaalamu wa kilimo kabla ya wakulima kuiona.",
@@ -2956,5 +3052,8 @@
       "past_6_months": "Miezi 6 iliyopita",
       "all": "Tarehe zote"
     }
+  },
+  "soilReport": {
+    "create": "Tengeneza ripoti ya udongo"
   }
 }

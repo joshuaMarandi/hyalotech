@@ -1,67 +1,37 @@
 "use client";
 
-import { useEffect, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Controller, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Spinner } from "@/components/ui/spinner";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { FormFieldError } from "@/components/shared/form-field-error";
 import { createClient } from "@/lib/supabase/client";
-import type { Json } from "@/lib/database.types";
-import { MICRONUTRIENTS, soilResultSchema, TEXTURES, toNumber, type SoilResultInput } from "@/lib/validation";
 import type { SoilResultRow } from "./soil-report";
+import { useParameterName, useResultValues, useSoilParameters, type SoilParameter } from "./soil-data";
 
-type NumKey = Exclude<keyof SoilResultInput, "texture" | "analysed_on" | "lab_reference" | "method_notes">;
+const GROUPS = ["nutrient", "property", "description"] as const;
+const NONE = "__none__";
 
-const MAIN: { key: NumKey; unit: string }[] = [
-  { key: "ph", unit: "" },
-  { key: "organic_matter_pct", unit: "%" },
-  { key: "nitrogen_pct", unit: "%" },
-  { key: "phosphorus_mgkg", unit: "mg/kg" },
-  { key: "potassium_cmolkg", unit: "cmol/kg" },
-  { key: "calcium_cmolkg", unit: "cmol/kg" },
-  { key: "magnesium_cmolkg", unit: "cmol/kg" },
-  { key: "cec_cmolkg", unit: "cmol/kg" },
-  { key: "ec_dsm", unit: "dS/m" },
-];
+type Header = { analysed_on: string; lab_reference: string; method_notes: string };
 
-const str = (v: number | null | undefined) => (v === null || v === undefined ? "" : String(v));
-
-function toForm(r: SoilResultRow | null): SoilResultInput {
-  const m = ((r?.micronutrients ?? {}) as Record<string, number | null>) || {};
-  return {
-    ph: str(r?.ph),
-    organic_matter_pct: str(r?.organic_matter_pct),
-    nitrogen_pct: str(r?.nitrogen_pct),
-    phosphorus_mgkg: str(r?.phosphorus_mgkg),
-    potassium_cmolkg: str(r?.potassium_cmolkg),
-    calcium_cmolkg: str(r?.calcium_cmolkg),
-    magnesium_cmolkg: str(r?.magnesium_cmolkg),
-    cec_cmolkg: str(r?.cec_cmolkg),
-    ec_dsm: str(r?.ec_dsm),
-    s: str(m.s),
-    zn: str(m.zn),
-    b: str(m.b),
-    cu: str(m.cu),
-    fe: str(m.fe),
-    mn: str(m.mn),
-    texture: (r?.texture as SoilResultInput["texture"]) ?? "",
-    analysed_on: r?.analysed_on ?? new Date().toISOString().slice(0, 10),
-    lab_reference: r?.lab_reference ?? "",
-    method_notes: r?.method_notes ?? "",
-  };
+/** Turns "1,5" or " 2.40 " into a number; empty is null; anything else is NaN. */
+function parse(v: string): number | null {
+  const s = v.trim().replace(",", ".");
+  if (!s) return null;
+  return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : Number.NaN;
 }
 
-/** Enter or correct the lab values of one sample. Saving moves the sample to Results uploaded. */
+/**
+ * Enter or correct the lab values of one sample: every active parameter, a
+ * blank field means "Not measured". Saving moves the sample to Results uploaded.
+ */
 export function ResultsFormSheet({
   sample,
   result,
@@ -74,131 +44,187 @@ export function ResultsFormSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations();
+  const name = useParameterName();
   const queryClient = useQueryClient();
   const [pending, startTransition] = useTransition();
-  const form = useForm<SoilResultInput>({ resolver: zodResolver(soilResultSchema), defaultValues: toForm(result) });
-  const { errors } = form.formState;
+  const params = useSoilParameters();
+  const existing = useResultValues(open ? sample.id : null);
+  const [values, setValues] = useState<Record<number, string>>({});
+  const [header, setHeader] = useState<Header>({ analysed_on: "", lab_reference: "", method_notes: "" });
+  const [touched, setTouched] = useState(false);
 
   useEffect(() => {
-    if (open) form.reset(toForm(result));
-  }, [open, result, form]);
+    if (!open || !existing.data) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads the saved values each time the sheet opens
+    setValues(Object.fromEntries(existing.data.map((v) => [v.parameter_id, v.value_num !== null ? String(Number(v.value_num)) : (v.value_text ?? "")])));
+    setHeader({
+      analysed_on: result?.analysed_on ?? new Date().toISOString().slice(0, 10),
+      lab_reference: result?.lab_reference ?? "",
+      method_notes: result?.method_notes ?? "",
+    });
+    setTouched(false);
+  }, [open, existing.data, result]);
 
-  const onSubmit = form.handleSubmit((v) =>
+  const errors = useMemo(() => {
+    const out: Record<number, string> = {};
+    for (const p of params.data ?? []) {
+      if (p.kind !== "numeric") continue;
+      const n = parse(values[p.id] ?? "");
+      if (n === null) continue;
+      if (Number.isNaN(n)) out[p.id] = t("soil.values.notNumber");
+      else if ((p.min_value !== null && n < p.min_value) || (p.max_value !== null && n > p.max_value))
+        out[p.id] = t("soil.values.outOfRange", { min: p.min_value ?? "-", max: p.max_value ?? "-" });
+    }
+    return out;
+  }, [params.data, values, t]);
+
+  const save = () => {
+    setTouched(true);
+    if (Object.keys(errors).length > 0) return void toast.error(t("soil.values.fixErrors"));
     startTransition(async () => {
-      const micronutrients = Object.fromEntries(MICRONUTRIENTS.flatMap((k) => (toNumber(v[k]) === null ? [] : [[k, toNumber(v[k])]])));
+      const db = createClient();
       const row = {
         sample_id: sample.id,
-        ph: toNumber(v.ph),
-        organic_matter_pct: toNumber(v.organic_matter_pct),
-        nitrogen_pct: toNumber(v.nitrogen_pct),
-        phosphorus_mgkg: toNumber(v.phosphorus_mgkg),
-        potassium_cmolkg: toNumber(v.potassium_cmolkg),
-        calcium_cmolkg: toNumber(v.calcium_cmolkg),
-        magnesium_cmolkg: toNumber(v.magnesium_cmolkg),
-        cec_cmolkg: toNumber(v.cec_cmolkg),
-        ec_dsm: toNumber(v.ec_dsm),
-        micronutrients: micronutrients as Json,
-        texture: v.texture || null,
-        analysed_on: v.analysed_on || null,
-        lab_reference: v.lab_reference || null,
-        method_notes: v.method_notes || null,
+        analysed_on: header.analysed_on || null,
+        lab_reference: header.lab_reference.trim() || null,
+        method_notes: header.method_notes.trim() || null,
       };
-      const db = createClient();
-      const { error } = result
-        ? await db.from("soil_results").update(row).eq("id", result.id)
-        : await db.from("soil_results").insert(row);
-      if (error) return void toast.error(error.message);
+      const head = result ? await db.from("soil_results").update(row).eq("id", result.id) : await db.from("soil_results").insert(row);
+      if (head.error) return void toast.error(head.error.message);
+
+      const upserts: { sample_id: string; parameter_id: number; value_num: number | null; value_text: string | null }[] = [];
+      const cleared: number[] = [];
+      for (const p of params.data ?? []) {
+        const raw = (values[p.id] ?? "").trim();
+        if (!raw) {
+          if (existing.data?.some((v) => v.parameter_id === p.id)) cleared.push(p.id);
+          continue;
+        }
+        upserts.push(
+          p.kind === "numeric"
+            ? { sample_id: sample.id, parameter_id: p.id, value_num: parse(raw), value_text: null }
+            : { sample_id: sample.id, parameter_id: p.id, value_num: null, value_text: raw },
+        );
+      }
+      if (upserts.length) {
+        const { error } = await db.from("soil_result_values").upsert(upserts, { onConflict: "sample_id,parameter_id" });
+        if (error) return void toast.error(error.message);
+      }
+      if (cleared.length) {
+        const { error } = await db.from("soil_result_values").delete().eq("sample_id", sample.id).in("parameter_id", cleared);
+        if (error) return void toast.error(error.message);
+      }
       toast.success(t("soil.resultsSaved", { code: sample.sample_code }));
       await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["soil-values", sample.id] }),
         queryClient.invalidateQueries({ queryKey: ["soil-result", sample.id] }),
         queryClient.invalidateQueries({ queryKey: ["sample", sample.id] }),
         queryClient.invalidateQueries({ queryKey: ["list"] }),
       ]);
       onOpenChange(false);
-    }),
-  );
+    });
+  };
 
-  const numberField = (key: NumKey, unit: string, label: string) => (
-    <Field key={key} data-invalid={Boolean(errors[key])}>
-      <FieldLabel htmlFor={`r_${key}`}>
-        {label}
-        {unit ? <span className="font-normal text-muted-foreground"> ({unit})</span> : null}
-        {key === "ph" ? " *" : null}
-      </FieldLabel>
-      <Input id={`r_${key}`} inputMode="decimal" aria-invalid={Boolean(errors[key])} {...form.register(key)} />
-      <FormFieldError error={errors[key]} />
-    </Field>
-  );
+  const field = (p: SoilParameter) => {
+    const id = `rv_${p.id}`;
+    const error = touched || values[p.id] ? errors[p.id] : undefined;
+    if (p.kind === "text" && p.options.length > 0) {
+      return (
+        <Field key={p.id}>
+          <FieldLabel htmlFor={id}>{name(p)}</FieldLabel>
+          <Select value={values[p.id] || NONE} onValueChange={(v) => setValues((s) => ({ ...s, [p.id]: v === NONE ? "" : v }))}>
+            <SelectTrigger id={id} className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>{t("soil.values.notMeasured")}</SelectItem>
+              {p.options.map((o) => (
+                <SelectItem key={o} value={o}>
+                  {t.has(`soil.options.${o}` as "soil.options.loam") ? t(`soil.options.${o}` as "soil.options.loam") : o}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      );
+    }
+    return (
+      <Field key={p.id} data-invalid={Boolean(error)}>
+        <FieldLabel htmlFor={id}>
+          {name(p)}
+          {p.unit ? <span className="font-normal text-muted-foreground"> ({p.unit})</span> : null}
+        </FieldLabel>
+        <Input
+          id={id}
+          inputMode={p.kind === "numeric" ? "decimal" : "text"}
+          placeholder={t("soil.values.notMeasured")}
+          aria-invalid={Boolean(error)}
+          value={values[p.id] ?? ""}
+          onChange={(e) => setValues((s) => ({ ...s, [p.id]: e.target.value }))}
+        />
+        {error ? <FieldError>{error}</FieldError> : null}
+      </Field>
+    );
+  };
 
   return (
     <Sheet open={open} onOpenChange={(o) => !pending && onOpenChange(o)}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-xl">
+      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-2xl">
         <SheetHeader className="border-b p-6">
           <SheetTitle>{result ? t("soil.editResults") : t("soil.enterResults")}</SheetTitle>
           <SheetDescription className="font-mono text-xs">{sample.sample_code}</SheetDescription>
         </SheetHeader>
         <ScrollArea className="min-h-0 flex-1">
-          <form id="results-form" onSubmit={onSubmit} noValidate className="space-y-6 p-6">
+          <form
+            id="results-form"
+            noValidate
+            className="space-y-6 p-6"
+            onSubmit={(e) => {
+              e.preventDefault();
+              save();
+            }}
+          >
+            <p className="text-sm text-muted-foreground">{t("soil.values.blankHint")}</p>
+            {params.isPending || (open && existing.isPending) ? (
+              <Skeleton className="h-64 w-full" />
+            ) : (
+              GROUPS.map((g) => {
+                const list = (params.data ?? []).filter((p) => p.report_group === g);
+                if (!list.length) return null;
+                return (
+                  <FieldSet key={g}>
+                    <FieldLegend>{t(`soil.values.group.${g}`)}</FieldLegend>
+                    <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">{list.map(field)}</div>
+                  </FieldSet>
+                );
+              })
+            )}
             <FieldSet>
-              <FieldLegend>{t("soil.resultsMain")}</FieldLegend>
+              <FieldLegend>{t("soil.values.group.lab")}</FieldLegend>
               <div className="grid gap-4 sm:grid-cols-2">
-                {MAIN.map((m) => numberField(m.key, m.unit, t(`soil.resultFields.${m.key as "ph"}`)))}
-              </div>
-            </FieldSet>
-            <FieldSet>
-              <FieldLegend>{t("soil.resultsMicro")}</FieldLegend>
-              <div className="grid gap-4 sm:grid-cols-3">{MICRONUTRIENTS.map((k) => numberField(k, "mg/kg", t(`soil.micro.${k}`)))}</div>
-            </FieldSet>
-            <FieldGroup className="gap-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field data-invalid={Boolean(errors.texture)}>
-                  <FieldLabel htmlFor="r_texture">{t("soil.fields.texture")}</FieldLabel>
-                  <Controller
-                    control={form.control}
-                    name="texture"
-                    render={({ field }) => (
-                      <Select value={field.value || "none"} onValueChange={(v) => field.onChange(v === "none" ? "" : v)}>
-                        <SelectTrigger id="r_texture" className="w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">{t("common.none")}</SelectItem>
-                          {TEXTURES.map((x) => (
-                            <SelectItem key={x} value={x}>
-                              {t(`soil.texture.${x}`)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </Field>
-                <Field data-invalid={Boolean(errors.analysed_on)}>
+                <Field>
                   <FieldLabel htmlFor="r_analysed_on">{t("soil.fields.analysedOn")}</FieldLabel>
-                  <Input id="r_analysed_on" type="date" aria-invalid={Boolean(errors.analysed_on)} {...form.register("analysed_on")} />
-                  <FormFieldError error={errors.analysed_on} />
+                  <Input id="r_analysed_on" type="date" value={header.analysed_on} onChange={(e) => setHeader((h) => ({ ...h, analysed_on: e.target.value }))} />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="r_lab_reference">{t("soil.fields.labReference")}</FieldLabel>
+                  <Input id="r_lab_reference" maxLength={60} value={header.lab_reference} onChange={(e) => setHeader((h) => ({ ...h, lab_reference: e.target.value }))} />
                 </Field>
               </div>
-              <Field data-invalid={Boolean(errors.lab_reference)}>
-                <FieldLabel htmlFor="r_lab_reference">{t("soil.fields.labReference")}</FieldLabel>
-                <Input id="r_lab_reference" aria-invalid={Boolean(errors.lab_reference)} {...form.register("lab_reference")} />
-                <FormFieldError error={errors.lab_reference} />
-              </Field>
-              <Field data-invalid={Boolean(errors.method_notes)}>
+              <Field>
                 <FieldLabel htmlFor="r_method_notes">{t("soil.fields.methodNotes")}</FieldLabel>
-                <Textarea id="r_method_notes" rows={3} aria-invalid={Boolean(errors.method_notes)} {...form.register("method_notes")} />
-                <FormFieldError error={errors.method_notes} />
+                <Textarea id="r_method_notes" rows={3} maxLength={1000} value={header.method_notes} onChange={(e) => setHeader((h) => ({ ...h, method_notes: e.target.value }))} />
+                <FieldDescription>{t("soil.values.methodHint")}</FieldDescription>
               </Field>
-            </FieldGroup>
+            </FieldSet>
           </form>
         </ScrollArea>
         <SheetFooter className="flex-row justify-end border-t p-4">
           <Button variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>
-          <Button type="submit" form="results-form" disabled={pending}>
-            {pending ? <Spinner /> : null}
-            {t("soil.saveResults")}
+          <Button type="submit" form="results-form" disabled={pending || params.isPending}>
+            {pending ? t("common.saving") : t("soil.saveResults")}
           </Button>
         </SheetFooter>
       </SheetContent>

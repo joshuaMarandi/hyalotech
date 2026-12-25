@@ -35,6 +35,8 @@ const empty: ProductInput = {
   is_preferred: false,
   is_active: true,
   notes: "",
+  confirm_status: "confirmed",
+  status_note: "",
 };
 
 /** A fertilizer, foliar or lime product the calculator may recommend. */
@@ -71,6 +73,8 @@ export function ProductFormDialog({
             is_preferred: p.is_preferred,
             is_active: p.is_active,
             notes: p.notes ?? "",
+            confirm_status: (p.confirm_status ?? "confirmed") as ProductInput["confirm_status"],
+            status_note: p.status_note ?? "",
           }
         : empty,
     );
@@ -91,6 +95,8 @@ export function ProductFormDialog({
         is_preferred: v.is_preferred,
         is_active: v.is_active,
         notes: v.notes || null,
+        confirm_status: v.confirm_status,
+        status_note: v.status_note || null,
       };
       const db = createClient();
       const { error } = product
@@ -239,6 +245,35 @@ export function ProductFormDialog({
                   </Field>
                 )}
               />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="p_confirm">{t("products.fields.confirmStatus")}</FieldLabel>
+                <Controller
+                  control={form.control}
+                  name="confirm_status"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger id="p_confirm" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(["confirmed", "confirm", "assumed"] as const).map((c) => (
+                          <SelectItem key={c} value={c}>
+                            {t(`products.confirm.${c}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+                <FieldDescription>{t("products.confirmHint")}</FieldDescription>
+              </Field>
+              <Field data-invalid={Boolean(errors.status_note)}>
+                <FieldLabel htmlFor="p_status_note">{t("products.fields.statusNote")}</FieldLabel>
+                <Input id="p_status_note" aria-invalid={Boolean(errors.status_note)} {...form.register("status_note")} />
+                <FormFieldError error={errors.status_note} />
+              </Field>
             </div>
             <Field data-invalid={Boolean(errors.notes)}>
               <FieldLabel htmlFor="p_notes">{t("products.fields.notes")}</FieldLabel>

@@ -11,11 +11,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
 import { PageHeader } from "@/components/shared/page-header";
 import { FilterSelect } from "@/components/shared/data-table/filter-select";
 import { useListState } from "@/components/shared/data-table/use-list";
 import { usePeopleLandDialogs } from "@/components/farmers/use-people-land-dialogs";
-import type { FarmMapPoint } from "@/components/map/farm-map-view";
+import type { FarmMapPoint, SamplePoint } from "@/components/map/farm-map-view";
 import { useLiveWalks } from "@/components/map/use-live-walks";
 import { LiveWalksPanel } from "./live-walks-panel";
 import { useCan } from "@/components/providers/session-provider";
@@ -80,6 +81,32 @@ export function FarmMapPage() {
     [query.data, cropName, format],
   );
 
+  const canSeeSamples = useCan("soil_samples", "view");
+  const [showSamples, setShowSamples] = useState(false);
+  const farmIds = useMemo(() => new Set(farms.map((f) => f.id)), [farms]);
+  const samples = useQuery({
+    queryKey: ["farm-map-samples"],
+    enabled: canSeeSamples && showSamples,
+    queryFn: async () => {
+      const { data, error } = await createClient()
+        .from("soil_sample_points")
+        .select("lat, lng, position, label, soil_samples!inner(sample_code, farm_id, deleted_at)")
+        .is("soil_samples.deleted_at", null)
+        .limit(MAP_LIMIT);
+      if (error) throw error;
+      return data;
+    },
+  });
+  const samplePoints = useMemo<SamplePoint[]>(
+    () =>
+      showSamples
+        ? (samples.data ?? [])
+            .filter((p) => farmIds.has(p.soil_samples.farm_id))
+            .map((p) => ({ lat: Number(p.lat), lng: Number(p.lng), title: `${p.soil_samples.sample_code} - ${p.position}${p.label ? ` (${p.label})` : ""}` }))
+        : [],
+    [samples.data, farmIds, showSamples],
+  );
+
   const filtered = Boolean(region || crop || officer);
   const withBoundary = farms.filter((f) => f.boundary).length;
 
@@ -113,6 +140,12 @@ export function FarmMapPage() {
             {t("table.reset")}
           </Button>
         ) : null}
+        {canSeeSamples ? (
+          <label className="flex items-center gap-2 text-sm">
+            <Switch checked={showSamples} onCheckedChange={setShowSamples} />
+            {t("farmMap.showSamples")}
+          </label>
+        ) : null}
         <div className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
           {query.isFetching ? <Spinner /> : null}
           {query.data ? <Badge variant="neutral">{t("farmMap.shown", { count: farms.length })}</Badge> : null}
@@ -136,7 +169,7 @@ export function FarmMapPage() {
       ) : null}
       <div className="min-h-0 flex-1">
         <FarmMapView farms={farms} ariaLabel={t("nav.farmMap")} openLabel={t("farmMap.openFarm")}
-          noBoundaryLabel={t("farmMap.noBoundary")} onOpenFarm={actions.viewFarm} walks={live.walks} focusWalk={focusWalk} />
+          noBoundaryLabel={t("farmMap.noBoundary")} onOpenFarm={actions.viewFarm} walks={live.walks} focusWalk={focusWalk} samplePoints={samplePoints} />
       </div>
       <p className="text-xs text-muted-foreground">{t("farmMap.hint")}</p>
       {dialogs}

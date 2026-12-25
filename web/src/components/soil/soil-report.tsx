@@ -92,7 +92,11 @@ export type ReportLine = {
 
 export function reportLines(result: SoilResultRow, requirements: CropRequirement[]): ReportLine[] {
   const values = toResultValues(result);
-  const byParam = new Map(requirements.map((r) => [r.parameter as SoilParameter, r]));
+  // Only rows with the old three-level thresholds; five-level rows are shown by RatedValuesTable.
+  const legacy = requirements.flatMap((r) =>
+    r.parameter && r.optimal_min !== null && r.optimal_max !== null ? [{ ...r, optimal_min: r.optimal_min, optimal_max: r.optimal_max }] : [],
+  );
+  const byParam = new Map(legacy.map((r) => [r.parameter as SoilParameter, r]));
   return SOIL_PARAMETERS.flatMap((parameter) => {
     const value = valueFor(values, parameter);
     if (value === null) return [];

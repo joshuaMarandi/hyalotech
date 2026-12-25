@@ -419,6 +419,8 @@ export const productSchema = z
     is_preferred: z.boolean(),
     is_active: z.boolean(),
     notes: z.string().trim().max(500, msg("maxLength", { max: 500 })),
+    confirm_status: z.enum(["confirmed", "confirm", "assumed"]),
+    status_note: z.string().trim().max(200, msg("maxLength", { max: 200 })),
   })
   .refine((d) => Object.values(d.composition).some((v) => v !== "" && Number(v) > 0), { path: ["composition"], message: msg("compositionRequired") })
   .refine((d) => d.stage !== "foliar" || d.foliar_rate_per_ha !== "", { path: ["foliar_rate_per_ha"], message: msg("required") });

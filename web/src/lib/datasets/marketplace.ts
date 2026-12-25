@@ -78,9 +78,9 @@ export const dealerProductsDataset: DatasetDef<ProductRow> = {
     category: (q, v) => q.eq("category", v),
     dealer: (q, v) => q.eq("dealer_id", v),
     region: (q, v) => q.eq("region_id", Number(v)),
-    stock: (q, v) => q.eq("in_stock", v === "yes"),
+    stock: (q, v) => q.eq("stock_status", v),
   },
-  sortable: { name: "name", price_tzs: "price_tzs", dealer_name: "dealer_name", category: "category" },
+  sortable: { name: "name", price_tzs: "price_tzs", dealer_name: "dealer_name", category: "category", stock_status: "stock_status" },
   defaultSort: { id: "name", desc: false },
   softDelete: true,
   exportName: "dealer-products",
@@ -92,7 +92,7 @@ export const dealerProductsDataset: DatasetDef<ProductRow> = {
     { header: "products.fields.packSize", value: (r) => r.pack_size },
     { header: "products.fields.packUnit", value: (r) => r.pack_unit },
     { header: "products.fields.price", value: (r) => r.price_tzs },
-    { header: "products.fields.inStock", value: (r) => (r.in_stock ? "yes" : "no") },
+    { header: "products.fields.stock", value: (r) => r.stock_status },
   ],
 };
 

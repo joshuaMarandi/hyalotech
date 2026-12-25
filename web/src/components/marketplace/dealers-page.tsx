@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { LocateFixed, Phone, Store } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { createColumnHelper } from "@tanstack/react-table";
@@ -9,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { StatusBadge, type StatusTone } from "@/components/shared/status-badge";
-import { CrudPage, type Translate } from "@/components/shared/crud/crud-page";
+import { CrudPage, type CrudForm, type Translate } from "@/components/shared/crud/crud-page";
 import type { FieldSpec } from "@/components/shared/crud/record-form-dialog";
 import { dataTableFeatures, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { useSession } from "@/components/providers/session-provider";
@@ -46,7 +47,7 @@ export function DealersPage({ mode = "list" }: { mode?: "list" | "dialog" | "pag
   const { permissions } = useSession();
   const isAdmin = scopeOf(permissions, "agro_dealers", "edit") === "all";
   const regions = useRegions();
-  const owners = useRoleUsers("agro_dealer", isAdmin);
+  const router = useRouter();
   const [near, setNear] = useState(false);
   const statuses = DEALER_STATUSES.map((s) => ({ value: s, label: t(`dealers.statuses.${s}`) }));
 
@@ -87,26 +88,7 @@ export function DealersPage({ mode = "list" }: { mode?: "list" | "dialog" | "pag
     col.accessor("status", { header: t("dealers.fields.status"), cell: (c) => <StatusBadge tone={statusTone[c.getValue()] ?? "neutral"}>{t(`dealers.statuses.${c.getValue()}`)}</StatusBadge> }),
   ];
 
-  const fields: FieldSpec[] = [
-    { name: "business_name", label: t("dealers.fields.name"), type: "text", required: true, span: "full" },
-    ...(isAdmin
-      ? ([
-          { name: "owner_profile_id", label: t("dealers.fields.owner"), type: "select", options: owners.data ?? [], allowNone: t("dealers.noOwner"), hint: t("dealers.ownerHint") },
-          { name: "status", label: t("dealers.fields.status"), type: "select", options: statuses, required: true },
-        ] as FieldSpec[])
-      : []),
-    { name: "contact_name", label: t("dealers.fields.contact"), type: "text", span: "third" },
-    { name: "phone", label: t("dealers.fields.phone"), type: "tel", span: "third" },
-    { name: "email", label: t("dealers.fields.email"), type: "email", span: "third" },
-    { name: "region_id", label: t("dealers.fields.region"), type: "region" },
-    { name: "district_id", label: t("dealers.fields.district"), type: "district", regionField: "region_id" },
-    { name: "address", label: t("dealers.fields.address"), type: "text", span: "full" },
-    { name: "lat", label: t("dealers.fields.lat"), type: "number", span: "third" },
-    { name: "lng", label: t("dealers.fields.lng"), type: "number", span: "third" },
-    { name: "licence_no", label: t("dealers.fields.licence"), type: "text", span: "third" },
-    { name: "delivers", label: t("dealers.fields.deliversLong"), type: "switch", span: "full" },
-    { name: "notes", label: t("dealers.fields.notes"), type: "textarea", rows: 2, span: "full" },
-  ];
+  const form = useDealerForm();
 
   return (
     <>
@@ -135,44 +117,8 @@ export function DealersPage({ mode = "list" }: { mode?: "list" | "dialog" | "pag
           { key: "delivers", label: t("dealers.fields.delivers"), options: [{ value: "yes", label: t("common.yes") }, { value: "no", label: t("common.no") }] },
           ...(isAdmin ? [{ key: "status", label: t("dealers.fields.status"), options: statuses }] : []),
         ]}
-        form={{
-          wide: true,
-          fields,
-          schema: dealerSchema,
-          toValues: (r) => ({
-            business_name: r?.business_name ?? "",
-            owner_profile_id: r?.owner_profile_id ?? "",
-            contact_name: r?.contact_name ?? "",
-            phone: r?.phone ?? "",
-            email: r?.email ?? "",
-            licence_no: r?.licence_no ?? "",
-            region_id: r?.region_id ? String(r.region_id) : "",
-            district_id: r?.district_id ? String(r.district_id) : "",
-            address: r?.address ?? "",
-            lat: str(r?.lat),
-            lng: str(r?.lng),
-            delivers: Boolean(r?.delivers),
-            status: r?.status ?? "active",
-            notes: r?.notes ?? "",
-          }),
-          toRow: (v, r) => ({
-            business_name: txt(v.business_name),
-            ...(isAdmin ? { owner_profile_id: txt(v.owner_profile_id), status: v.status } : { owner_profile_id: r?.owner_profile_id ?? null, status: r?.status ?? "active" }),
-            contact_name: txt(v.contact_name),
-            phone: txt(v.phone),
-            email: txt(v.email),
-            licence_no: txt(v.licence_no),
-            region_id: num(v.region_id),
-            district_id: num(v.district_id),
-            address: txt(v.address),
-            lat: num(v.lat),
-            lng: num(v.lng),
-            delivers: Boolean(v.delivers),
-            notes: txt(v.notes),
-            // Set by the database; present only for the insert type.
-            dealer_code: r?.dealer_code ?? "",
-          }),
-        }}
+        form={form}
+        onRowClick={(r) => r.id && router.push(`/marketplace/dealers/${r.id}`)}
       />
       <NearestDealersDialog open={near} onOpenChange={setNear} />
     </>
@@ -264,4 +210,73 @@ function NearestDealersDialog({ open, onOpenChange }: { open: boolean; onOpenCha
       </DialogContent>
     </Dialog>
   );
+}
+
+/** The dealer form, shared by the list and the dealer page. */
+export function useDealerForm(): CrudForm<DealerRow> {
+  const t = useTranslations() as unknown as Translate;
+  const { permissions } = useSession();
+  const isAdmin = scopeOf(permissions, "agro_dealers", "edit") === "all";
+  const owners = useRoleUsers("agro_dealer", isAdmin);
+  const statuses = DEALER_STATUSES.map((s) => ({ value: s, label: t(`dealers.statuses.${s}`) }));
+
+  const fields: FieldSpec[] = [
+    { name: "business_name", label: t("dealers.fields.name"), type: "text", required: true, span: "full" },
+    ...(isAdmin
+      ? ([
+          { name: "owner_profile_id", label: t("dealers.fields.owner"), type: "select", options: owners.data ?? [], allowNone: t("dealers.noOwner"), hint: t("dealers.ownerHint") },
+          { name: "status", label: t("dealers.fields.status"), type: "select", options: statuses, required: true },
+        ] as FieldSpec[])
+      : []),
+    { name: "contact_name", label: t("dealers.fields.contact"), type: "text", span: "third" },
+    { name: "phone", label: t("dealers.fields.phone"), type: "tel", span: "third" },
+    { name: "email", label: t("dealers.fields.email"), type: "email", span: "third" },
+    { name: "region_id", label: t("dealers.fields.region"), type: "region" },
+    { name: "district_id", label: t("dealers.fields.district"), type: "district", regionField: "region_id" },
+    { name: "address", label: t("dealers.fields.address"), type: "text", span: "full" },
+    { name: "lat", label: t("dealers.fields.lat"), type: "number", span: "third" },
+    { name: "lng", label: t("dealers.fields.lng"), type: "number", span: "third" },
+    { name: "licence_no", label: t("dealers.fields.licence"), type: "text", span: "third" },
+    { name: "delivers", label: t("dealers.fields.deliversLong"), type: "switch", span: "full" },
+    { name: "notes", label: t("dealers.fields.notes"), type: "textarea", rows: 2, span: "full" },
+  ];
+
+  return {
+    wide: true,
+    fields,
+    schema: dealerSchema,
+    toValues: (r) => ({
+      business_name: r?.business_name ?? "",
+      owner_profile_id: r?.owner_profile_id ?? "",
+      contact_name: r?.contact_name ?? "",
+      phone: r?.phone ?? "",
+      email: r?.email ?? "",
+      licence_no: r?.licence_no ?? "",
+      region_id: r?.region_id ? String(r.region_id) : "",
+      district_id: r?.district_id ? String(r.district_id) : "",
+      address: r?.address ?? "",
+      lat: str(r?.lat),
+      lng: str(r?.lng),
+      delivers: Boolean(r?.delivers),
+      status: r?.status ?? "active",
+      notes: r?.notes ?? "",
+    }),
+    toRow: (v, r) => ({
+      business_name: txt(v.business_name),
+      ...(isAdmin ? { owner_profile_id: txt(v.owner_profile_id), status: v.status } : { owner_profile_id: r?.owner_profile_id ?? null, status: r?.status ?? "active" }),
+      contact_name: txt(v.contact_name),
+      phone: txt(v.phone),
+      email: txt(v.email),
+      licence_no: txt(v.licence_no),
+      region_id: num(v.region_id),
+      district_id: num(v.district_id),
+      address: txt(v.address),
+      lat: num(v.lat),
+      lng: num(v.lng),
+      delivers: Boolean(v.delivers),
+      notes: txt(v.notes),
+      // Set by the database; present only for the insert type.
+      dealer_code: r?.dealer_code ?? "",
+    }),
+  };
 }

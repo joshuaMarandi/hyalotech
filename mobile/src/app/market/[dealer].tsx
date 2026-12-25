@@ -84,7 +84,7 @@ export default function DealerScreen() {
                 {[tx(`market.categories.${p.category}`), p.pack_size ? `${p.pack_size} ${p.pack_unit ?? ""}` : null].filter(Boolean).join("  |  ")}
               </T>
               <T weight="semibold">{formatTzs(p.price_tzs)}</T>
-              {!p.in_stock ? <T color={colors.warning}>{t("market.outOfStock")}</T> : null}
+              {!p.in_stock ? <T color={colors.warning}>{t("market.outOfStock")}</T> : p.stock_status === "low_stock" ? <T color={colors.warning}>{t("market.lowStock")}</T> : null}
             </View>
             {p.in_stock ? (
               <Row gap={4}>

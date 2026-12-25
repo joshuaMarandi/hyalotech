@@ -1,7 +1,7 @@
 import { supabase } from "./supabase";
 
 export type NearDealer = { id: string; dealer_code: string; business_name: string; phone: string | null; address: string | null; region_name: string | null; delivers: boolean; distance_km: number | null };
-export type DealerProduct = { id: string; name: string; category: string; pack_size: number | null; pack_unit: string | null; price_tzs: number; in_stock: boolean; description: string | null };
+export type DealerProduct = { id: string; name: string; category: string; pack_size: number | null; pack_unit: string | null; price_tzs: number; in_stock: boolean; stock_status?: string; description: string | null };
 export type MyOrder = {
   id: string;
   order_code: string;
@@ -30,7 +30,7 @@ export async function dealersNear(lat: number | null, lng: number | null): Promi
 export async function dealerProducts(dealerId: string): Promise<DealerProduct[]> {
   const { data, error } = await supabase
     .from("dealer_products_list")
-    .select("id, name, category, pack_size, pack_unit, price_tzs, in_stock, description")
+    .select("*")
     .eq("dealer_id", dealerId)
     .is("deleted_at", null)
     .order("category")

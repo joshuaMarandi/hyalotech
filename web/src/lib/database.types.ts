@@ -398,6 +398,7 @@ export type Database = {
           updated_at: string;
           created_by: string | null;
           deleted_at: string | null;
+          stock_status: string;
         };
         Insert: {
           id?: string;
@@ -415,6 +416,7 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          stock_status?: string;
         };
         Update: {
           id?: string;
@@ -432,6 +434,7 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          stock_status?: string;
         };
         Relationships: [
           { foreignKeyName: "dealer_products_dealer_id_fkey"; columns: ["dealer_id"]; isOneToOne: false; referencedRelation: "agro_dealers"; referencedColumns: ["id"] },
@@ -3615,6 +3618,7 @@ export type Database = {
           updated_at: string | null;
           created_by: string | null;
           deleted_at: string | null;
+          stock_status: string | null;
           dealer_code: string | null;
           dealer_name: string | null;
           region_id: number | null;

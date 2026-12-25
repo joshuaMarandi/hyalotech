@@ -670,6 +670,7 @@ export const PRICE_KINDS = ["fertilizer", "pesticide", "seed", "other"] as const
 export const PACK_UNITS = ["kg", "g", "l", "ml", "pieces"] as const;
 export const PRODUCT_CATEGORIES = ["fertilizer", "seed", "pesticide", "equipment", "animal_feed", "other"] as const;
 export const DEALER_STATUSES = ["pending", "active", "suspended"] as const;
+export const STOCK_STATUSES = ["in_stock", "low_stock", "out_of_stock"] as const;
 export const ORDER_STATUSES = ["placed", "accepted", "prepared", "completed", "rejected", "cancelled"] as const;
 export const ORDER_PAYMENT_METHODS = ["cash", "mobile_money", "bank", "credit"] as const;
 export const ORDER_PAYMENT_STATUSES = ["unpaid", "partial", "paid"] as const;
@@ -721,7 +722,7 @@ export const dealerProductSchema = z
     pack_size: boundedNumber(0.001, 100_000),
     pack_unit: z.string(),
     price_tzs: requiredNumber(0, 1_000_000_000),
-    in_stock: z.boolean(),
+    stock_status: z.enum(STOCK_STATUSES, msg("required")),
     description: text(1000),
   })
   .refine((d) => (d.pack_size === "") === (d.pack_unit === ""), { path: ["pack_unit"], message: msg("required") });

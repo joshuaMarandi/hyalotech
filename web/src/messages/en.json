@@ -1761,7 +1761,12 @@
       "confirm": "Confirm from bag label",
       "assumed": "Assumed values"
     },
-    "confirmHint": "Reports warn when they use a product that is not confirmed."
+    "confirmHint": "Reports warn when they use a product that is not confirmed.",
+    "stock": {
+      "in_stock": "In stock",
+      "low_stock": "Low stock",
+      "out_of_stock": "Out of stock"
+    }
   },
   "recs": {
     "description": "Fertilizer plans from approved soil results, reviewed by an agronomist before farmers see them.",
@@ -2514,7 +2519,12 @@
     "km": "{km} km",
     "delivers": "Delivers",
     "call": "Call {name}",
-    "noneNear": "No shops with a location yet."
+    "noneNear": "No shops with a location yet.",
+    "notFound": "This shop was not found or has been archived.",
+    "sections": {
+      "shop": "Shop details",
+      "products": "Products"
+    }
   },
   "orders": {
     "description": "Orders from farmers to shops.",

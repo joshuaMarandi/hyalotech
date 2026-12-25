@@ -65,6 +65,8 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
   mode = "list",
   newRoute,
   phoneColumns,
+  embedded = false,
+  fixedFilters,
 }: {
   title: string;
   prefix: string;
@@ -95,6 +97,10 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
   newRoute?: boolean;
   /** Column ids kept on phones */
   phoneColumns?: string[];
+  /** Inside a record page: no page title, date filter or "new" route. */
+  embedded?: boolean;
+  /** Filters always applied and not shown, such as the record a list belongs to. */
+  fixedFilters?: Record<string, string>;
 }) {
   // Keys are built from the module prefix at runtime.
   const t = useTranslations() as unknown as Translate;
@@ -103,7 +109,8 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
   const canEdit = useCan(module, "edit");
   const canDelete = useCan(module, "delete") && !noArchive;
   const { state, update, setFilter, reset } = useListState(dataset as never, initial);
-  const query = useList(dataset, state);
+  const effective = fixedFilters ? { ...state, filters: { ...state.filters, ...fixedFilters } } : state;
+  const query = useList(dataset, effective);
   const router = useRouter();
   const pathname = usePathname();
   const listPath = pathname.replace(/\/new$/, "");
@@ -183,7 +190,7 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
 
   const filtered = Boolean(state.q) || Object.values(state.filters).some(Boolean);
   const Icon = icon;
-  const addButton = newRoute ? (
+  const addButton = newRoute && !embedded ? (
     <Button asChild>
       <Link href={`${listPath}/new`}>
         <Plus aria-hidden />
@@ -199,12 +206,14 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
 
   return (
     <>
-      <PageHeader
-        title={title}
-        description={t(`${prefix}.description`)}
-        actions={form && canCreate ? addButton : null}
-      />
-      {dataset.dateKey ? <DateRangeFilter defaultPeriod={dataset.defaultPeriod} /> : null}
+      {embedded ? (
+        form && canCreate ? <div className="flex justify-end">{addButton}</div> : null
+      ) : (
+        <>
+          <PageHeader title={title} description={t(`${prefix}.description`)} actions={form && canCreate ? addButton : null} />
+          {dataset.dateKey ? <DateRangeFilter defaultPeriod={dataset.defaultPeriod} /> : null}
+        </>
+      )}
       {above}
       <DataTable
         columns={allColumns}
@@ -220,7 +229,7 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
         onClearFilters={reset}
         tableId={datasetKey}
         phoneColumns={phoneColumns}
-        toolbar={<ExportMenu dataset={datasetKey} module={module} state={state} />}
+        toolbar={<ExportMenu dataset={datasetKey} module={module} state={effective} />}
         empty={{
           icon: Icon,
           title: filtered ? t("table.noMatches") : t(`${prefix}.emptyTitle`),

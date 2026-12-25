@@ -1761,7 +1761,12 @@
       "confirm": "Thibitisha kutoka lebo ya mfuko",
       "assumed": "Thamani za kukisia"
     },
-    "confirmHint": "Ripoti zinaonya zinapotumia bidhaa ambayo haijathibitishwa."
+    "confirmHint": "Ripoti zinaonya zinapotumia bidhaa ambayo haijathibitishwa.",
+    "stock": {
+      "in_stock": "Ipo",
+      "low_stock": "Inakaribia kuisha",
+      "out_of_stock": "Imeisha"
+    }
   },
   "recs": {
     "description": "Mipango ya mbolea kutoka majibu ya udongo yaliyoidhinishwa, hukaguliwa na mtaalamu wa kilimo kabla ya wakulima kuiona.",
@@ -2514,7 +2519,12 @@
     "km": "km {km}",
     "delivers": "Inaleta",
     "call": "Piga simu {name}",
-    "noneNear": "Bado hakuna maduka yenye mahali."
+    "noneNear": "Bado hakuna maduka yenye mahali.",
+    "notFound": "Duka hili halikupatikana au limehifadhiwa kwenye kumbukumbu.",
+    "sections": {
+      "shop": "Taarifa za duka",
+      "products": "Bidhaa"
+    }
   },
   "orders": {
     "description": "Oda kutoka kwa wakulima kwenda kwa maduka.",

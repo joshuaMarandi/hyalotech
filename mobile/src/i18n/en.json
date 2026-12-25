@@ -672,6 +672,7 @@
     "cancelText": "The shop will see that you cancelled it.",
     "noProducts": "This shop has no products listed.",
     "outOfStock": "Out of stock",
+    "lowStock": "Low stock",
     "less": "One less {name}",
     "more": "One more {name}",
     "placeOrder": "Order for {total}",

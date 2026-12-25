@@ -672,6 +672,7 @@
     "cancelText": "Duka litaona kwamba umeighairi.",
     "noProducts": "Duka hili halina bidhaa zilizoorodheshwa.",
     "outOfStock": "Imeisha",
+    "lowStock": "Inakaribia kuisha",
     "less": "Punguza {name} moja",
     "more": "Ongeza {name} moja",
     "placeOrder": "Agiza kwa {total}",

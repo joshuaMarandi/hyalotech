@@ -1,12 +1,12 @@
-import { Leaf } from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-/** Logo mark and name. Placeholder mark until the client supplies the logo. */
+/** Company logo mark and name. */
 export function BrandMark({ name, inverted = false, className }: { name: string; inverted?: boolean; className?: string }) {
   return (
     <span className={cn("flex items-center gap-2 text-lg font-semibold tracking-tight", inverted ? "text-primary-foreground" : "text-primary", className)}>
-      <span className="flex size-9 items-center justify-center rounded-lg bg-brand-accent text-brand-accent-foreground">
-        <Leaf className="size-5" aria-hidden />
+      <span className="flex size-9 items-center justify-center rounded-lg bg-white p-1 shadow-xs">
+        <Image src="/brand/logo-mark.png" alt="" width={32} height={32} className="size-7 object-contain" />
       </span>
       {name}
     </span>

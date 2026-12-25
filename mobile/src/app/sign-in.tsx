@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from "react-native";
+import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -29,6 +29,9 @@ export default function SignIn() {
       <KeyboardAvoidingView behavior="height" style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={st.content} keyboardShouldPersistTaps="handled">
           <View style={st.brand}>
+            <View style={st.logoTile}>
+              <Image source={require("../../assets/splash-icon.png")} style={st.logo} accessibilityIgnoresInvertColors />
+            </View>
             <T variant="heading" color={colors.primaryForeground}>
               Hyalotech
             </T>
@@ -89,6 +92,8 @@ export default function SignIn() {
 const st = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "transparent" },
   content: { flexGrow: 1, justifyContent: "center", padding: 16, gap: 16 },
+  logoTile: { width: 52, height: 52, borderRadius: 12, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  logo: { width: 44, height: 44 },
   brand: { backgroundColor: colors.header, borderRadius: 16, borderWidth: 1, borderColor: colors.glassBorder, padding: 20, gap: 4 },
   card: { backgroundColor: colors.card, borderRadius: 8, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 16 },
 });

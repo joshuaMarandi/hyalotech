@@ -4702,6 +4702,7 @@ export type Database = {
       ensure_expense_item: { Args: { p_subcategory: string | null; p_name: string | null }; Returns: string };
       expense_legacy_category: { Args: { p_category: string | null; p_subcategory: string | null }; Returns: string };
       farmer_insert_allowed: { Args: { p_region_id: number | null; p_profile_id: string | null }; Returns: boolean };
+      finance_pnl_report: { Args: { p_from?: string | null; p_to?: string | null; p_farmer?: string | null; p_farm?: string | null; p_crop?: string | null; p_season?: string | null; p_region?: number | null }; Returns: Json };
       geojson_area_ha: { Args: { p_geom: Json | null }; Returns: number };
       harvest_allocated_kg: { Args: { p_harvest: string | null }; Returns: number };
       harvest_batches_available: { Args: { p_farmer: string | null; p_crop?: string | null; p_except_sale?: string | null }; Returns: { id: string | null; harvested_on: string | null; farm_id: string | null; farm_code: string | null; plot_name: string | null; crop: string | null; variety: string | null; grade: string | null; unit: string | null; weight_per_unit_kg: number | null; quantity_kg: number | null; remaining_kg: number | null }[] };

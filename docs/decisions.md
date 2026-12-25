@@ -436,3 +436,7 @@ cards are solid, and only the top bar keeps a light frosted blur. The colours
 dark mode the primary is lifted to #3B82F6 so buttons and links keep enough
 contrast on the navy page. Type is DM Sans with Geist Mono for codes and
 figures. The Android app keeps D-051 until its own pass in this change request.
+
+## D-053 Profit and loss is calculated in one database function (Part 5)
+
+`finance_pnl_report` works out every figure from sales, expenses and loan repayments, so the page, the Excel file and the printed page always agree and nothing is typed in. Revenue is the value of sales (paid or not); money received and still owed are shown beside it. Loan principal is left out; the interest share of each repayment (amount x interest / total due) is an expense in the month it was paid. Expenses recorded for the whole farm stay on their own "Whole farm" line by crop and plot instead of being split. Unsold stock is reported in kg, never as revenue. The default range is this year.

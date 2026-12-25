@@ -3,30 +3,11 @@ import ExcelJS from "exceljs";
 import { getLocale, getTranslations } from "next-intl/server";
 import { apiError, requireApiPermission } from "@/lib/api/context";
 import { fileResponse } from "@/lib/api/spreadsheet";
+import { sheet } from "@/lib/api/workbook";
 import { loadSoilReport } from "@/lib/soil/report-data";
 import { roundUp } from "@/lib/soil/programme";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const PRIMARY = "FF0C1D4E";
-
-type Cell = string | number | null;
-
-/** Neutralises spreadsheet formula injection in text cells. */
-const safe = (v: Cell): Cell => (typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
-
-function sheet(wb: ExcelJS.Workbook, name: string, headers: string[], rows: Cell[][]) {
-  const ws = wb.addWorksheet(name.slice(0, 31), { views: [{ state: "frozen", ySplit: 1 }] });
-  ws.addRow(headers);
-  for (const r of rows) ws.addRow(r.map(safe));
-  const head = ws.getRow(1);
-  head.font = { bold: true, color: { argb: "FFFFFFFF" } };
-  head.fill = { type: "pattern", pattern: "solid", fgColor: { argb: PRIMARY } };
-  headers.forEach((h, i) => {
-    const longest = Math.max(h.length, ...rows.map((r) => String(r[i] ?? "").length));
-    ws.getColumn(i + 1).width = Math.min(60, Math.max(10, longest + 2));
-  });
-  return ws;
-}
 
 /** GET /api/v1/soil-reports/:id/xlsx: the soil report as an Excel workbook, one sheet per section. */
 export async function GET(request: NextRequest, { params }: RouteContext<"/api/v1/soil-reports/[id]/xlsx">) {

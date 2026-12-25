@@ -205,30 +205,48 @@ docker compose up -d
 
 ## 8. Database migrations
 
-Apply new migrations and seeds before deploying web code that needs them. You
-can run the migration tool from the web VPS through an SSH tunnel, which keeps
-the database port closed to the internet.
+`deploy.sh` applies new migrations on every deploy, before it builds the site.
+Only files not yet recorded in the `public.schema_migrations` table run, each in
+its own transaction, in file order. If one fails, nothing from it is kept, the
+deploy stops and the site keeps running the old release.
 
-Terminal 1, the tunnel. Replace `<db-port>` with the Postgres port on the
-Supabase VPS:
+**Database address (once).** The deploy script reads it from its own file, which
+the website never loads:
+
+```bash
+sudo cp /opt/hyalotech/src/deploy/db.env.example /etc/hyalotech/db.env
+sudo nano /etc/hyalotech/db.env
+sudo chown root:hyalotech /etc/hyalotech/db.env
+sudo chmod 640 /etc/hyalotech/db.env
+```
+
+Set `DATABASE_URL` as the template explains. If the database is on another
+server, keep its port closed and open an SSH tunnel in a second terminal while
+you deploy:
 
 ```bash
 ssh -N -L 15432:127.0.0.1:<db-port> <user>@<supabase-vps-ip>
 ```
 
-Terminal 2, as the `hyalotech` user:
+**Migrations that were run by hand (once).** If earlier migrations were pasted
+into the Supabase SQL editor, the table has no record of them and the deploy
+stops with a message. Record the last file you ran by hand, then deploy again:
 
 ```bash
-cd /opt/hyalotech/src/supabase
-npm ci
-read -rs -p "DB password: " PGPW; echo
-DATABASE_URL="postgresql://postgres:${PGPW}@127.0.0.1:15432/postgres" npm run migrate
-DATABASE_URL="postgresql://postgres:${PGPW}@127.0.0.1:15432/postgres" npm run seed
-unset PGPW
+sudo -iu hyalotech bash -c 'set -a; . /etc/hyalotech/db.env; set +a; cd /opt/hyalotech/src/supabase && npm ci --omit=dev && npm run migrate -- --baseline 0024_reports.sql'
 ```
 
-`read -s` keeps the password out of the screen and the shell history. Never run
-`npm run seed -- --demo` on production.
+This only writes the record; it runs nothing. To see what is applied and what is
+waiting, use `npm run migrate -- --status` the same way.
+
+**Seeds** (reference data, safe to repeat) are not run by the deploy. Run them
+after a migration adds new reference data:
+
+```bash
+sudo -iu hyalotech bash -c 'set -a; . /etc/hyalotech/db.env; set +a; cd /opt/hyalotech/src/supabase && npm run seed'
+```
+
+Never run `npm run seed -- --demo` on production.
 
 **First Super Admin.** Run this once, from the web VPS:
 
@@ -404,20 +422,7 @@ phones, which sync again.
 
 ## 14. Releases with new migrations
 
-Apply the database migrations before deploying web code that uses them (step 8).
-The Phase 5 to 7 release needs `0017` to `0024`, in order:
+New migrations need no separate step: `deploy.sh` applies them (section 8). The
+list of what each file adds is in the file's own header comment. After a release
+that changes the sync format (the Android app's data), build a new APK.
 
-| Migration | Adds |
-|---|---|
-| `0017_live_walks.sql` | Live boundary walks (off by default) |
-| `0018_farm_activities.sql` | Farm activity log with photos |
-| `0019_irrigation.sql` | Irrigation schedules and the service provider's runs |
-| `0020_finance.sql` | Expenses, harvests, sales, loans, profit and loss |
-| `0021_prices_marketplace.sql` | Price references, agro-dealers, products, orders |
-| `0022_financial_providers.sql` | Financial institutions and consent links |
-| `0023_knowledge.sql` | Trainings, learning centre, support tickets, news |
-| `0024_reports.sql` | Saved reports and the reports page figures |
-
-`npm run migrate` applies only those not yet applied, so running it again is
-safe. Then build a new Android APK, because the app's sync now carries farm
-records, news and learning resources.

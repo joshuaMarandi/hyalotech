@@ -9,7 +9,9 @@
     "seed": "node scripts/db.mjs seed"
   },
   "devDependencies": {
-    "embedded-postgres": "^17.12.0-beta.19",
+    "embedded-postgres": "^17.12.0-beta.19"
+  },
+  "dependencies": {
     "pg": "^8.23.1"
   }
 }

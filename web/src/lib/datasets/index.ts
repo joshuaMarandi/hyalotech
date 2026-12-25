@@ -7,6 +7,7 @@ import {
   productsDataset,
   recommendationsDataset,
   samplesDataset,
+  soilReportsDataset,
   scansDataset,
 } from "./soil";
 import { activitiesDataset, irrigationDataset } from "./farm-management";
@@ -337,6 +338,7 @@ export const exportableDatasets = {
   "survey-assignments": assignmentsDataset,
   "survey-responses": responsesDataset,
   "soil-samples": samplesDataset,
+  "soil-reports": soilReportsDataset,
   recommendations: recommendationsDataset,
   "pest-scans": scansDataset,
   "crop-requirements": cropRequirementsDataset,

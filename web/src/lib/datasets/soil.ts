@@ -5,6 +5,7 @@ export type SampleListRow = Tables<"soil_samples_list">;
 export type RecommendationListRow = Tables<"recommendations_list">;
 export type ScanListRow = Tables<"pest_scans_list">;
 export type CropRequirementRow = Tables<"crop_requirements_list">;
+export type SoilReportListRow = Tables<"soil_reports_list">;
 export type FertilizerProductRow = Tables<"fertilizer_products">;
 export type PestLibraryRow = Tables<"pest_library">;
 export type PesticideRow = Tables<"pesticides"> & { pesticide_targets: { library_id: string }[] };
@@ -151,6 +152,34 @@ export const scansDataset: DatasetDef<ScanListRow> = {
     { header: "scans.fields.status", value: (r) => r.status },
     { header: "scans.fields.reviewedBy", value: (r) => r.reviewed_by_name },
     { header: "scans.fields.reviewNote", value: (r) => r.review_note },
+  ],
+};
+
+export const soilReportsDataset: DatasetDef<SoilReportListRow> = {
+  module: "soil_reports",
+  table: "soil_reports_list",
+  dateKey: "reported_on",
+  select: "*",
+  search: ["report_code", "sample_code", "farmer_name", "farmer_code", "farm_code", "field_name"],
+  filters: {
+    status: (q, v) => q.eq("status", v),
+    region: (q, v) => q.eq("region_id", Number(v)),
+    crop: (q, v) => q.eq("crop", v),
+  },
+  softDelete: true,
+  sortable: { report_code: "report_code", reported_on: "reported_on", farmer_name: "farmer_name", status: "status", created_at: "created_at" },
+  defaultSort: { id: "created_at", desc: true },
+  exportName: "soil-reports",
+  exportColumns: [
+    { header: "soilReport.fields.code", value: (r) => r.report_code },
+    { header: "soilReport.fields.sampleId", value: (r) => r.sample_code },
+    { header: "soilReport.fields.farmer", value: (r) => r.farmer_name },
+    { header: "soil.fields.farm", value: (r) => r.farm_code },
+    { header: "soilReport.fields.fieldName", value: (r) => r.field_name },
+    { header: "soilReport.fields.acres", value: (r) => r.acres },
+    { header: "soilReport.fields.programme", value: (r) => r.programme_name },
+    { header: "soilReport.fields.reported", value: (r) => r.reported_on },
+    { header: "soilReport.fields.status", value: (r) => r.status },
   ],
 };
 

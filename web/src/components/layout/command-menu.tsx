@@ -44,12 +44,12 @@ export function CommandMenu() {
     <>
       <Button
         variant="outline"
-        className="h-8 w-full justify-start gap-2 bg-card px-2.5 text-muted-foreground sm:w-64"
+        className="h-8 w-auto justify-start gap-2 bg-card px-2.5 text-muted-foreground lg:w-52"
         onClick={() => setOpen(true)}
       >
         <Search aria-hidden />
-        <span className="flex-1 text-left">{t("topbar.searchPlaceholder")}</span>
-        <Kbd className="hidden sm:inline-flex">{t("topbar.searchShortcut")}</Kbd>
+        <span className="hidden flex-1 text-left lg:inline">{t("topbar.searchPlaceholder")}</span>
+        <Kbd className="hidden lg:inline-flex">{t("topbar.searchShortcut")}</Kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen} title={t("common.search")} description={t("topbar.commandPlaceholder")}>
         <CommandInput placeholder={t("topbar.commandPlaceholder")} />

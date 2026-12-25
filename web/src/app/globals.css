@@ -7,8 +7,21 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-figure: var(--figure);
+  --color-success-bg: var(--success-bg);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-info-bg: var(--info-bg);
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.625rem;
   --font-sans: var(--font-sans);
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -61,21 +74,21 @@
 
 /*
   Hyalotech design tokens. Canonical source: shared/design-tokens.json.
-  Glass style (D-051): translucent panels with a soft blur over a deep navy
-  (dark, the default) or pale blue (light) page with faint brand glows.
-  Gradients and blur live only in this file; components use the tokens.
+  Clean style (client change requests, Part 0): solid cards on a plain page,
+  the dark navy sidebar, and a translucent top bar. No gradients or glows.
+  Colours are the brand's: primary #0C1D4E, secondary #1D4ED8.
   shadcn "accent" is the subtle hover surface used by menus; the solid
   brand blue is --brand-accent (links, active states) and drives --ring.
 */
 :root,
 .light {
-  --radius: 0.75rem;
+  --radius: 0.625rem;
 
-  --background: #eef3fb;
+  --background: #f4f6fb;
   --foreground: #0f172a;
-  --card: rgb(255 255 255 / 0.72);
+  --card: #ffffff;
   --card-foreground: #0f172a;
-  --popover: rgb(255 255 255 / 0.92);
+  --popover: #ffffff;
   --popover-foreground: #0f172a;
 
   --primary: #0c1d4e;
@@ -84,23 +97,28 @@
   --secondary-foreground: #ffffff;
   --brand-accent: #1d4ed8;
   --brand-accent-foreground: #ffffff;
-  --accent: rgb(29 78 216 / 0.08);
+  --accent: #eef2fb;
   --accent-foreground: #0c1d4e;
-  --muted: rgb(15 23 42 / 0.05);
-  --muted-foreground: #5b6b86;
+  --muted: #f1f4f9;
+  --muted-foreground: #55637d;
   --figure: #0c1d4e;
 
   --success: #16a34a;
   --success-foreground: #ffffff;
+  --success-bg: #ecfdf3;
   --warning: #d97706;
   --warning-foreground: #ffffff;
+  --warning-bg: #fffbeb;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --info: #0ea5e9;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --info: #0284c7;
   --info-foreground: #ffffff;
+  --info-bg: #f0f9ff;
 
-  --border: rgb(15 23 42 / 0.09);
-  --input: rgb(15 23 42 / 0.14);
+  --border: #e3e8f0;
+  --input: #d5dce7;
   --ring: #1d4ed8;
 
   --chart-1: #1d4ed8;
@@ -110,7 +128,7 @@
   --chart-5: #0ea5e9;
   --chart-6: #dc2626;
 
-  --sidebar: rgb(12 29 78 / 0.94);
+  --sidebar: #0c1d4e;
   --sidebar-foreground: #ffffff;
   --sidebar-primary: #1d4ed8;
   --sidebar-primary-foreground: #ffffff;
@@ -120,44 +138,46 @@
   --sidebar-ring: #93b4f5;
   --sidebar-muted-foreground: #a9b6d6;
 
-  --glass-highlight: rgb(255 255 255 / 0.7);
-  --glass-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
-  --page-glow-1: rgb(59 130 246 / 0.16);
-  --page-glow-2: rgb(99 102 241 / 0.12);
-  --page-glow-3: rgb(14 165 233 / 0.1);
+  --topbar: rgb(255 255 255 / 0.8);
 }
 
 .dark {
-  --background: #050a18;
+  --background: #0a1022;
   --foreground: #e7ecf7;
-  --card: rgb(255 255 255 / 0.045);
+  --card: #111a32;
   --card-foreground: #e7ecf7;
-  --popover: rgb(12 19 40 / 0.88);
+  --popover: #131d38;
   --popover-foreground: #e7ecf7;
 
+  /* #0C1D4E is too dark to read on the dark page, so primary is lifted to the secondary blue's lighter shade. */
   --primary: #3b82f6;
   --primary-foreground: #ffffff;
-  --secondary: #2563eb;
+  --secondary: #1d4ed8;
   --secondary-foreground: #ffffff;
   --brand-accent: #60a5fa;
-  --brand-accent-foreground: #050a18;
-  --accent: rgb(255 255 255 / 0.07);
+  --brand-accent-foreground: #0a1022;
+  --accent: #1a2546;
   --accent-foreground: #ffffff;
-  --muted: rgb(255 255 255 / 0.06);
-  --muted-foreground: #94a3c4;
+  --muted: #16203c;
+  --muted-foreground: #9aa8c7;
   --figure: #ffffff;
 
   --success: #22c55e;
   --success-foreground: #04120a;
+  --success-bg: rgb(34 197 94 / 0.12);
   --warning: #f59e0b;
   --warning-foreground: #1a1002;
+  --warning-bg: rgb(245 158 11 / 0.12);
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
+  --danger: #f87171;
+  --danger-bg: rgb(239 68 68 / 0.12);
   --info: #38bdf8;
   --info-foreground: #031420;
+  --info-bg: rgb(56 189 248 / 0.12);
 
-  --border: rgb(255 255 255 / 0.09);
-  --input: rgb(255 255 255 / 0.14);
+  --border: #223056;
+  --input: #2a3a66;
   --ring: #60a5fa;
 
   --chart-1: #3b82f6;
@@ -167,9 +187,9 @@
   --chart-5: #38bdf8;
   --chart-6: #ef4444;
 
-  --sidebar: rgb(5 10 24 / 0.6);
+  --sidebar: #070d1f;
   --sidebar-foreground: #e7ecf7;
-  --sidebar-primary: #2563eb;
+  --sidebar-primary: #1d4ed8;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgb(255 255 255 / 0.06);
   --sidebar-accent-foreground: #ffffff;
@@ -177,11 +197,7 @@
   --sidebar-ring: #60a5fa;
   --sidebar-muted-foreground: #8091b5;
 
-  --glass-highlight: rgb(255 255 255 / 0.07);
-  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
-  --page-glow-1: rgb(37 99 235 / 0.28);
-  --page-glow-2: rgb(79 70 229 / 0.18);
-  --page-glow-3: rgb(14 165 233 / 0.1);
+  --topbar: rgb(17 26 50 / 0.8);
 }
 
 @layer base {
@@ -189,55 +205,32 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground text-sm;
   }
   html {
     @apply font-sans;
   }
 }
 
-/* The page behind the glass: the base colour with three soft brand glows. */
-.app-backdrop {
-  background-color: var(--background);
-  background-image:
-    radial-gradient(60rem 40rem at 0% 0%, var(--page-glow-1), transparent 60%),
-    radial-gradient(50rem 36rem at 100% 100%, var(--page-glow-2), transparent 60%),
-    radial-gradient(40rem 30rem at 70% 10%, var(--page-glow-3), transparent 65%);
-  background-attachment: fixed;
+@layer components {
+  /* The top bar is the one translucent surface. */
+  .glass-bar {
+    background-color: var(--topbar);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  [data-slot="card"] {
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  }
 }
 
-/* Frosted panels: cards, dialogs, sheets, menus, the sidebar and the top bar. */
-@layer components {
-  .glass,
-  .glass-bar,
-  [data-slot="card"],
-  [data-slot="dialog-content"],
-  [data-slot="alert-dialog-content"],
-  [data-slot="sheet-content"],
-  [data-slot="popover-content"],
-  [data-slot="hover-card-content"],
-  [data-slot="dropdown-menu-content"],
-  [data-slot="dropdown-menu-sub-content"],
-  [data-slot="select-content"],
-  [data-slot="sidebar-inner"] {
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    backdrop-filter: blur(18px) saturate(150%);
-  }
-  .glass,
-  [data-slot="card"] {
-    background-color: var(--card);
-    box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
-  }
-  [data-slot="dialog-overlay"],
-  [data-slot="alert-dialog-overlay"],
-  [data-slot="sheet-overlay"] {
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
-  }
-  /* Glow behind a highlighted figure tile. */
-  .glass-glow {
-    background-image: radial-gradient(28rem 14rem at 0% 0%, var(--page-glow-1), transparent 70%);
-  }
+/* Print: A4, no app chrome. */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  [data-slot="sidebar"], [data-slot="sidebar-gap"], header.app-topbar, .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+  main { padding: 0 !important; }
+  [data-slot="card"] { box-shadow: none; break-inside: avoid; }
 }
 
 /* Landing page: the still farm picture while the 3D farm loads. A slow drift,
@@ -248,9 +241,8 @@
     animation: farm-drift 9s ease-in-out infinite alternate;
   }
   .farm-sheen {
-    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.18) 50%, transparent 65%);
-    background-size: 250% 100%;
-    animation: farm-sheen 2.2s linear infinite;
+    background-color: rgb(255 255 255 / 0.12);
+    animation: farm-sheen 1.6s ease-in-out infinite alternate;
   }
 }
 @keyframes farm-drift {
@@ -258,6 +250,7 @@
   to { transform: scale(1.06); }
 }
 @keyframes farm-sheen {
-  from { background-position: 150% 0; }
-  to { background-position: -100% 0; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
+

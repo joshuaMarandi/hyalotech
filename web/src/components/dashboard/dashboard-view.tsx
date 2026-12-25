@@ -107,7 +107,7 @@ export async function DashboardView({
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">{regionWide ? t("description") : t("descriptionScoped")}</p>
         </div>
-        <span className="glass inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs text-muted-foreground">
+        <span className="inline-flex bg-card items-center gap-2 rounded-full border px-3 py-1.5 text-xs text-muted-foreground">
           <CalendarDays className="size-3.5" aria-hidden />
           {format.dateTime(new Date(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
         </span>
@@ -117,7 +117,7 @@ export async function DashboardView({
       {show.farmers || glance.length > 0 ? (
         <div className="grid gap-4 lg:grid-cols-12">
           {show.farmers ? (
-            <Card className={cn("glass-glow", glance.length > 0 ? "lg:col-span-4" : "lg:col-span-12")}>
+            <Card className={cn(glance.length > 0 ? "lg:col-span-4" : "lg:col-span-12")}>
               <CardHeader>
                 <CardDescription>{t("hero.title")}</CardDescription>
                 <CardAction>

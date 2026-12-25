@@ -13,6 +13,18 @@ export type SessionUser = {
   regionName: string | null;
   avatarUrl: string | null;
   permissions: PermissionMap;
+  /** Shell counts: sidebar badges, unread notifications, idle sign-out minutes. */
+  counts: ShellCounts;
+};
+
+export type ShellCounts = {
+  idle_minutes: number;
+  unread_notifications: number;
+  results_to_approve?: number;
+  recommendations_to_review?: number;
+  responses_to_review?: number;
+  scans_to_review?: number;
+  demo_plots_to_review?: number;
 };
 
 /**
@@ -24,13 +36,15 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return null;
 
-  const [{ data: profile }, { data: perms }] = await Promise.all([
+  const [{ data: profile }, { data: perms }, { data: counts }] = await Promise.all([
     supabase
       .from("profiles")
       .select("*, role:roles(key, name), region:regions(name)")
       .eq("id", auth.user.id)
       .maybeSingle(),
     supabase.rpc("my_permissions"),
+    // Older databases without migration 0025 answer with an error: no counts then.
+    supabase.rpc("shell_summary"),
   ]);
 
   if (!profile || !profile.role || !profile.is_active || profile.deleted_at) return null;
@@ -51,6 +65,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     regionName: region?.name ?? null,
     avatarUrl,
     permissions: toPermissionMap(perms ?? []),
+    counts: { idle_minutes: 0, unread_notifications: 0, ...((counts as Partial<ShellCounts> | null) ?? {}) },
   };
 });
 

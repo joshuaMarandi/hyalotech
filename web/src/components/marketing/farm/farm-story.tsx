@@ -236,7 +236,7 @@ function LoadRing({ share, done }: { share: number; done: boolean }) {
         done ? "opacity-0" : "opacity-100",
       )}
     >
-      <div className="glass flex size-16 items-center justify-center rounded-full border border-white/40">
+      <div className="flex size-16 bg-card/80 items-center justify-center rounded-full border border-white/40">
         <svg viewBox="0 0 56 56" className="size-14 -rotate-90">
           <circle cx="28" cy="28" r={r} fill="none" strokeWidth="4" className="stroke-white/30" />
           <circle

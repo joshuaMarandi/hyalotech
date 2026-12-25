@@ -47,8 +47,14 @@ export type NavItem = {
   module: string;
   /** Build phase that delivers the screen (docs/SRS.md). */
   phase: number;
+  /** Shell count shown as a warning badge (records waiting for this user). */
+  badge?: BadgeKey;
+  /** Offered in the top bar's quick create when the role may create; opens `${href}/new`. */
+  create?: boolean;
   children?: Omit<NavItem, "icon" | "children">[];
 };
+
+export type BadgeKey = "results_to_approve" | "recommendations_to_review" | "responses_to_review" | "scans_to_review" | "demo_plots_to_review";
 
 export type NavGroup = { title: GroupKey; items: NavItem[] };
 
@@ -60,8 +66,8 @@ export const navigation: NavGroup[] = [
   {
     title: "peopleLand",
     items: [
-      { title: "farmers", href: "/farmers", icon: Users, module: "farmers", phase: 2 },
-      { title: "farms", href: "/farms", icon: Tractor, module: "farms", phase: 2 },
+      { title: "farmers", href: "/farmers", icon: Users, module: "farmers", phase: 2, create: true },
+      { title: "farms", href: "/farms", icon: Tractor, module: "farms", phase: 2, create: true },
       { title: "farmMap", href: "/farm-map", icon: Map, module: "farm_map", phase: 2 },
     ],
   },
@@ -77,7 +83,7 @@ export const navigation: NavGroup[] = [
         children: [
           { title: "surveyBuilder", href: "/surveys", module: "surveys", phase: 3 },
           { title: "surveyAssignments", href: "/surveys/assignments", module: "survey_assignments", phase: 3 },
-          { title: "surveyResponses", href: "/surveys/responses", module: "survey_responses", phase: 3 },
+          { title: "surveyResponses", href: "/surveys/responses", module: "survey_responses", phase: 3, badge: "responses_to_review" },
         ],
       },
     ],
@@ -85,17 +91,17 @@ export const navigation: NavGroup[] = [
   {
     title: "soilLab",
     items: [
-      { title: "soilSamples", href: "/soil/samples", icon: TestTube, module: "soil_samples", phase: 4 },
-      { title: "labResults", href: "/soil/results", icon: FlaskConical, module: "soil_results", phase: 4 },
+      { title: "soilSamples", href: "/soil/samples", icon: TestTube, module: "soil_samples", phase: 4, create: true },
+      { title: "labResults", href: "/soil/results", icon: FlaskConical, module: "soil_results", phase: 4, badge: "results_to_approve" },
       { title: "soilReports", href: "/soil/reports", icon: FileText, module: "soil_reports", phase: 4 },
       { title: "cropRequirements", href: "/soil/crop-requirements", icon: Sprout, module: "crop_requirements", phase: 4 },
-      { title: "recommendations", href: "/recommendations", icon: ShieldCheck, module: "recommendations", phase: 4 },
+      { title: "recommendations", href: "/recommendations", icon: ShieldCheck, module: "recommendations", phase: 4, badge: "recommendations_to_review" },
     ],
   },
   {
     title: "cropProtection",
     items: [
-      { title: "pestScans", href: "/crop-protection/scans", icon: Bug, module: "pest_scans", phase: 4 },
+      { title: "pestScans", href: "/crop-protection/scans", icon: Bug, module: "pest_scans", phase: 4, badge: "scans_to_review" },
       { title: "pestLibrary", href: "/crop-protection/library", icon: BookOpen, module: "pest_library", phase: 4 },
       { title: "pesticides", href: "/crop-protection/pesticides", icon: SprayCan, module: "pesticides", phase: 4 },
     ],
@@ -103,7 +109,7 @@ export const navigation: NavGroup[] = [
   {
     title: "farmManagement",
     items: [
-      { title: "activities", href: "/farm-management/activities", icon: Activity, module: "farm_activities", phase: 5 },
+      { title: "activities", href: "/farm-management/activities", icon: Activity, module: "farm_activities", phase: 5, create: true },
       { title: "irrigation", href: "/farm-management/irrigation", icon: Droplets, module: "irrigation", phase: 5 },
       {
         title: "finance",
@@ -112,8 +118,8 @@ export const navigation: NavGroup[] = [
         module: "finance",
         phase: 5,
         children: [
-          { title: "expenses", href: "/farm-management/finance/expenses", module: "expenses", phase: 5 },
-          { title: "harvests", href: "/farm-management/finance/harvests", module: "harvests", phase: 5 },
+          { title: "expenses", href: "/farm-management/finance/expenses", module: "expenses", phase: 5, create: true },
+          { title: "harvests", href: "/farm-management/finance/harvests", module: "harvests", phase: 5, create: true },
           { title: "loans", href: "/farm-management/finance/loans", module: "loans", phase: 5 },
         ],
       },
@@ -170,14 +176,14 @@ export function visibleNavigation(perms: PermissionMap): NavGroup[] {
     .filter((group) => group.items.length > 0);
 }
 
-type FlatNav = { title: NavKey; href: string; phase: number; group: GroupKey; parent?: NavKey };
+type FlatNav = { title: NavKey; href: string; phase: number; group: GroupKey; parent?: NavKey; module: string; create?: boolean };
 
 /** Every navigable page, flattened, for breadcrumbs, the command palette and placeholders. */
 export function flatNavigation(groups: NavGroup[] = navigation): FlatNav[] {
   return groups.flatMap((g) =>
     g.items.flatMap((item) => [
-      { title: item.title, href: item.href, phase: item.phase, group: g.title },
-      ...(item.children ?? []).map((c) => ({ title: c.title, href: c.href, phase: c.phase, group: g.title, parent: item.title })),
+      { title: item.title, href: item.href, phase: item.phase, group: g.title, module: item.module, create: item.create },
+      ...(item.children ?? []).map((c) => ({ title: c.title, href: c.href, phase: c.phase, group: g.title, parent: item.title, module: c.module, create: c.create })),
     ]),
   );
 }
@@ -201,4 +207,9 @@ export function permissionModules(): ModuleEntry[] {
         out.push({ module: entry.module, title: entry.title, group: g.title });
       }
   return out;
+}
+
+/** Modules the role may create, for the top bar's quick create. */
+export function creatableNavigation(perms: PermissionMap): FlatNav[] {
+  return flatNavigation().filter((n) => n.create && can(perms, n.module, "create"));
 }

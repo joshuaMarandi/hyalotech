@@ -29,5 +29,5 @@ export function Providers({ theme, children }: { theme: ThemeMode; children: Rea
 
 function ThemedToaster() {
   const { theme } = useTheme();
-  return <Toaster theme={theme} position="top-right" richColors={false} closeButton />;
+  return <Toaster theme={theme} position="top-center" richColors={false} closeButton expand visibleToasts={4} />;
 }

@@ -118,7 +118,15 @@
     "profile": "Profile",
     "signOut": "Sign out",
     "lightMode": "Light mode",
-    "darkMode": "Dark mode"
+    "darkMode": "Dark mode",
+    "quickCreate": "New",
+    "idleTitle": "You will be signed out soon because there has been no activity",
+    "idleIn": "Sign-out in {time}",
+    "notificationsUnread": "Notifications, {count} unread",
+    "markAllRead": "Mark all as read",
+    "loading": "Loading...",
+    "viewAll": "View all",
+    "offline": "You are offline. Changes cannot be saved until the connection is back."
   },
   "language": {
     "en": "English",

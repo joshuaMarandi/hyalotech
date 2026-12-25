@@ -14,7 +14,8 @@ import {
 } from "@/components/ui/breadcrumb";
 import { findNav } from "@/lib/navigation";
 
-export function Breadcrumbs() {
+/** Small trail above the page title: group, parent, page, then the open record. */
+export function Breadcrumbs({ record }: { record?: string }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
 
@@ -29,10 +30,12 @@ export function Breadcrumbs() {
       crumbs.push({ label: t(nav.title), href: nav.href });
     }
   }
+  if (record) crumbs.push({ label: record });
+  if (crumbs.length < 2) return null;
 
   return (
-    <Breadcrumb>
-      <BreadcrumbList>
+    <Breadcrumb className="hidden sm:block">
+      <BreadcrumbList className="text-xs leading-tight sm:gap-1">
         {crumbs.map((c, i) => {
           const last = i === crumbs.length - 1;
           return (

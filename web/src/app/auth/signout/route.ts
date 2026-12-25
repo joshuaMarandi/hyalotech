@@ -7,6 +7,6 @@ export async function GET(request: NextRequest) {
   await supabase.auth.signOut();
   const reason = request.nextUrl.searchParams.get("reason");
   const url = new URL("/login", request.url);
-  if (reason === "inactive") url.searchParams.set("reason", "inactive");
+  if (reason === "inactive" || reason === "idle") url.searchParams.set("reason", reason);
   return NextResponse.redirect(url);
 }

@@ -1528,6 +1528,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      notifications: {
+        Row: {
+          id: string;
+          user_id: string;
+          kind: string;
+          title: string;
+          body: string | null;
+          href: string | null;
+          read_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          kind: string;
+          title: string;
+          body?: string | null;
+          href?: string | null;
+          read_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          kind?: string;
+          title?: string;
+          body?: string | null;
+          href?: string | null;
+          read_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       officer_assignments: {
         Row: {
           id: string;
@@ -3884,9 +3917,11 @@ export type Database = {
       live_walk_push: { Args: { p_id: string | null; p_points: Json | null; p_lat?: number | null; p_lng?: number | null; p_accuracy?: number | null; p_status?: string | null; p_farmer_id?: string | null }; Returns: boolean };
       live_walks_enabled: { Args: Record<PropertyKey, never>; Returns: boolean };
       maintenance_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      mark_notifications_read: { Args: { p_ids?: string[] | null }; Returns: number };
       move_sample: { Args: { p_sample_id: string | null; p_to: string | null; p_note?: string | null; p_lab_id?: number | null }; Returns: Database["public"]["Tables"]["soil_samples"]["Row"] };
       my_permissions: { Args: Record<PropertyKey, never>; Returns: { module: string | null; submodule: string | null; action: string | null; scope: string | null }[] };
       my_sessions: { Args: Record<PropertyKey, never>; Returns: { id: string | null; created_at: string | null; updated_at: string | null; user_agent: string | null; ip: string | null }[] };
+      notify: { Args: { p_user: string | null; p_kind: string | null; p_title: string | null; p_body?: string | null; p_href?: string | null }; Returns: undefined };
       permission_scope: { Args: { p_module: string | null; p_action: string | null; p_submodule?: string | null }; Returns: string };
       place_order: { Args: { p_farmer_id: string | null; p_dealer_id: string | null; p_items: Json | null; p_payment_method?: string | null; p_fulfilment?: string | null; p_notes?: string | null; p_client_uuid?: string | null }; Returns: string };
       publish_survey: { Args: { p_survey_id: string | null }; Returns: Database["public"]["Tables"]["survey_versions"]["Row"] };
@@ -3905,6 +3940,7 @@ export type Database = {
       scope_rank: { Args: { p_scope: string | null }; Returns: number };
       set_assignment_status: { Args: { p_assignment_id: string | null; p_status: string | null }; Returns: Database["public"]["Tables"]["survey_assignments"]["Row"] };
       set_calendar_done: { Args: { p_entry_id: string | null; p_done: boolean | null; p_at?: string | null }; Returns: Database["public"]["Tables"]["application_calendar"]["Row"] };
+      shell_summary: { Args: Record<PropertyKey, never>; Returns: Json };
       support_agents: { Args: Record<PropertyKey, never>; Returns: { id: string | null; full_name: string | null }[] };
       survey_definition_errors: { Args: { p_definition: Json | null }; Returns: string[] };
       survey_draft: { Args: { p_survey_id: string | null }; Returns: Database["public"]["Tables"]["survey_versions"]["Row"] };

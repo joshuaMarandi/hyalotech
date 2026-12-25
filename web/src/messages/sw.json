@@ -118,7 +118,15 @@
     "profile": "Wasifu",
     "signOut": "Toka",
     "lightMode": "Mwonekano mwanga",
-    "darkMode": "Mwonekano giza"
+    "darkMode": "Mwonekano giza",
+    "quickCreate": "Mpya",
+    "idleTitle": "Utatolewa kwenye mfumo hivi karibuni kwa sababu hakuna shughuli",
+    "idleIn": "Kutoka baada ya {time}",
+    "notificationsUnread": "Arifa, {count} hazijasomwa",
+    "markAllRead": "Weka zote kuwa zimesomwa",
+    "loading": "Inapakia...",
+    "viewAll": "Tazama zote",
+    "offline": "Huna mtandao. Mabadiliko hayawezi kuhifadhiwa hadi mtandao urudi."
   },
   "language": {
     "en": "English",

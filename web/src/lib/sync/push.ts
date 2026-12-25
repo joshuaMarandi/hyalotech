@@ -175,6 +175,18 @@ const responseFields = {
   gps_accuracy_m: z.number().min(0).max(100000).nullable().optional(),
   started_at: z.string().datetime({ offset: true }).nullable().optional(),
   submitted_at: z.string().datetime({ offset: true }).nullable().optional(),
+  attachments: z
+    .array(
+      z.object({
+        path: z.string().min(3).max(300).refine((v) => !v.includes("..")),
+        name: z.string().trim().min(1).max(200),
+        mime: z.string().max(120).nullable().optional(),
+        size: z.number().int().min(0).max(10485760).nullable().optional(),
+        caption: z.string().max(300).nullable().optional(),
+      }),
+    )
+    .max(20)
+    .optional(),
 };
 const responseInsert = z.object(responseFields);
 const responseUpdate = z.object(responseFields).partial().required({ answers: true });
@@ -272,6 +284,13 @@ export async function processPush(store: SyncStore, items: PushItem[]): Promise<
     if (!row) throw new Reject("forbidden", "Not allowed to change this record");
     const conflict = Boolean(base && serverUpdatedAt && new Date(serverUpdatedAt).getTime() > new Date(base).getTime());
     return { row, conflict, serverUpdatedAt };
+  };
+
+  const checkAttachments = (clientUuid: string, list: { path: string }[] | undefined) => {
+    if (list?.some((a) => !a.path.startsWith(`${clientUuid}/`))) {
+      throw new Reject("validation", "Attachment path does not belong to this response", { attachments: "type" });
+    }
+    return list;
   };
 
   const checkAnswers = async (versionId: string, clientUuid: string, answers: Record<string, unknown>): Promise<Answers> => {
@@ -377,6 +396,7 @@ export async function processPush(store: SyncStore, items: PushItem[]): Promise<
             const existing = await store.findByClientUuid("survey_responses", it.client_uuid);
             if (existing) return { item_id: it.item_id, status: "duplicate", server_id: existing.id };
             const answers = await checkAnswers(p.version_id, it.client_uuid, p.answers);
+            checkAttachments(it.client_uuid, p.attachments);
             const farmerId = await resolve("farmers", p.farmer);
             const farmId = await resolve("farm_plots", p.farm);
             const { row, duplicate } = await insertOnce(
@@ -392,7 +412,8 @@ export async function processPush(store: SyncStore, items: PushItem[]): Promise<
             const current = await findTarget("survey_responses", it.target);
             if (current.validation_status === "valid") throw new Reject("locked", "This response was already validated");
             const answers = await checkAnswers(String(current.version_id), String(current.client_uuid), p.answers);
-            const patch = dropUndefined({ answers, lat: p.lat, lng: p.lng, gps_accuracy_m: p.gps_accuracy_m });
+            const attachments = checkAttachments(String(current.client_uuid), p.attachments);
+            const patch = dropUndefined({ answers, lat: p.lat, lng: p.lng, gps_accuracy_m: p.gps_accuracy_m, attachments });
             const { row, conflict, serverUpdatedAt } = await applyUpdate("survey_responses", current, patch, it.base_updated_at);
             return {
               item_id: it.item_id,

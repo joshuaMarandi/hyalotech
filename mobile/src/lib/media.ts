@@ -28,7 +28,19 @@ export async function takePhoto(): Promise<PhotoResult> {
   if (!perm.granted) return { error: "permission" };
   const res = await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], quality: 1, exif: false });
   if (res.canceled || !res.assets[0]) return { error: "cancelled" };
-  const asset = res.assets[0];
+  return shrink(res.assets[0]);
+}
+
+/** Picks a photo already on the phone (for example a picture of a receipt or a letter). */
+export async function pickPhoto(): Promise<PhotoResult> {
+  const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (!perm.granted) return { error: "permission" };
+  const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1, exif: false });
+  if (res.canceled || !res.assets[0]) return { error: "cancelled" };
+  return shrink(res.assets[0]);
+}
+
+async function shrink(asset: ImagePicker.ImagePickerAsset): Promise<PhotoResult> {
   const landscape = (asset.width ?? 0) >= (asset.height ?? 0);
   const ctx = ImageManipulator.manipulate(asset.uri).resize(landscape ? { width: MAX_SIDE } : { height: MAX_SIDE });
   const image = await ctx.renderAsync();

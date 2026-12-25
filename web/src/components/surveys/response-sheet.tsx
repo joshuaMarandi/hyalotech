@@ -18,7 +18,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { FormFieldError } from "@/components/shared/form-field-error";
 import { StatusBadge, type StatusTone } from "@/components/shared/status-badge";
-import { useCan } from "@/components/providers/session-provider";
+import { useCan, useSession } from "@/components/providers/session-provider";
+import { ResponseAttachments, parseAttachments } from "./response-attachments";
+import { TableAnswer } from "./table-answer";
 import { createClient } from "@/lib/supabase/client";
 import {
   answerText,
@@ -91,6 +93,8 @@ export function ResponseSheet({ responseId, onOpenChange }: { responseId: string
   const locale = useLocale();
   const format = useFormatter();
   const canReview = useCan("survey_responses", "approve");
+  const canEditResponses = useCan("survey_responses", "edit");
+  const session = useSession();
   const query = useResponse(responseId);
   const [review, setReview] = useState<ReviewStatus | null>(null);
   const row = query.data?.row;
@@ -103,6 +107,7 @@ export function ResponseSheet({ responseId, onOpenChange }: { responseId: string
   const renderAnswer = (q: Question) => {
     const value = answers[q.id];
     if (!isAnswered(value)) return <span className="text-muted-foreground">{t("responses.noAnswer")}</span>;
+    if (q.type === "table") return <TableAnswer question={q} value={value} />;
     if (isMedia(q.type) && typeof value === "string") return <MediaAnswer path={value} alt={localized(q.label, q.label_sw, locale)} />;
     if (q.type === "gps") {
       const g = value as GpsValue;
@@ -217,6 +222,13 @@ export function ResponseSheet({ responseId, onOpenChange }: { responseId: string
                     </section>
                   );
                 })}
+                <Separator />
+                <ResponseAttachments
+                  responseId={row.id!}
+                  clientUuid={row.client_uuid!}
+                  attachments={parseAttachments(row.attachments)}
+                  canEdit={!row.deleted_at && status !== "valid" && (canEditResponses || row.submitted_by === session.userId)}
+                />
               </>
             )}
           </div>

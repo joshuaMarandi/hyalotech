@@ -23,6 +23,7 @@ import {
 } from "@/lib/survey/logic";
 import { msg, questionSchema, type QuestionInput } from "@/lib/validation";
 import { optionValueFrom, questionToForm, questionTypeIcon } from "./question-types";
+import { TableColumnsEditor } from "./table-columns-editor";
 
 const NONE = "__none__";
 
@@ -68,6 +69,12 @@ export function QuestionSheet({
     }
   }, [type, options]);
 
+  // Table questions start with one empty column.
+  const columnCount = form.getValues("columns").length;
+  useEffect(() => {
+    if (type === "table" && columnCount === 0) form.setValue("columns", [{ id: "", label: "", label_sw: "", type: "text", required: false, options: "" }]);
+  }, [type, columnCount, form]);
+
   const submit = form.handleSubmit((v) => {
     // Missing option values are generated from labels.
     const used = new Set<string>();
@@ -78,7 +85,7 @@ export function QuestionSheet({
       used.add(value);
       return { ...o, value };
     });
-    const values = { ...v, options: isChoice(v.type) ? withValues : [] };
+    const values = { ...v, options: isChoice(v.type) ? withValues : [], columns: v.type === "table" ? v.columns : [] };
     if (values.show_if_question && source) {
       if (!conditionOpsFor(source.type).includes(values.show_if_op)) {
         form.setError("show_if_op", { message: msg("conditionValue") });
@@ -261,6 +268,8 @@ export function QuestionSheet({
                 </Button>
               </FieldSet>
             ) : null}
+
+            {type === "table" ? <TableColumnsEditor form={form} /> : null}
 
             {type === "number" ? (
               <div className="grid gap-4 sm:grid-cols-2">

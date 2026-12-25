@@ -31,7 +31,8 @@
     "min": "Use {min} or more.",
     "max": "Use {max} or less.",
     "option": "Choose one of the listed options.",
-    "length": "The answer is too long."
+    "length": "The answer is too long.",
+    "cell": "Check the rows: a required cell is empty or a value is not valid."
   },
   "signIn": {
     "tagline": "Field work for farmers, online or offline.",
@@ -265,7 +266,10 @@
     "cameraPermission": "Camera permission is needed. Allow it in the phone settings.",
     "sign": "Sign",
     "signAgain": "Sign again",
-    "signatureOnServer": "A signature was already sent."
+    "signatureOnServer": "A signature was already sent.",
+    "rowN": "Row {n}",
+    "addRow": "Add row",
+    "removeRow": "Remove"
   },
   "signature": {
     "clear": "Clear"
@@ -747,5 +751,13 @@
     "totalCost": "Total cost",
     "breakEven": "Lowest price per {unit} without a loss",
     "save": "Save plan"
+  },
+  "attachments": {
+    "title": "Supporting photos",
+    "hint": "Photos of documents, the farm or anything that backs up the answers. Documents such as PDF files can be added on the web.",
+    "camera": "Take photo",
+    "gallery": "From gallery",
+    "remove": "Remove",
+    "galleryPermission": "Allow access to photos in the phone settings to pick one."
   }
 }

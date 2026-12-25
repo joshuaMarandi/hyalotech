@@ -226,7 +226,7 @@ const optionalNumberText = z
 
 export const questionSchema = z
   .object({
-    type: z.enum(["text", "number", "single_choice", "multiple_choice", "date", "gps", "photo", "signature", "yes_no", "rating"]),
+    type: z.enum(["text", "number", "single_choice", "multiple_choice", "date", "gps", "photo", "signature", "yes_no", "rating", "table"]),
     label: requiredText(500),
     label_sw: z.string().trim().max(500, msg("maxLength", { max: 500 })),
     help: z.string().trim().max(500, msg("maxLength", { max: 500 })),
@@ -237,6 +237,17 @@ export const questionSchema = z
         value: z.string().trim().max(60, msg("maxLength", { max: 60 })),
         label: z.string().trim().max(200, msg("maxLength", { max: 200 })),
         label_sw: z.string().trim().max(200, msg("maxLength", { max: 200 })),
+      }),
+    ),
+    columns: z.array(
+      z.object({
+        id: z.string(),
+        label: z.string().trim().max(200, msg("maxLength", { max: 200 })),
+        label_sw: z.string().trim().max(200, msg("maxLength", { max: 200 })),
+        type: z.enum(["text", "number", "date", "yes_no", "single_choice"]),
+        required: z.boolean(),
+        /** Choice columns: one option per line */
+        options: z.string().max(2000, msg("maxLength", { max: 2000 })),
       }),
     ),
     min: optionalNumberText,
@@ -254,6 +265,19 @@ export const questionSchema = z
         if (!o.value || values.indexOf(o.value) !== i)
           ctx.addIssue({ code: "custom", path: ["options", i, "value"], message: msg("optionValues") });
       });
+    }
+    if (d.type === "table") {
+      if (d.columns.length < 1) ctx.addIssue({ code: "custom", path: ["columns"], message: msg("columnsMin") });
+      if (d.columns.length > 12) ctx.addIssue({ code: "custom", path: ["columns"], message: msg("columnsMax") });
+      d.columns.forEach((c, i) => {
+        if (!c.label) ctx.addIssue({ code: "custom", path: ["columns", i, "label"], message: msg("required") });
+        if (c.type === "single_choice" && c.options.split("\n").filter((x) => x.trim()).length < 2)
+          ctx.addIssue({ code: "custom", path: ["columns", i, "options"], message: msg("optionsMin") });
+      });
+      for (const key of ["min", "max"] as const) {
+        if (d[key] !== "" && (!Number.isInteger(Number(d[key])) || Number(d[key]) < (key === "min" ? 0 : 1) || Number(d[key]) > 200))
+          ctx.addIssue({ code: "custom", path: [key], message: msg("tableRows") });
+      }
     }
     if (d.min !== "" && d.max !== "" && Number(d.min) > Number(d.max)) {
       ctx.addIssue({ code: "custom", path: ["max"], message: msg("range") });

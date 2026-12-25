@@ -96,6 +96,7 @@ export const navigation: NavGroup[] = [
           { title: "surveyBuilder", href: "/surveys", module: "surveys", phase: 3 },
           { title: "surveyAssignments", href: "/surveys/assignments", module: "survey_assignments", phase: 3 },
           { title: "surveyResponses", href: "/surveys/responses", module: "survey_responses", phase: 3, badge: "responses_to_review" },
+          { title: "surveyReports", href: "/surveys/reports", module: "survey_responses", phase: 3 },
         ],
       },
     ],

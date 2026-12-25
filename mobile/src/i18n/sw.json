@@ -31,7 +31,8 @@
     "min": "Tumia {min} au zaidi.",
     "max": "Tumia {max} au chini.",
     "option": "Chagua moja ya machaguo yaliyoorodheshwa.",
-    "length": "Jibu ni refu mno."
+    "length": "Jibu ni refu mno.",
+    "cell": "Kagua safu: kisanduku kinachohitajika kiko wazi au thamani si sahihi."
   },
   "signIn": {
     "tagline": "Kazi za shambani kwa wakulima, mtandaoni au bila mtandao.",
@@ -265,7 +266,10 @@
     "cameraPermission": "Ruhusa ya kamera inahitajika. Iruhusu kwenye mipangilio ya simu.",
     "sign": "Weka sahihi",
     "signAgain": "Weka sahihi tena",
-    "signatureOnServer": "Sahihi imeshatumwa."
+    "signatureOnServer": "Sahihi imeshatumwa.",
+    "rowN": "Safu {n}",
+    "addRow": "Ongeza safu",
+    "removeRow": "Ondoa"
   },
   "signature": {
     "clear": "Futa"
@@ -747,5 +751,13 @@
     "totalCost": "Jumla ya gharama",
     "breakEven": "Bei ya chini kwa {unit} bila hasara",
     "save": "Hifadhi mpango"
+  },
+  "attachments": {
+    "title": "Picha za ushahidi",
+    "hint": "Picha za nyaraka, shamba au chochote kinachothibitisha majibu. Nyaraka kama faili za PDF zinaweza kuongezwa kwenye wavuti.",
+    "camera": "Piga picha",
+    "gallery": "Kutoka kwenye picha",
+    "remove": "Ondoa",
+    "galleryPermission": "Ruhusu ufikiaji wa picha kwenye mipangilio ya simu ili kuchagua moja."
   }
 }

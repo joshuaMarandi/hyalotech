@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { router, Stack, useLocalSearchParams, usePreventRemove } from "expo-router";
 import { QuestionInput } from "@/components/question-input";
+import { ResponseAttachments, type NewFile } from "@/components/response-attachments";
 import { Banner, Button, ConfirmModal, EmptyState, Row, SelectField, s as ui, T } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { capturePoint, type Point } from "@/lib/location";
@@ -17,6 +18,7 @@ import {
   type Answers,
   type AnswerValue,
 } from "@/lib/shared/survey-logic";
+import type { ResponseAttachment } from "@/lib/shared/sync-contract";
 import { colors } from "@/theme";
 
 type Media = Record<string, { uri: string; contentType: string; path: string }>;
@@ -49,6 +51,8 @@ export default function FillSurvey() {
 
   const [answers, setAnswers] = useState<Answers>(() => ({ ...(existing?.answers ?? {}) }));
   const [media, setMedia] = useState<Media>({});
+  const [attachments, setAttachments] = useState<ResponseAttachment[]>(() => existing?.attachments ?? []);
+  const [files, setFiles] = useState<NewFile[]>([]);
   const [farmerKey, setFarmerKey] = useState<string | null>(existing?.farmer_key ?? params.farmer ?? assignment?.farmer_id ?? null);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Record<string, AnswerError>>({});
@@ -140,8 +144,10 @@ export default function FillSurvey() {
         lng: gps?.lng ?? null,
         gps_accuracy_m: gps?.accuracy ?? null,
         started_at: setup.startedAt,
+        attachments,
       },
       keptMedia,
+      files,
     );
     setDirty(false);
     // Leave after the guard has been switched off.
@@ -201,6 +207,18 @@ export default function FillSurvey() {
               onMedia={(uri) => setMediaFor(q.id, q.type === "signature" ? "signature" : "photo", uri)}
             />
           ))}
+        {step === sections.length - 1 ? (
+          <ResponseAttachments
+            clientUuid={clientUuid}
+            list={attachments}
+            files={files}
+            onChange={(list, next) => {
+              setDirty(true);
+              setAttachments(list);
+              setFiles(next);
+            }}
+          />
+        ) : null}
       </ScrollView>
 
       <View style={[ui.footer, { flexDirection: "row" }]}>

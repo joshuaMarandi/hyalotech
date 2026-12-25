@@ -111,7 +111,8 @@
     "myOrders": "Oda zangu",
     "savedSuppliers": "Wasambazaji niliowahifadhi",
     "businessProfile": "Wasifu wa biashara",
-    "buyerSettings": "Mipangilio"
+    "buyerSettings": "Mipangilio",
+    "surveyReports": "Ripoti"
   },
   "auth": {
     "signInTitle": "Ingia kwenye Hyalotech",
@@ -397,7 +398,10 @@
     "codeSlug": "Tumia herufi ndogo, namba au mstari wa chini, kati ya 2 na 60.",
     "notFuture": "Tarehe haiwezi kuwa ya baadaye.",
     "endAfterStart": "Tarehe ya mwisho iwe sawa au baada ya tarehe ya kuanza",
-    "url": "Andika anwani ya tovuti inayoanza na http:// au https://"
+    "url": "Andika anwani ya tovuti inayoanza na http:// au https://",
+    "columnsMin": "Ongeza angalau safu wima moja.",
+    "columnsMax": "Tumia safu wima zisizozidi 12.",
+    "tableRows": "Tumia namba kamili kati ya 0 na 200."
   },
   "table": {
     "search": "Tafuta",
@@ -1082,7 +1086,32 @@
     "previewGpsCaptured": "Mahali pamechukuliwa (mfano)",
     "previewPhoto": "Piga picha",
     "previewSignature": "Chukua sahihi",
-    "previewMediaCaptured": "Imechukuliwa (mfano)"
+    "previewMediaCaptured": "Imechukuliwa (mfano)",
+    "table": {
+      "columns": "Safu wima",
+      "columnsHint": "Kila safu wima ina aina yake. Shambani afisa anaongeza safu moja moja.",
+      "columnN": "Safu wima {n}",
+      "removeColumn": "Ondoa safu wima",
+      "columnLabel": "Jina la safu wima",
+      "columnLabelSw": "Jina la safu wima kwa Kiswahili",
+      "columnType": "Aina ya safu wima",
+      "required": "Inahitajika kila safu",
+      "options": "Machaguo",
+      "optionsPlaceholder": "Maize | Mahindi\nBeans | Maharage",
+      "optionsHint": "Chaguo moja kwa kila mstari. Ongeza Kiswahili baada ya alama |.",
+      "addColumn": "Ongeza safu wima",
+      "minRows": "Safu chache zaidi",
+      "maxRows": "Safu nyingi zaidi",
+      "types": {
+        "text": "Maandishi",
+        "number": "Namba",
+        "date": "Tarehe",
+        "yes_no": "Ndiyo au hapana",
+        "single_choice": "Chaguo moja"
+      },
+      "addRow": "Ongeza safu",
+      "removeRow": "Ondoa safu"
+    }
   },
   "questionTypes": {
     "text": "Maandishi",
@@ -1094,7 +1123,8 @@
     "photo": "Picha",
     "signature": "Sahihi",
     "yes_no": "Ndiyo au hapana",
-    "rating": "Ukadiriaji"
+    "rating": "Ukadiriaji",
+    "table": "Jedwali"
   },
   "questionTypeHints": {
     "text": "Jibu la maandishi huru.",
@@ -1106,7 +1136,8 @@
     "photo": "Picha moja inayopigwa kwa kamera ya simu.",
     "signature": "Mhojiwa husaini kwenye skrini.",
     "yes_no": "Ndiyo au Hapana.",
-    "rating": "Nyota kuanzia 1 hadi kipimo ulichoweka."
+    "rating": "Nyota kuanzia 1 hadi kipimo ulichoweka.",
+    "table": "Unachagua safu wima; afisa anaongeza safu kadri zinavyohitajika, kwa mfano safu moja kwa kila shamba au zao."
   },
   "conditionOps": {
     "equals": "ni",
@@ -1128,7 +1159,9 @@
     "condition_ref": "Sharti lazima litumie swali la awali.",
     "condition_value": "Thamani ya sharti hailingani na swali linalotumika.",
     "range": "Kiwango cha chini na cha juu havilingani.",
-    "duplicate_id": "Swali limejirudia; lifute na uliongeze tena."
+    "duplicate_id": "Swali limejirudia; lifute na uliongeze tena.",
+    "table_columns": "Swali la jedwali linahitaji safu wima 1 hadi 12.",
+    "column_label": "Kila safu wima ya jedwali inahitaji jina."
   },
   "answerErrors": {
     "required": "Jibu linahitajika.",
@@ -1136,7 +1169,8 @@
     "min": "Tumia {min} au zaidi.",
     "max": "Tumia {max} au chini.",
     "option": "Chagua moja ya machaguo yaliyoorodheshwa.",
-    "length": "Jibu ni refu mno."
+    "length": "Jibu ni refu mno.",
+    "cell": "Kagua safu: kisanduku kinachohitajika kiko wazi au thamani si sahihi."
   },
   "assignments": {
     "description": "Dodoso na ziara kwa wakulima zilizopangiwa maafisa ugani, pamoja na tarehe na maendeleo.",
@@ -1259,6 +1293,21 @@
       "pending": "Linasubiri ukaguzi",
       "valid": "Sahihi",
       "needs_correction": "Linahitaji marekebisho"
+    },
+    "attachments": {
+      "title": "Nyaraka za ushahidi",
+      "none": "Hakuna nyaraka zilizoambatishwa.",
+      "add": "Ambatisha nyaraka",
+      "uploading": "Inapakia...",
+      "uploaded": "Nyaraka zimeambatishwa",
+      "deleted": "Hati imeondolewa",
+      "notUploaded": "bado haijapakiwa",
+      "delete": "Ondoa {name}",
+      "deleteTitle": "Ondoa hati hii?",
+      "deleteText": "Faili litafutwa kwenye hifadhi. Hili haliwezi kurudishwa.",
+      "badType": "{name}: tumia picha, PDF, Word, Excel au CSV.",
+      "tooBig": "{name} ni kubwa kuliko MB 10.",
+      "tooMany": "Nyaraka zisizozidi {max} kwa kila jibu."
     }
   },
   "landing": {
@@ -3900,6 +3949,46 @@
       "repliesHint": "Niarifu mkulima anapokubali au kukataa.",
       "languageNote": "Lugha, nenosiri na mawasiliano viko kwenye ukurasa wa wasifu wako.",
       "openProfile": "Fungua wasifu"
+    }
+  },
+  "surveyReports": {
+    "title": "Ripoti za dodoso",
+    "description": "Majibu kwa kila dodoso, mkulima, afisa na kipindi, pamoja na majibu ya jedwali na viambatisho.",
+    "excel": "Excel",
+    "pdf": "Chapisha au PDF",
+    "survey": "Dodoso",
+    "officer": "Afisa",
+    "farmer": "Mkulima",
+    "farm": "Shamba",
+    "region": "Mkoa",
+    "status": "Hali",
+    "month": "Mwezi",
+    "date": "Tarehe",
+    "period": "Kipindi",
+    "rows": "safu",
+    "pickSurvey": "Chagua dodoso ili kuona ripoti yake.",
+    "loadError": "Imeshindikana kupakia ripoti.",
+    "truncated": "Majibu {max} ya kwanza tu yanaonyeshwa. Punguza tarehe au vichujio.",
+    "empty": "Hakuna majibu kwa vichujio hivi.",
+    "noFarmer": "Hakuna mkulima",
+    "summary": "Muhtasari",
+    "measure": "Kipimo",
+    "value": "Thamani",
+    "byOfficer": "Kwa afisa",
+    "byFarmer": "Kwa mkulima",
+    "byMonth": "Kwa mwezi",
+    "responsesSheet": "Majibu",
+    "attachmentsSheet": "Viambatisho",
+    "tablePrefix": "Jedwali:",
+    "fileName": "Faili",
+    "fileType": "Aina",
+    "mediaOnFile": "Picha imehifadhiwa",
+    "cards": {
+      "responses": "Majibu",
+      "responsesNote": "{valid} sahihi, {pending} yanasubiri kukaguliwa",
+      "farmers": "Wakulima waliofikiwa",
+      "officers": "Maafisa",
+      "attachments": "Viambatisho"
     }
   }
 }

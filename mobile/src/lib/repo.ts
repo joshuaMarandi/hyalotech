@@ -12,6 +12,7 @@ import type {
   PullSurvey,
   PushItem,
   ResponsePayload,
+  ResponseAttachment,
 } from "./shared/sync-contract";
 import type { Answers } from "./shared/survey-logic";
 
@@ -57,6 +58,8 @@ export type LocalResponse = {
   started_at: string | null;
   submitted_at: string;
   pending: boolean;
+  /** Supporting documents and photos; files under survey-attachments/<client_uuid>/ */
+  attachments?: ResponseAttachment[];
 };
 
 type Row = { key: string; data: string; pending: number; server_id: string | null; client_uuid: string | null };
@@ -428,7 +431,11 @@ export type ResponseDraft = Omit<LocalResponse, "server_id" | "validation_status
  * Saves a completed response (new or corrected) and queues it with its media.
  * `media` maps question id to the local file of a photo or signature.
  */
-export function saveResponse(draft: ResponseDraft, media: Record<string, { uri: string; contentType: string; path: string }>) {
+export function saveResponse(
+  draft: ResponseDraft,
+  media: Record<string, { uri: string; contentType: string; path: string }>,
+  files: { uri: string; contentType: string; path: string }[] = [],
+) {
   const existing = getResponse(draft.client_uuid);
   const farmer = draft.farmer_key ? getFarmer(draft.farmer_key) : null;
   const farm = draft.farm_key ? getFarm(draft.farm_key) : null;
@@ -469,6 +476,7 @@ export function saveResponse(draft: ResponseDraft, media: Record<string, { uri: 
       gps_accuracy_m: draft.gps_accuracy_m,
       started_at: draft.started_at,
       submitted_at: submittedAt,
+      attachments: draft.attachments ?? [],
     };
     const insert = pendingInsert(draft.client_uuid);
     let itemId: string;
@@ -485,7 +493,7 @@ export function saveResponse(draft: ResponseDraft, media: Record<string, { uri: 
           table: "survey_responses",
           op: "update",
           target: { client_uuid: draft.client_uuid },
-          payload: { answers: payload.answers, lat: payload.lat, lng: payload.lng, gps_accuracy_m: payload.gps_accuracy_m },
+          payload: { answers: payload.answers, lat: payload.lat, lng: payload.lng, gps_accuracy_m: payload.gps_accuracy_m, attachments: payload.attachments },
         },
         draft.client_uuid,
       );
@@ -493,6 +501,10 @@ export function saveResponse(draft: ResponseDraft, media: Record<string, { uri: 
     for (const m of Object.values(media)) {
       db.runSync("delete from uploads where path = ?", m.path);
       queueUpload({ itemId, localUri: m.uri, bucket: "survey-media", path: m.path, contentType: m.contentType });
+    }
+    for (const f of files) {
+      db.runSync("delete from uploads where path = ?", f.path);
+      queueUpload({ itemId, localUri: f.uri, bucket: "survey-attachments", path: f.path, contentType: f.contentType });
     }
   });
   emitChange();

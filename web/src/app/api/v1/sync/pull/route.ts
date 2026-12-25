@@ -98,7 +98,7 @@ export async function GET(request: NextRequest) {
   // The user's own responses: review status and notes reach the phone.
   let responsesQ = db
     .from("survey_responses")
-    .select("id, client_uuid, survey_id, version_id, assignment_id, farmer_id, validation_status, review_note, answers, submitted_at, updated_at")
+    .select("id, client_uuid, survey_id, version_id, assignment_id, farmer_id, validation_status, review_note, answers, attachments, submitted_at, updated_at")
     .eq("submitted_by", ctx.user.id)
     .is("deleted_at", null)
     .order("updated_at")

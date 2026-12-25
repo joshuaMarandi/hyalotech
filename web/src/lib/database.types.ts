@@ -3845,6 +3845,7 @@ export type Database = {
           created_at: string;
           updated_at: string;
           deleted_at: string | null;
+          attachments: Json;
         };
         Insert: {
           id?: string;
@@ -3869,6 +3870,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           deleted_at?: string | null;
+          attachments?: Json;
         };
         Update: {
           id?: string;
@@ -3893,6 +3895,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           deleted_at?: string | null;
+          attachments?: Json;
         };
         Relationships: [
           { foreignKeyName: "survey_responses_assignment_id_fkey"; columns: ["assignment_id"]; isOneToOne: false; referencedRelation: "survey_assignments"; referencedColumns: ["id"] },
@@ -5263,6 +5266,8 @@ export type Database = {
           region_name: string | null;
           submitted_by_name: string | null;
           reviewed_by_name: string | null;
+          attachments: Json | null;
+          attachment_count: number | null;
         };
         Relationships: [];
       };
@@ -5360,6 +5365,7 @@ export type Database = {
       can_access_ticket: { Args: { p_ticket_id: string | null; p_action: string | null }; Returns: boolean };
       can_edit_sample_points: { Args: { p_sample_id: string | null }; Returns: boolean };
       can_see_training: { Args: { p_region_id: number | null; p_action: string | null }; Returns: boolean };
+      can_write_response_files: { Args: { p_client_uuid: string | null }; Returns: boolean };
       cancel_harvest_sale: { Args: { p_sale: string | null }; Returns: undefined };
       cancel_order: { Args: { p_order_id: string | null }; Returns: undefined };
       create_recommendation: { Args: { p: Json | null }; Returns: string };
@@ -5430,6 +5436,7 @@ export type Database = {
       set_calendar_done: { Args: { p_entry_id: string | null; p_done: boolean | null; p_at?: string | null }; Returns: Database["public"]["Tables"]["application_calendar"]["Row"] };
       set_farmer_verified: { Args: { p_farmer: string | null; p_verified: boolean | null }; Returns: undefined };
       set_produce_order_status: { Args: { p_order: string | null; p_status: string | null; p_note?: string | null }; Returns: undefined };
+      set_response_attachments: { Args: { p_response: string | null; p_attachments: Json | null }; Returns: undefined };
       shell_summary: { Args: Record<PropertyKey, never>; Returns: Json };
       support_agents: { Args: Record<PropertyKey, never>; Returns: { id: string | null; full_name: string | null }[] };
       survey_definition_errors: { Args: { p_definition: Json | null }; Returns: string[] };

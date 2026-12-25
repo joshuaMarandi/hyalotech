@@ -276,6 +276,7 @@ function mergePull(p: PullPayload) {
         assignment_id: r.assignment_id,
         farmer_key: farmerKey,
         answers: r.answers,
+        attachments: r.attachments ?? [],
         submitted_at: r.submitted_at,
       };
       db.runSync(

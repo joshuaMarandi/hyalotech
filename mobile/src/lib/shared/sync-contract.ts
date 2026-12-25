@@ -61,6 +61,16 @@ export type FarmPhotoPayload = {
   taken_at?: string | null;
 };
 
+/** A supporting document or photo; the file is uploaded to survey-attachments at `path`. */
+export type ResponseAttachment = {
+  /** <response client_uuid>/<file name> */
+  path: string;
+  name: string;
+  mime?: string | null;
+  size?: number | null;
+  caption?: string | null;
+};
+
 export type ResponsePayload = {
   version_id: string;
   assignment_id?: string | null;
@@ -72,6 +82,7 @@ export type ResponsePayload = {
   gps_accuracy_m?: number | null;
   started_at?: string | null;
   submitted_at?: string | null;
+  attachments?: ResponseAttachment[];
 };
 
 export type SoilSamplePayload = {
@@ -260,6 +271,8 @@ export type PullResponse = {
   validation_status: "pending" | "valid" | "needs_correction";
   review_note: string | null;
   answers: Record<string, unknown>;
+  /** Missing from servers before Part 7 */
+  attachments?: ResponseAttachment[];
   submitted_at: string;
   updated_at: string;
 };

@@ -142,3 +142,47 @@ test("answer text uses option labels in the requested language", () => {
   assert.equal(answerText(def.sections[0].questions[1], false, { locale: "en", yes: "Yes", no: "No" }), "No");
   assert.equal(answerText(def.sections[1].questions[4], { lat: -7.68, lng: 36.03 }, { locale: "en", yes: "", no: "" }), "-7.680000, 36.030000");
 });
+
+const tableDef: SurveyDefinition = {
+  sections: [
+    {
+      id: "s",
+      title: "Plots",
+      questions: [
+        {
+          id: "plots",
+          type: "table",
+          label: "Plots",
+          required: true,
+          max: 2,
+          columns: [
+            { id: "name", type: "text", label: "Name", required: true },
+            { id: "acres", type: "number", label: "Acres" },
+            { id: "crop", type: "single_choice", label: "Crop", options: [{ value: "maize", label: "Maize", label_sw: "Mahindi" }, { value: "beans", label: "Beans" }] },
+            { id: "irrigated", type: "yes_no", label: "Irrigated" },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+test("table question: rows are checked cell by cell", () => {
+  assert.deepEqual(validateDefinition(tableDef), []);
+  assert.deepEqual(validateAnswers(tableDef, {}).errors, { plots: "required" });
+  assert.deepEqual(validateAnswers(tableDef, { plots: [{ name: "Lower", acres: 1.5, crop: "maize", irrigated: true }] }).errors, {});
+  assert.deepEqual(validateAnswers(tableDef, { plots: [{ acres: 1 }] }).errors, { plots: "cell" }, "a required cell is empty");
+  assert.deepEqual(validateAnswers(tableDef, { plots: [{ name: "A", crop: "rice" }] }).errors, { plots: "cell" }, "an unknown choice");
+  assert.deepEqual(validateAnswers(tableDef, { plots: [{ name: "A" }, { name: "B" }, { name: "C" }] }).errors, { plots: "max" }, "too many rows");
+  assert.deepEqual(validateAnswers(tableDef, { plots: "Lower" }).errors, { plots: "type" });
+});
+
+test("table question: definition checks and plain text", () => {
+  const noColumns: SurveyDefinition = { sections: [{ id: "s", title: "A", questions: [{ id: "t", type: "table", label: "T", columns: [] }] }] };
+  assert.equal(validateDefinition(noColumns)[0]?.code, "table_columns");
+  const q = tableDef.sections[0]!.questions[0]!;
+  assert.equal(
+    answerText(q, [{ name: "Lower", acres: 2, crop: "maize", irrigated: false }], { locale: "sw", yes: "Ndiyo", no: "Hapana" }),
+    "Name: Lower, Acres: 2, Crop: Mahindi, Irrigated: Hapana",
+  );
+});

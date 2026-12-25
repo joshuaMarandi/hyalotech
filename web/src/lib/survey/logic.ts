@@ -19,6 +19,7 @@ export const QUESTION_TYPES = [
   "signature",
   "yes_no",
   "rating",
+  "table",
 ] as const;
 export type QuestionType = (typeof QUESTION_TYPES)[number];
 
@@ -26,6 +27,22 @@ export const CONDITION_OPS = ["equals", "not_equals", "includes", "answered", "n
 export type ConditionOp = (typeof CONDITION_OPS)[number];
 
 export type ChoiceOption = { value: string; label: string; label_sw?: string };
+
+/** Column of a table question. The author picks a type per column; the officer adds rows. */
+export const TABLE_COLUMN_TYPES = ["text", "number", "date", "yes_no", "single_choice"] as const;
+export type TableColumnType = (typeof TABLE_COLUMN_TYPES)[number];
+export type TableColumn = {
+  id: string;
+  label: string;
+  label_sw?: string;
+  type: TableColumnType;
+  required?: boolean;
+  options?: ChoiceOption[];
+};
+export type TableCell = string | number | boolean | null;
+export type TableRow = Record<string, TableCell | undefined>;
+export const TABLE_DEFAULT_MAX_ROWS = 50;
+export const TABLE_MAX_COLUMNS = 12;
 
 export type ShowIf = { question: string; op: ConditionOp; value?: string | number | boolean };
 
@@ -38,7 +55,9 @@ export type Question = {
   help_sw?: string;
   required?: boolean;
   options?: ChoiceOption[];
-  /** number: value range; text: maximum length (max only); rating: scale size (max, default 5) */
+  /** table only: the columns each row has */
+  columns?: TableColumn[];
+  /** number: value range; text: maximum length (max only); rating: scale size (max, default 5); table: number of rows */
   min?: number;
   max?: number;
   show_if?: ShowIf;
@@ -50,11 +69,11 @@ export type SurveyDefinition = { sections: Section[] };
 
 export type GpsValue = { lat: number; lng: number; accuracy?: number };
 
-export type AnswerValue = string | number | boolean | string[] | GpsValue | null;
+export type AnswerValue = string | number | boolean | string[] | GpsValue | TableRow[] | null;
 
 export type Answers = Record<string, AnswerValue | undefined>;
 
-export type AnswerError = "required" | "type" | "min" | "max" | "option" | "length";
+export type AnswerError = "required" | "type" | "min" | "max" | "option" | "length" | "cell";
 
 export type DefinitionErrorCode =
   | "no_questions"
@@ -67,7 +86,9 @@ export type DefinitionErrorCode =
   | "condition_ref"
   | "condition_value"
   | "range"
-  | "duplicate_id";
+  | "duplicate_id"
+  | "table_columns"
+  | "column_label";
 
 export type DefinitionError = { code: DefinitionErrorCode; sectionId?: string; questionId?: string };
 
@@ -145,7 +166,7 @@ export function isVisible(def: SurveyDefinition, question: Question, answers: An
     case "not_equals":
       return isAnswered(value) && !sameValue(value, cond.value);
     case "includes":
-      return Array.isArray(value) && cond.value !== undefined && value.includes(String(cond.value));
+      return cond.value !== undefined && choiceList(value).includes(String(cond.value));
     case "gt":
       return typeof value === "number" && cond.value !== undefined && value > Number(cond.value);
     case "lt":
@@ -189,8 +210,8 @@ export function validateAnswer(question: Question, value: AnswerValue | undefine
       if (typeof v !== "string") return "type";
       return (question.options ?? []).some((o) => o.value === v) ? undefined : "option";
     case "multiple_choice":
-      if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) return "type";
-      return v.every((x) => (question.options ?? []).some((o) => o.value === x)) ? undefined : "option";
+      if (!Array.isArray(v) || (v as unknown[]).some((x) => typeof x !== "string")) return "type";
+      return choiceList(v).every((x) => (question.options ?? []).some((o) => o.value === x)) ? undefined : "option";
     case "date":
       return typeof v === "string" && DATE_RE.test(v) && !Number.isNaN(Date.parse(v)) ? undefined : "type";
     case "gps":
@@ -206,6 +227,42 @@ export function validateAnswer(question: Question, value: AnswerValue | undefine
       if (v < 1) return "min";
       return v > max ? "max" : undefined;
     }
+    case "table": {
+      if (!Array.isArray(v) || v.some((r) => !r || typeof r !== "object" || Array.isArray(r))) return "type";
+      const rows = v as TableRow[];
+      if (question.min !== undefined && rows.length < question.min) return "min";
+      if (rows.length > (question.max ?? TABLE_DEFAULT_MAX_ROWS)) return "max";
+      for (const row of rows) {
+        for (const col of question.columns ?? []) {
+          if (validateCell(col, row[col.id])) return "cell";
+        }
+      }
+      return undefined;
+    }
+    default:
+      return "type";
+  }
+}
+
+function cellAnswered(value: TableCell | undefined): boolean {
+  if (value === undefined || value === null) return false;
+  return typeof value === "string" ? value.trim() !== "" : true;
+}
+
+/** Validates one table cell; undefined means valid. */
+export function validateCell(column: TableColumn, value: TableCell | undefined): AnswerError | undefined {
+  if (!cellAnswered(value)) return column.required ? "required" : undefined;
+  switch (column.type) {
+    case "text":
+      return typeof value === "string" && value.length <= 500 ? undefined : "type";
+    case "number":
+      return typeof value === "number" && Number.isFinite(value) ? undefined : "type";
+    case "date":
+      return typeof value === "string" && DATE_RE.test(value) && !Number.isNaN(Date.parse(value)) ? undefined : "type";
+    case "yes_no":
+      return typeof value === "boolean" ? undefined : "type";
+    case "single_choice":
+      return typeof value === "string" && (column.options ?? []).some((o) => o.value === value) ? undefined : "option";
     default:
       return "type";
   }
@@ -254,6 +311,16 @@ export function validateDefinition(def: SurveyDefinition): DefinitionError[] {
         const values = options.map((o) => o.value.trim());
         if (values.some((v) => !v) || new Set(values).size !== values.length) errors.push({ code: "option_value", ...at });
         if (options.some((o) => !o.label.trim())) errors.push({ code: "option_label", ...at });
+      }
+      if (q.type === "table") {
+        const columns = q.columns ?? [];
+        if (columns.length < 1 || columns.length > TABLE_MAX_COLUMNS) errors.push({ code: "table_columns", ...at });
+        const ids = columns.map((c) => c.id);
+        if (ids.some((id) => !id) || new Set(ids).size !== ids.length) errors.push({ code: "duplicate_id", ...at });
+        if (columns.some((c) => !c.label?.trim())) errors.push({ code: "column_label", ...at });
+        if (columns.some((c) => !TABLE_COLUMN_TYPES.includes(c.type))) errors.push({ code: "question_type", ...at });
+        if (columns.some((c) => c.type === "single_choice" && (c.options ?? []).length < 2)) errors.push({ code: "question_options", ...at });
+        if (q.max !== undefined && (q.max < 1 || q.max > 200)) errors.push({ code: "range", ...at });
       }
       if (q.min !== undefined && q.max !== undefined && q.min > q.max) errors.push({ code: "range", ...at });
       if (q.type === "rating" && q.max !== undefined && (q.max < 2 || q.max > 10)) errors.push({ code: "range", ...at });
@@ -311,6 +378,27 @@ export function mediaPath(responseClientUuid: string, questionId: string, ext = 
   return `${responseClientUuid}/${questionId}.${ext}`;
 }
 
+/** Plain text of one table cell. */
+export function cellText(column: TableColumn, value: TableCell | undefined, opts: { locale: string; yes: string; no: string }): string {
+  if (!cellAnswered(value)) return "";
+  if (column.type === "yes_no") return value === true ? opts.yes : opts.no;
+  if (column.type === "single_choice") {
+    const o = (column.options ?? []).find((x) => x.value === value);
+    return o ? localized(o.label, o.label_sw, opts.locale) : String(value);
+  }
+  return String(value);
+}
+
+/** Values of a multiple-choice answer, or an empty list. */
+export function choiceList(value: AnswerValue | undefined): string[] {
+  return Array.isArray(value) ? (value as unknown[]).filter((x): x is string => typeof x === "string") : [];
+}
+
+/** Rows of a table answer, or an empty list when the answer is not a table. */
+export function tableRows(value: AnswerValue | undefined): TableRow[] {
+  return Array.isArray(value) ? (value as unknown[]).filter((r): r is TableRow => Boolean(r) && typeof r === "object" && !Array.isArray(r)) : [];
+}
+
 /** Plain text of an answer for tables and exports. Yes/No words come from the caller (i18n). */
 export function answerText(
   question: Question,
@@ -328,11 +416,15 @@ export function answerText(
     case "single_choice":
       return optionLabel(String(v));
     case "multiple_choice":
-      return Array.isArray(v) ? v.map(optionLabel).join("; ") : "";
+      return choiceList(v).map(optionLabel).join("; ");
     case "yes_no":
       return v === true ? opts.yes : opts.no;
     case "gps":
       return isGps(v) ? `${v.lat.toFixed(6)}, ${v.lng.toFixed(6)}` : "";
+    case "table":
+      return tableRows(v)
+        .map((row) => (question.columns ?? []).map((c) => `${localized(c.label, c.label_sw, locale)}: ${cellText(c, row[c.id], opts)}`).join(", "))
+        .join(" | ");
     default:
       return String(v);
   }

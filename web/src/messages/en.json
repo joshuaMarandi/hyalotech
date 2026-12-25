@@ -111,7 +111,8 @@
     "myOrders": "My orders",
     "savedSuppliers": "Saved suppliers",
     "businessProfile": "Business profile",
-    "buyerSettings": "Settings"
+    "buyerSettings": "Settings",
+    "surveyReports": "Reports"
   },
   "auth": {
     "signInTitle": "Sign in to Hyalotech",
@@ -397,7 +398,10 @@
     "codeSlug": "Use 2 to 60 lowercase letters, numbers or underscores.",
     "notFuture": "The date cannot be in the future.",
     "endAfterStart": "The end date must be on or after the start date",
-    "url": "Enter a web address starting with http:// or https://"
+    "url": "Enter a web address starting with http:// or https://",
+    "columnsMin": "Add at least one column.",
+    "columnsMax": "Use at most 12 columns.",
+    "tableRows": "Use a whole number from 0 to 200."
   },
   "table": {
     "search": "Search",
@@ -1082,7 +1086,32 @@
     "previewGpsCaptured": "Location captured (sample)",
     "previewPhoto": "Take photo",
     "previewSignature": "Collect signature",
-    "previewMediaCaptured": "Captured (sample)"
+    "previewMediaCaptured": "Captured (sample)",
+    "table": {
+      "columns": "Columns",
+      "columnsHint": "Each column has its own type. In the field the officer adds one row at a time.",
+      "columnN": "Column {n}",
+      "removeColumn": "Remove column",
+      "columnLabel": "Column name",
+      "columnLabelSw": "Column name in Swahili",
+      "columnType": "Column type",
+      "required": "Required in every row",
+      "options": "Choices",
+      "optionsPlaceholder": "Maize | Mahindi\nBeans | Maharage",
+      "optionsHint": "One choice per line. Add the Swahili after a | sign.",
+      "addColumn": "Add column",
+      "minRows": "Fewest rows",
+      "maxRows": "Most rows",
+      "types": {
+        "text": "Text",
+        "number": "Number",
+        "date": "Date",
+        "yes_no": "Yes or no",
+        "single_choice": "One choice"
+      },
+      "addRow": "Add row",
+      "removeRow": "Remove row"
+    }
   },
   "questionTypes": {
     "text": "Text",
@@ -1094,7 +1123,8 @@
     "photo": "Photo",
     "signature": "Signature",
     "yes_no": "Yes or no",
-    "rating": "Rating"
+    "rating": "Rating",
+    "table": "Table"
   },
   "questionTypeHints": {
     "text": "Free text answer.",
@@ -1106,7 +1136,8 @@
     "photo": "One photo taken with the phone camera.",
     "signature": "The respondent signs on the screen.",
     "yes_no": "Yes or No.",
-    "rating": "Stars from 1 up to the scale you set."
+    "rating": "Stars from 1 up to the scale you set.",
+    "table": "You choose the columns; the officer adds as many rows as needed, for example one row per plot or per crop."
   },
   "conditionOps": {
     "equals": "is",
@@ -1128,7 +1159,9 @@
     "condition_ref": "The condition must use an earlier question.",
     "condition_value": "The condition value does not fit the question it uses.",
     "range": "Minimum and maximum do not fit together.",
-    "duplicate_id": "Duplicate question; delete and add it again."
+    "duplicate_id": "Duplicate question; delete and add it again.",
+    "table_columns": "A table question needs 1 to 12 columns.",
+    "column_label": "Every table column needs a name."
   },
   "answerErrors": {
     "required": "An answer is required.",
@@ -1136,7 +1169,8 @@
     "min": "Use {min} or more.",
     "max": "Use {max} or less.",
     "option": "Choose one of the listed options.",
-    "length": "The answer is too long."
+    "length": "The answer is too long.",
+    "cell": "Check the rows: a required cell is empty or a value is not valid."
   },
   "assignments": {
     "description": "Surveys and farmer visits given to field officers, with due dates and progress.",
@@ -1259,6 +1293,21 @@
       "pending": "Pending review",
       "valid": "Valid",
       "needs_correction": "Needs correction"
+    },
+    "attachments": {
+      "title": "Supporting documents",
+      "none": "No documents attached.",
+      "add": "Attach documents",
+      "uploading": "Uploading...",
+      "uploaded": "Documents attached",
+      "deleted": "Document removed",
+      "notUploaded": "not uploaded yet",
+      "delete": "Remove {name}",
+      "deleteTitle": "Remove this document?",
+      "deleteText": "The file is deleted from storage. This cannot be undone.",
+      "badType": "{name}: use a photo, PDF, Word, Excel or CSV file.",
+      "tooBig": "{name} is larger than 10 MB.",
+      "tooMany": "At most {max} documents per response."
     }
   },
   "landing": {
@@ -3900,6 +3949,46 @@
       "repliesHint": "Tell me when a farmer accepts or declines.",
       "languageNote": "Language, password and contact details are on your profile page.",
       "openProfile": "Open profile"
+    }
+  },
+  "surveyReports": {
+    "title": "Survey reports",
+    "description": "Responses per survey, farmer, officer and period, with table answers and attachments.",
+    "excel": "Excel",
+    "pdf": "Print or PDF",
+    "survey": "Survey",
+    "officer": "Officer",
+    "farmer": "Farmer",
+    "farm": "Farm",
+    "region": "Region",
+    "status": "Status",
+    "month": "Month",
+    "date": "Date",
+    "period": "Period",
+    "rows": "rows",
+    "pickSurvey": "Choose a survey to see its report.",
+    "loadError": "Could not load the report.",
+    "truncated": "Only the first {max} responses are shown. Narrow the dates or filters.",
+    "empty": "No responses for these filters.",
+    "noFarmer": "No farmer",
+    "summary": "Summary",
+    "measure": "Measure",
+    "value": "Value",
+    "byOfficer": "By officer",
+    "byFarmer": "By farmer",
+    "byMonth": "By month",
+    "responsesSheet": "Responses",
+    "attachmentsSheet": "Attachments",
+    "tablePrefix": "Table:",
+    "fileName": "File",
+    "fileType": "Type",
+    "mediaOnFile": "Photo on file",
+    "cards": {
+      "responses": "Responses",
+      "responsesNote": "{valid} valid, {pending} waiting for review",
+      "farmers": "Farmers reached",
+      "officers": "Officers",
+      "attachments": "Attachments"
     }
   }
 }

@@ -22,6 +22,7 @@ import {
   parseDefinition,
   type Answers,
   type Question,
+  choiceList,
 } from "@/lib/survey/logic";
 
 /** Responses read for the summary; above this the summary says it is partial. */
@@ -83,7 +84,7 @@ export function ResponsesSummary({ state }: { state: ListState }) {
         case "single_choice":
         case "multiple_choice": {
           const counts = new Map<string, number>();
-          for (const v of values) for (const x of Array.isArray(v) ? v : [String(v)]) counts.set(x, (counts.get(x) ?? 0) + 1);
+          for (const v of values) for (const x of Array.isArray(v) ? choiceList(v) : [String(v)]) counts.set(x, (counts.get(x) ?? 0) + 1);
           return { kind: "bars", question: q, answered, bars: (q.options ?? []).map((o) => ({ label: optLabel(o), count: counts.get(o.value) ?? 0 })) };
         }
         case "yes_no":

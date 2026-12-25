@@ -236,7 +236,7 @@ export function FinancePage() {
   );
 }
 
-function FarmerFilter({ value, onChange }: { value: string | null; onChange: (id: string | null) => void }) {
+export function FarmerFilter({ value, onChange }: { value: string | null; onChange: (id: string | null) => void }) {
   const [picked, setPicked] = useState<FarmerOption | null>(null);
   // After a reload only the id is in the address: look the name up once.
   const known = useQuery({

@@ -23,7 +23,9 @@ import {
   type AnswerValue,
   type Question,
   type SurveyDefinition,
+  choiceList,
 } from "@/lib/survey/logic";
+import { TableAnswerInput } from "./table-answer";
 
 /** Try the questionnaire as a field officer would see it, with live conditions. */
 export function SurveyPreviewSheet({
@@ -168,7 +170,7 @@ function PreviewQuestion({
       );
       break;
     case "multiple_choice": {
-      const list = Array.isArray(value) ? value : [];
+      const list = choiceList(value);
       input = (
         <div className="space-y-2">
           {(q.options ?? []).map((o) => (
@@ -231,6 +233,9 @@ function PreviewQuestion({
           {value ? t("builder.previewGpsCaptured") : t("builder.previewGps")}
         </Button>
       );
+      break;
+    case "table":
+      input = <TableAnswerInput question={q} value={value} onChange={onChange} />;
       break;
     case "photo":
     case "signature": {

@@ -27,8 +27,19 @@ const sqlFiles = (dir) =>
     .sort()
     .map((f) => ({ name: f, path: join(dir, f) }));
 
-const client = new pg.Client({ connectionString: url });
-await client.connect();
+let client;
+try {
+  client = new pg.Client({ connectionString: url });
+  await client.connect();
+} catch (e) {
+  // Never print the address: it holds the password.
+  console.error(
+    e.code === "ERR_INVALID_URL"
+      ? "DATABASE_URL is not a valid address. Check the port is a number and that @ : / # ? in the password are written as %40 %3A %2F %23 %3F."
+      : `Could not connect to the database: ${e.message}`,
+  );
+  process.exit(1);
+}
 
 /** Runs one file in a single transaction, like psql --single-transaction. */
 async function runFile(path, after) {

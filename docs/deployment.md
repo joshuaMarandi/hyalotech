@@ -220,12 +220,34 @@ sudo chown root:hyalotech /etc/hyalotech/db.env
 sudo chmod 640 /etc/hyalotech/db.env
 ```
 
-Set `DATABASE_URL` as the template explains. If the database is on another
-server, keep its port closed and open an SSH tunnel in a second terminal while
-you deploy:
+Fill it in as the template explains. When the database is on another server,
+`DB_SSH_TARGET` and `DB_REMOTE_PORT` make the deploy open an SSH tunnel for the
+migrations and close it afterwards, so the database port stays closed to the
+internet. The Supabase server has to accept the `hyalotech` user's SSH key, the
+same key made for GitHub in section 2 (do not create a new one, that would
+replace it and break `git pull`). Print it (once):
 
 ```bash
-ssh -N -L 15432:127.0.0.1:<db-port> <user>@<supabase-vps-ip>
+sudo cat ~hyalotech/.ssh/id_ed25519.pub
+```
+
+On the Supabase server, add that line to `~/.ssh/authorized_keys` of the user in
+`DB_SSH_TARGET`, starting it with
+`restrict,port-forwarding,permitopen="127.0.0.1:<db-port>" ` so the key can open
+only this tunnel. Then connect once from the web server to accept the host key:
+
+```bash
+sudo -iu hyalotech ssh -N -o ConnectTimeout=10 user@supabase-server-ip
+```
+
+Press Ctrl+C after it connects without asking for a password.
+
+Commands, as the `hyalotech` user (`deploy.sh` runs the first one itself):
+
+```bash
+bash /opt/hyalotech/src/deploy/migrate.sh                    # apply waiting files
+bash /opt/hyalotech/src/deploy/migrate.sh --status           # list, change nothing
+bash /opt/hyalotech/src/deploy/migrate.sh --baseline <file>  # see below
 ```
 
 **Migrations that were run by hand (once).** If earlier migrations were pasted
@@ -233,14 +255,16 @@ into the Supabase SQL editor, the table has no record of them and the deploy
 stops with a message. Record the last file you ran by hand, then deploy again:
 
 ```bash
-sudo -iu hyalotech bash -c 'set -a; . /etc/hyalotech/db.env; set +a; cd /opt/hyalotech/src/supabase && npm ci --omit=dev && npm run migrate -- --baseline 0024_reports.sql'
+sudo -iu hyalotech bash /opt/hyalotech/src/deploy/migrate.sh --baseline 0024_reports.sql
 ```
 
-This only writes the record; it runs nothing. To see what is applied and what is
-waiting, use `npm run migrate -- --status` the same way.
+This only writes the record; it runs nothing.
 
 **Seeds** (reference data, safe to repeat) are not run by the deploy. Run them
 after a migration adds new reference data:
+
+Open the tunnel first if the database is on another server (as in the migration
+commands), then:
 
 ```bash
 sudo -iu hyalotech bash -c 'set -a; . /etc/hyalotech/db.env; set +a; cd /opt/hyalotech/src/supabase && npm run seed'

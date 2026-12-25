@@ -26,22 +26,8 @@ set +a
 # Database migrations run first, because the new code may need them. Only
 # files not yet recorded in public.schema_migrations are applied, each in its
 # own transaction. A failure stops the deploy here and the site is untouched.
-# The database address lives in its own file so the running site never sees it.
-DB_ENV=/etc/hyalotech/db.env
-if [ ! -r "$DB_ENV" ]; then
-  echo "Missing $DB_ENV, so the database migrations cannot run." >&2
-  echo "Create it from $SRC/deploy/db.env.example (see docs/deployment.md, section 8)." >&2
-  exit 1
-fi
-cd "$SRC/supabase"
-npm ci --omit=dev --no-audit --no-fund
-(
-  set -a
-  # shellcheck disable=SC1090
-  . "$DB_ENV"
-  set +a
-  node scripts/db.mjs migrate
-)
+(cd "$SRC/supabase" && npm ci --omit=dev --no-audit --no-fund)
+bash "$SRC/deploy/migrate.sh"
 
 cd "$SRC/web"
 npm ci --no-audit --no-fund

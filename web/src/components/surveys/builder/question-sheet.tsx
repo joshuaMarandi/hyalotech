@@ -3,7 +3,7 @@
 import { useEffect, useMemo } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldSeparator, FieldSet, FieldLegend } from "@/components/ui/field";
@@ -52,9 +52,9 @@ export function QuestionSheet({
     if (open) form.reset(questionToForm(question));
   }, [open, question, form]);
 
-  const type = form.watch("type");
-  const sourceId = form.watch("show_if_question");
-  const op = form.watch("show_if_op");
+  const type = useWatch({ control: form.control, name: "type" });
+  const sourceId = useWatch({ control: form.control, name: "show_if_question" });
+  const op = useWatch({ control: form.control, name: "show_if_op" });
   const source = useMemo(() => earlier.find((q) => q.id === sourceId), [earlier, sourceId]);
   const ops = source ? conditionOpsFor(source.type) : [];
 

@@ -27,7 +27,9 @@ export function IdleCountdown() {
     const timer = window.setInterval(() => {
       const remaining = Math.round((last + minutes * 60_000 - Date.now()) / 1000);
       if (remaining <= 0) {
-        window.location.href = "/auth/signout?reason=idle";
+        // Sign-out is a route handler that clears cookies, so it needs a full page load.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign("/auth/signout?reason=idle");
         return;
       }
       setLeft(remaining <= WARN_SECONDS ? remaining : null);

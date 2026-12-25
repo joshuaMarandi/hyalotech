@@ -18,6 +18,7 @@ const common: Record<string, FilterFn> = {
 export const expensesDataset: DatasetDef<ExpenseRow> = {
   module: "expenses",
   table: "farm_expenses_list",
+  dateKey: "spent_on",
   select: "*",
   search: ["farmer_name", "farmer_code", "farm_code", "description", "notes", "season"],
   filters: { ...common, category: (q, v) => q.eq("category", v) },
@@ -43,6 +44,7 @@ export const expensesDataset: DatasetDef<ExpenseRow> = {
 export const harvestsDataset: DatasetDef<HarvestRow> = {
   module: "harvests",
   table: "harvests_list",
+  dateKey: "harvested_on",
   select: "*",
   search: ["farmer_name", "farmer_code", "farm_code", "grade", "notes", "season"],
   filters: common,
@@ -70,6 +72,7 @@ export const harvestsDataset: DatasetDef<HarvestRow> = {
 export const salesDataset: DatasetDef<SaleRow> = {
   module: "harvests",
   table: "harvest_sales_list",
+  dateKey: "sold_on",
   select: "*",
   search: ["farmer_name", "farmer_code", "farm_code", "buyer", "notes", "season"],
   filters: { ...common, payment: (q, v) => q.eq("payment_method", v) },
@@ -98,6 +101,7 @@ export const salesDataset: DatasetDef<SaleRow> = {
 export const loansDataset: DatasetDef<LoanRow> = {
   module: "loans",
   table: "loans_list",
+  dateKey: "issued_on",
   select: "*",
   search: ["farmer_name", "farmer_code", "loan_code", "lender_name", "purpose"],
   filters: {

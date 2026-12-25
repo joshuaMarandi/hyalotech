@@ -33,7 +33,7 @@ export function useDealerOptions() {
 }
 
 /** The dealers' catalogue (FR-FIN-08). Farmers order from here. */
-export function ProductsPage() {
+export function ProductsPage({ mode = "list" }: { mode?: "list" | "dialog" | "page" } = {}) {
   const t = useTranslations() as unknown as Translate;
   const format = useFormatter();
   const money = useMoney();
@@ -88,6 +88,8 @@ export function ProductsPage() {
   return (
     <>
       <CrudPage
+      mode={mode}
+      newRoute
         title={t("nav.products")}
         prefix="products"
         icon={Package}

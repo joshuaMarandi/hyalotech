@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Bug, CalendarDays, CheckCircle2, ClipboardCheck, Clock, FlaskConical, Map, Ruler, ShieldCheck, Tractor, TrendingUp, UserCheck, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bug, CheckCircle2, ClipboardCheck, Clock, FlaskConical, Map, Ruler, ShieldCheck, Tractor, UserCheck, Users, type LucideIcon } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { PageHeader } from "@/components/shared/page-header";
-import { RankedBars, ShareDonut, Sparkline, TimeColumns, TrendArea } from "@/components/dashboard/charts";
+import { DateRangeFilter } from "@/components/shared/date-range-filter";
+import { StatCard } from "@/components/shared/stat-card";
+import { RankedBars, ShareDonut, TimeColumns, TrendArea } from "@/components/dashboard/charts";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { can, scopeOf } from "@/lib/permissions";
 import type { SessionUser } from "@/lib/auth";
@@ -34,6 +36,9 @@ export type Summary = {
   scans: { needs_review: number; last_30_days: number };
 };
 
+/** Shape returned by public.dashboard_period() (migration 0026). */
+export type Period = { farmers: number; farms: number; responses: number; samples: number; scans: number; activities: number };
+
 type QueueRow = { id: string | null; survey_title: string | null; survey_title_sw: string | null; farmer_name: string | null; region_name: string | null; submitted_by_name: string | null; submitted_at: string | null };
 type OverdueRow = { id: string | null; kind: string | null; survey_title: string | null; survey_title_sw: string | null; officer_name: string | null; farmer_name: string | null; region_name: string | null; due_on: string | null };
 
@@ -43,11 +48,14 @@ export async function DashboardView({
   s,
   queue,
   overdue,
+  period,
 }: {
   user: Pick<SessionUser, "permissions" | "email"> & { profile: { full_name: string } };
   s: Summary | null;
   queue: QueueRow[] | null | undefined;
   overdue: OverdueRow[] | null | undefined;
+  /** Counts within the page date filter; null when all dates are shown. */
+  period?: Period | null;
 }) {
   const t = await getTranslations("dashboard");
   const format = await getFormatter();
@@ -78,11 +86,17 @@ export async function DashboardView({
     );
   }
 
-  const tiles: { show: boolean; label: string; value: string; note: string; icon: LucideIcon; href: string; tone?: "warning" }[] = [
+  const title = (en: string | null, sw: string | null) => (locale === "sw" && sw ? sw : en) ?? "";
+  const name = user.profile.full_name || user.email || "";
+  const inRange = (v: number | undefined) => (period ? t("kpi.inRange", { count: v ?? 0 }) : undefined);
+
+  // Every card links to its list; figures for the chosen dates are in the notes.
+  const kpis: { show: boolean; label: string; value: string; note?: string; icon: LucideIcon; href: string; tone?: "warning" }[] = [
+    { show: show.farmers, label: t("hero.title"), value: n(s.farmers.total), note: inRange(period?.farmers) ?? t("tiles.newNote", { count: s.farmers.last_30_days }), icon: Users, href: "/farmers" },
     { show: show.farms, label: t("tiles.farms"), value: n(s.farms.total), note: t("tiles.farmsNote", { count: s.farms.mapped }), icon: Tractor, href: "/farms" },
     { show: show.farms, label: t("tiles.area"), value: format.number(s.farms.area_ha, { maximumFractionDigits: 1 }), note: t("tiles.areaNote"), icon: Ruler, href: "/farm-map" },
     { show: show.officers, label: t("tiles.officers"), value: n(s.officers.active), note: t("tiles.officersNote", { count: s.assignments.open }), icon: UserCheck, href: "/admin/field-officers" },
-    { show: show.responses, label: t("tiles.responses"), value: n(s.responses.total), note: t("tiles.responsesNote", { count: s.responses.last_7_days }), icon: ClipboardCheck, href: "/surveys/responses" },
+    { show: show.responses, label: t("tiles.responses"), value: n(period?.responses ?? s.responses.total), note: period ? t("kpi.forDates") : t("tiles.responsesNote", { count: s.responses.last_7_days }), icon: ClipboardCheck, href: "/surveys/responses" },
     {
       show: show.responses,
       label: t("tiles.pending"),
@@ -92,90 +106,21 @@ export async function DashboardView({
       href: "/surveys/responses?status=pending",
       tone: s.responses.pending > 0 ? "warning" : undefined,
     },
+    { show: show.soil, label: t("kpi.samples"), value: n(period?.samples ?? s.soil.total), note: period ? t("kpi.forDates") : t("kpi.samplesNote", { count: s.soil.in_lab }), icon: FlaskConical, href: "/soil/samples" },
+    { show: show.scans, label: t("kpi.scans"), value: n(period?.scans ?? s.scans.last_30_days), note: period ? t("kpi.forDates") : t("kpi.scansNote"), icon: Bug, href: "/crop-protection/scans" },
   ];
-  const title = (en: string | null, sw: string | null) => (locale === "sw" && sw ? sw : en) ?? "";
-
-  const name = user.profile.full_name || user.email || "";
-  const glance = tiles.filter((x) => x.show);
+  const cards = kpis.filter((k) => k.show);
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-medium tracking-tight text-muted-foreground sm:text-3xl">
-            {t.rich("welcomeRich", { name: name.split(/\s+/)[0] || name, b: (chunks) => <span className="font-semibold text-figure">{chunks}</span> })}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">{regionWide ? t("description") : t("descriptionScoped")}</p>
-        </div>
-        <span className="inline-flex bg-card items-center gap-2 rounded-full border px-3 py-1.5 text-xs text-muted-foreground">
-          <CalendarDays className="size-3.5" aria-hidden />
-          {format.dateTime(new Date(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-        </span>
-      </header>
+      <PageHeader title={t("welcome", { name: name.split(/\s+/)[0] || name })} description={regionWide ? t("description") : t("descriptionScoped")} />
+      <DateRangeFilter defaultPeriod="all" />
 
-      {/* Headline figures: the farmer total as the hero tile, the rest at a glance. */}
-      {show.farmers || glance.length > 0 ? (
-        <div className="grid gap-4 lg:grid-cols-12">
-          {show.farmers ? (
-            <Card className={cn(glance.length > 0 ? "lg:col-span-4" : "lg:col-span-12")}>
-              <CardHeader>
-                <CardDescription>{t("hero.title")}</CardDescription>
-                <CardAction>
-                  <Link
-                    href="/farmers"
-                    aria-label={t("viewAll")}
-                    className="flex size-9 items-center justify-center rounded-full border text-muted-foreground transition-colors hover:text-figure"
-                  >
-                    <ArrowRight className="size-4 -rotate-45" aria-hidden />
-                  </Link>
-                </CardAction>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-4xl font-semibold tracking-tight text-figure tabular-nums sm:text-5xl">{n(s.farmers.total)}</p>
-                <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                  <Badge variant="outline" className="gap-1 border-success/40 bg-success/10 text-success">
-                    <TrendingUp className="size-3" aria-hidden />
-                    {`+${n(s.farmers.last_30_days)}`}
-                  </Badge>
-                  {t("hero.last30")}
-                </p>
-                <Sparkline values={s.farmers.by_month.map((m) => m.count)} />
-              </CardContent>
-            </Card>
-          ) : null}
-          {glance.length > 0 ? (
-            <Card className={show.farmers ? "lg:col-span-8" : "lg:col-span-12"}>
-              <CardHeader>
-                <CardTitle>{t("glance")}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-                  {glance.map((x) => (
-                    <Link
-                      key={x.label}
-                      href={x.href as never}
-                      className={cn(
-                        "group flex flex-col rounded-xl border bg-muted/40 p-3 transition-colors hover:border-brand-accent/50 hover:bg-muted",
-                        x.tone === "warning" && "border-warning/40",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "flex size-8 items-center justify-center rounded-full bg-brand-accent/15 text-brand-accent",
-                          x.tone === "warning" && "bg-warning/15 text-warning",
-                        )}
-                      >
-                        <x.icon className="size-4" aria-hidden />
-                      </span>
-                      <span className="mt-3 text-xs text-muted-foreground">{x.label}</span>
-                      <span className="text-xl font-semibold tracking-tight text-figure tabular-nums">{x.value}</span>
-                      <span className="mt-1 text-xs text-muted-foreground">{x.note}</span>
-                    </Link>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          ) : null}
+      {cards.length > 0 ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {cards.map((k) => (
+            <StatCard key={k.label} label={k.label} value={k.value} note={k.note} icon={k.icon} href={k.href} tone={k.tone} />
+          ))}
         </div>
       ) : null}
 

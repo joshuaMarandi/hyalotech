@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createColumnHelper } from "@tanstack/react-table";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -128,10 +128,9 @@ export function SamplesPage({ mode }: { mode: SamplesMode }) {
     <>
       <PageHeader
         title={title}
-        description={query.data ? t("soil.count", { count: query.data.total }) : description}
+        description={description}
         actions={
           <>
-            <ExportMenu dataset="soil-samples" module={mode === "lab" ? "soil_results" : mode === "reports" ? "soil_reports" : "soil_samples"} state={state} />
             {mode === "lab" && canImport ? (
               <Button variant="outline" onClick={() => setImporting(true)}>
                 <FileUp aria-hidden />
@@ -147,7 +146,10 @@ export function SamplesPage({ mode }: { mode: SamplesMode }) {
           </>
         }
       />
+      <DateRangeFilter />
       <DataTable
+        tableId="soil-samples"
+        toolbar={<ExportMenu dataset="soil-samples" module={mode === "lab" ? "soil_results" : mode === "reports" ? "soil_reports" : "soil_samples"} state={state} />}
         columns={columns}
         query={query}
         state={state}
@@ -185,22 +187,6 @@ export function SamplesPage({ mode }: { mode: SamplesMode }) {
               value={state.filters.crop}
               onChange={(v) => setFilter("crop", v)}
               options={(crops.data ?? []).map((c) => ({ value: c.code, label: c.name }))}
-            />
-            <Input
-              type="date"
-              className="h-8 w-38"
-              aria-label={t("soil.from")}
-              title={t("soil.from")}
-              value={state.filters.from ?? ""}
-              onChange={(e) => setFilter("from", e.target.value || undefined)}
-            />
-            <Input
-              type="date"
-              className="h-8 w-38"
-              aria-label={t("soil.to")}
-              title={t("soil.to")}
-              value={state.filters.to ?? ""}
-              onChange={(e) => setFilter("to", e.target.value || undefined)}
             />
             {canDelete && mode === "samples" ? (
               <Button variant={archived ? "secondary" : "ghost"} size="sm" onClick={() => setFilter("archived", archived ? undefined : "1")}>

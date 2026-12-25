@@ -125,10 +125,9 @@ export function LibraryPage() {
     <>
       <PageHeader
         title={t("nav.pestLibrary")}
-        description={query.data ? t("library.count", { count: query.data.total }) : t("library.description")}
+        description={t("library.description")}
         actions={
           <>
-            <ExportMenu dataset="pest-library" module="pest_library" state={state} />
             {canCreate ? (
               <Button onClick={() => setDialog({ open: true, row: null })}>
                 <Plus aria-hidden />
@@ -139,6 +138,8 @@ export function LibraryPage() {
         }
       />
       <DataTable
+        tableId="pest-library"
+        toolbar={<ExportMenu dataset="pest-library" module="pest_library" state={state} />}
         columns={columns}
         query={query}
         state={state}

@@ -1,10 +1,12 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { applyListQuery, defaultListState, pageRange, type DatasetDef, type ListState } from "@/lib/list";
+import { RANGE_FROM, RANGE_TO, rangeFromParams, type Period } from "@/lib/date-range";
 
 export type ListResult<Row> = { rows: Row[]; total: number };
 
@@ -26,9 +28,20 @@ export function useListState(def: DatasetDef<unknown>, initial?: Partial<ListSta
   return { state, update, setFilter, reset };
 }
 
+/** The page date filter from the address, as list filters (empty when the list has no date column). */
+export function useRangeFilters(dateKey: string | undefined, fallback: Period = "all"): Record<string, string | undefined> {
+  const params = useSearchParams();
+  const range = rangeFromParams(params, fallback);
+  return useMemo(
+    () => (dateKey ? { [RANGE_FROM]: range.from ?? undefined, [RANGE_TO]: range.to ?? undefined } : {}),
+    [dateKey, range.from, range.to],
+  );
+}
+
 export function useList<Row>(def: DatasetDef<Row>, state: ListState) {
   const q = useDeferredValue(state.q);
-  const effective = useMemo(() => ({ ...state, q }), [state, q]);
+  const range = useRangeFilters(def.dateKey, def.defaultPeriod);
+  const effective = useMemo(() => ({ ...state, q, filters: { ...state.filters, ...range } }), [state, q, range]);
 
   return useQuery<ListResult<Row>>({
     queryKey: ["list", def.table, def.select, effective],

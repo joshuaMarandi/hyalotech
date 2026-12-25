@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import { useFormatter, useTranslations } from "next-intl";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -93,12 +93,14 @@ export function FarmFormSheet({
           }
         : { ...empty, farmer_id: farmer?.id ?? "" },
     );
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- remounts the map editor each time the sheet opens
     setEditorKey((k) => k + 1);
   }, [open, farm, farmer, form]);
 
-  const boundary = form.watch("boundary");
-  const lat = form.watch("lat");
-  const lng = form.watch("lng");
+  const boundary = useWatch({ control: form.control, name: "boundary" });
+  const lat = useWatch({ control: form.control, name: "lat" });
+  const lng = useWatch({ control: form.control, name: "lng" });
+  const farmerId = useWatch({ control: form.control, name: "farmer_id" });
   const mappedHa = polygonAreaHa(boundary);
 
   const onSubmit = form.handleSubmit((v) =>
@@ -270,7 +272,7 @@ export function FarmFormSheet({
                   key={editorKey}
                   value={{ boundary, lat, lng }}
                   focus={null}
-                  farmerId={form.watch("farmer_id") || null}
+                  farmerId={farmerId || null}
                   onChange={(next) => {
                     form.setValue("boundary", next.boundary, { shouldDirty: true });
                     form.setValue("lat", next.lat, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });

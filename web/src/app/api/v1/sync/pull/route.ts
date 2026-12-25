@@ -209,7 +209,8 @@ export async function GET(request: NextRequest) {
   const resultBySample = new Map((results.data ?? []).map((r) => [r.sample_id, r]));
   const samples: PullSample[] = (sampleRows.data ?? []).map((r) => {
     const res = resultBySample.get(r.id);
-    const { sample_id: _sampleId, ...values } = res ?? { sample_id: null };
+    const values: Partial<NonNullable<typeof res>> = { ...(res ?? {}) };
+    delete values.sample_id;
     return {
       id: r.id,
       client_uuid: r.client_uuid,
@@ -260,8 +261,16 @@ export async function GET(request: NextRequest) {
     language: r.language as PullRecommendation["language"],
     items: (items.data ?? [])
       .filter((i) => i.recommendation_id === r.id)
-      .map(({ recommendation_id: _rec, ...i }) => ({ ...i, rate_per_ha: Number(i.rate_per_ha), total_quantity: Number(i.total_quantity) })),
-    calendar: (calendar.data ?? []).filter((c) => c.recommendation_id === r.id).map(({ recommendation_id: _rec, ...c }) => c),
+      .map((row) => {
+        const { recommendation_id, ...i } = row;
+        void recommendation_id;
+        return { ...i, rate_per_ha: Number(i.rate_per_ha), total_quantity: Number(i.total_quantity) };
+      }),
+    calendar: (calendar.data ?? []).filter((c) => c.recommendation_id === r.id).map((row) => {
+      const { recommendation_id, ...c } = row;
+      void recommendation_id;
+      return c;
+    }),
   }));
 
   // Pest scans: an officer gets the scans they took; a farmer gets their own.

@@ -41,7 +41,7 @@ function useAgents(enabled: boolean) {
 }
 
 /** Questions and problems raised by any user, answered by support staff (FR-KNW-03). */
-export function TicketsPage() {
+export function TicketsPage({ mode = "list" }: { mode?: "list" | "dialog" | "page" } = {}) {
   const t = useTranslations() as unknown as Translate;
   const format = useFormatter();
   const regionList = useRegions();
@@ -97,6 +97,8 @@ export function TicketsPage() {
   return (
     <>
       <CrudPage
+      mode={mode}
+      newRoute
         title={t("nav.supportTickets")}
         prefix="tickets"
         icon={LifeBuoy}

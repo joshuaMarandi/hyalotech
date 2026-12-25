@@ -1,11 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Plus, Upload, Users } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -24,7 +26,9 @@ import { usePeopleLandDialogs } from "./use-people-land-dialogs";
 
 const col = createColumnHelper<typeof dataTableFeatures, FarmerListRow>();
 
-export function FarmersPage() {
+/** `creating` opens the new-farmer form on arrival (the .../new address). */
+export function FarmersPage({ creating = false }: { creating?: boolean } = {}) {
+  const router = useRouter();
   const t = useTranslations();
   const format = useFormatter();
   const queryClient = useQueryClient();
@@ -34,7 +38,7 @@ export function FarmersPage() {
   const canSeeOfficers = useCan("field_officers", "view");
   const { state, update, setFilter, reset } = useListState(farmersDataset as never);
   const query = useList(farmersDataset, state);
-  const { actions, dialogs } = usePeopleLandDialogs();
+  const { actions, dialogs } = usePeopleLandDialogs(creating ? { creating: "farmer", onCreateClosed: () => router.replace("/farmers") } : {});
   const [importOpen, setImportOpen] = useState(false);
   const [archive, setArchive] = useState<{ row: FarmerListRow; restore: boolean } | null>(null);
   const [archiving, setArchiving] = useState(false);
@@ -128,7 +132,7 @@ export function FarmersPage() {
     <>
       <PageHeader
         title={t("nav.farmers")}
-        description={query.data ? t("farmers.count", { count: query.data.total }) : t("farmers.description")}
+        description={t("farmers.description")}
         actions={
           <>
             {canCreate ? (
@@ -137,7 +141,6 @@ export function FarmersPage() {
                 {t("common.import")}
               </Button>
             ) : null}
-            <ExportMenu dataset="farmers" module="farmers" state={state} />
             {canCreate ? (
               <Button onClick={actions.addFarmer}>
                 <Plus aria-hidden />
@@ -147,7 +150,10 @@ export function FarmersPage() {
           </>
         }
       />
+      <DateRangeFilter />
       <DataTable
+        tableId="farmers"
+        toolbar={<ExportMenu dataset="farmers" module="farmers" state={state} />}
         columns={columns}
         query={query}
         state={state}

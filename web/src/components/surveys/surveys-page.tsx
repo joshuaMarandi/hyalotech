@@ -182,10 +182,9 @@ export function SurveysPage() {
     <>
       <PageHeader
         title={t("nav.surveys")}
-        description={query.data ? t("surveys.count", { count: query.data.total }) : t("surveys.description")}
+        description={t("surveys.description")}
         actions={
           <>
-            <ExportMenu dataset="surveys" module="surveys" state={state} />
             {canCreate ? (
               <Button onClick={() => setForm({ open: true, survey: null })}>
                 <Plus aria-hidden />
@@ -196,6 +195,8 @@ export function SurveysPage() {
         }
       />
       <DataTable
+        tableId="surveys"
+        toolbar={<ExportMenu dataset="surveys" module="surveys" state={state} />}
         columns={columns}
         query={query}
         state={state}

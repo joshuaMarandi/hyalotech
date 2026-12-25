@@ -11,6 +11,7 @@ export type SavedReportRow = Tables<"saved_reports_list">;
 export const trainingsDataset: DatasetDef<TrainingRow> = {
   module: "trainings",
   table: "trainings_list",
+  dateKey: "starts_at",
   select: "*",
   search: ["title", "venue", "trainer", "description"],
   filters: {
@@ -70,6 +71,7 @@ export const learningDataset: DatasetDef<LearningRow> = {
 export const ticketsDataset: DatasetDef<TicketRow> = {
   module: "support_tickets",
   table: "support_tickets_list",
+  dateKey: "created_at",
   select: "*",
   search: ["ticket_code", "subject", "body", "raised_by_name", "farmer_code"],
   filters: {

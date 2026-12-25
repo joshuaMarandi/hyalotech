@@ -207,10 +207,9 @@ export function IrrigationPage() {
     <>
       <PageHeader
         title={t("nav.irrigation")}
-        description={query.data ? t("irrigation.count", { count: query.data.total }) : t("irrigation.description")}
+        description={t("irrigation.description")}
         actions={
           <>
-            <ExportMenu dataset="irrigation" module="irrigation" state={state} />
             {canCreate ? (
               <Button onClick={() => setDialog({ open: true, row: null })}>
                 <Plus aria-hidden />
@@ -250,6 +249,8 @@ export function IrrigationPage() {
       </div>
 
       <DataTable
+        tableId="irrigation"
+        toolbar={<ExportMenu dataset="irrigation" module="irrigation" state={state} />}
         columns={columns}
         query={query}
         state={state}

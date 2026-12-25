@@ -7,6 +7,7 @@ export type ActivityListRow = Tables<"farm_activities_list">;
 export const activitiesDataset: DatasetDef<ActivityListRow> = {
   module: "farm_activities",
   table: "farm_activities_list",
+  dateKey: "done_on",
   select: "*",
   search: ["farmer_name", "farmer_code", "farm_code", "farm_name", "product", "notes", "rec_code"],
   filters: {

@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
-import { DashboardView, type Summary } from "@/components/dashboard/dashboard-view";
+import { DashboardView, type Period, type Summary } from "@/components/dashboard/dashboard-view";
+import { rangeFromParams } from "@/lib/date-range";
 import { requireUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const user = await requireUser();
+  const range = rangeFromParams(await searchParams, "all");
+  const ranged = Boolean(range.from || range.to);
   const supabase = await createClient();
   const perms = user.permissions;
   const showResponses = can(perms, "survey_responses", "view");
   const showAssignments = can(perms, "survey_assignments", "view");
 
-  const [summaryRes, queueRes, overdueRes] = await Promise.all([
+  const [summaryRes, periodRes, queueRes, overdueRes] = await Promise.all([
     supabase.rpc("dashboard_summary"),
+    ranged ? supabase.rpc("dashboard_period", { p_from: range.from ?? undefined, p_to: range.to ?? undefined }) : null,
     showResponses
       ? supabase
           .from("survey_responses_list")
@@ -34,5 +38,5 @@ export default async function DashboardPage() {
       : null,
   ]);
 
-  return <DashboardView user={user} s={summaryRes.data as Summary | null} queue={queueRes?.data} overdue={overdueRes?.data} />;
+  return <DashboardView user={user} s={summaryRes.data as Summary | null} queue={queueRes?.data} overdue={overdueRes?.data} period={(periodRes?.data as Period | null) ?? null} />;
 }

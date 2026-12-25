@@ -19,7 +19,7 @@ import { newsSchema } from "@/lib/validation";
 const col = createColumnHelper<typeof dataTableFeatures, NewsRow>();
 
 /** Announcements, shown to every role or to the roles picked (FR-KNW-04). */
-export function NewsPage() {
+export function NewsPage({ mode = "list" }: { mode?: "list" | "dialog" | "page" } = {}) {
   const t = useTranslations() as unknown as Translate;
   const format = useFormatter();
   const locale = useLocale();
@@ -79,6 +79,8 @@ export function NewsPage() {
   return (
     <>
       <CrudPage
+      mode={mode}
+      newRoute
         title={t("nav.news")}
         prefix="news"
         icon={Newspaper}

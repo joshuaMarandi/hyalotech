@@ -14,7 +14,7 @@ import { FarmerCell, num, str, today, txt, useCropOptions, useDay, useFinanceFil
 
 const col = createColumnHelper<typeof dataTableFeatures, ExpenseRow>();
 
-export function ExpensesPage() {
+export function ExpensesPage({ mode = "list" }: { mode?: "list" | "dialog" | "page" } = {}) {
   const t = useTranslations() as unknown as Translate;
   const money = useMoney();
   const day = useDay();
@@ -54,6 +54,8 @@ export function ExpensesPage() {
 
   return (
     <CrudPage
+      mode={mode}
+      newRoute
       title={t("nav.expenses")}
       prefix="finance.expenses"
       icon={Receipt}

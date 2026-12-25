@@ -2,7 +2,7 @@
 
 import { useEffect, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -37,7 +37,7 @@ export function OfficerFormDialog({
     defaultValues: { employee_no: "", region_id: null, district_id: null, is_active: true },
   });
   const { errors } = form.formState;
-  const regionId = form.watch("region_id");
+  const regionId = useWatch({ control: form.control, name: "region_id" });
   const regions = useRegions();
   const districts = useDistricts(regionId);
 

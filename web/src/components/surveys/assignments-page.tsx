@@ -9,6 +9,7 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge, type StatusTone } from "@/components/shared/status-badge";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -165,10 +166,9 @@ export function AssignmentsPage() {
     <>
       <PageHeader
         title={t("nav.surveyAssignments")}
-        description={query.data ? t("assignments.count", { count: query.data.total }) : t("assignments.description")}
+        description={t("assignments.description")}
         actions={
           <>
-            <ExportMenu dataset="survey-assignments" module="survey_assignments" state={state} />
             {canCreate ? (
               <Button onClick={() => setAddOpen(true)}>
                 <Plus aria-hidden />
@@ -178,7 +178,10 @@ export function AssignmentsPage() {
           </>
         }
       />
+      <DateRangeFilter />
       <DataTable
+        tableId="survey-assignments"
+        toolbar={<ExportMenu dataset="survey-assignments" module="survey_assignments" state={state} />}
         columns={columns}
         query={query}
         state={state}

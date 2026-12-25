@@ -91,7 +91,7 @@ export const navigation: NavGroup[] = [
   {
     title: "soilLab",
     items: [
-      { title: "soilSamples", href: "/soil/samples", icon: TestTube, module: "soil_samples", phase: 4, create: true },
+      { title: "soilSamples", href: "/soil/samples", icon: TestTube, module: "soil_samples", phase: 4 },
       { title: "labResults", href: "/soil/results", icon: FlaskConical, module: "soil_results", phase: 4, badge: "results_to_approve" },
       { title: "soilReports", href: "/soil/reports", icon: FileText, module: "soil_reports", phase: 4 },
       { title: "cropRequirements", href: "/soil/crop-requirements", icon: Sprout, module: "crop_requirements", phase: 4 },
@@ -109,7 +109,7 @@ export const navigation: NavGroup[] = [
   {
     title: "farmManagement",
     items: [
-      { title: "activities", href: "/farm-management/activities", icon: Activity, module: "farm_activities", phase: 5, create: true },
+      { title: "activities", href: "/farm-management/activities", icon: Activity, module: "farm_activities", phase: 5 },
       { title: "irrigation", href: "/farm-management/irrigation", icon: Droplets, module: "irrigation", phase: 5 },
       {
         title: "finance",
@@ -120,7 +120,7 @@ export const navigation: NavGroup[] = [
         children: [
           { title: "expenses", href: "/farm-management/finance/expenses", module: "expenses", phase: 5, create: true },
           { title: "harvests", href: "/farm-management/finance/harvests", module: "harvests", phase: 5, create: true },
-          { title: "loans", href: "/farm-management/finance/loans", module: "loans", phase: 5 },
+          { title: "loans", href: "/farm-management/finance/loans", module: "loans", phase: 5, create: true },
         ],
       },
       { title: "priceReferences", href: "/farm-management/prices", icon: Tags, module: "price_references", phase: 5 },
@@ -130,7 +130,7 @@ export const navigation: NavGroup[] = [
     title: "marketplace",
     items: [
       { title: "agroDealers", href: "/marketplace/dealers", icon: Store, module: "agro_dealers", phase: 5 },
-      { title: "products", href: "/marketplace/products", icon: Package, module: "dealer_products", phase: 5 },
+      { title: "products", href: "/marketplace/products", icon: Package, module: "dealer_products", phase: 5, create: true },
       { title: "orders", href: "/marketplace/orders", icon: ShoppingCart, module: "orders", phase: 5 },
       { title: "financialProviders", href: "/marketplace/financial-providers", icon: Landmark, module: "financial_providers", phase: 5 },
     ],
@@ -138,9 +138,9 @@ export const navigation: NavGroup[] = [
   {
     title: "knowledge",
     items: [
-      { title: "trainings", href: "/knowledge/trainings", icon: GraduationCap, module: "trainings", phase: 6 },
+      { title: "trainings", href: "/knowledge/trainings", icon: GraduationCap, module: "trainings", phase: 6, create: true },
       { title: "learningCentre", href: "/knowledge/learning", icon: BookOpen, module: "learning_resources", phase: 6 },
-      { title: "supportTickets", href: "/knowledge/support", icon: LifeBuoy, module: "support_tickets", phase: 6 },
+      { title: "supportTickets", href: "/knowledge/support", icon: LifeBuoy, module: "support_tickets", phase: 6, create: true },
       { title: "news", href: "/knowledge/news", icon: Newspaper, module: "news", phase: 6 },
     ],
   },

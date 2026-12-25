@@ -43,7 +43,7 @@ const toLocal = (iso: string | null | undefined) => {
 };
 
 /** Training sessions, attendance and materials (FR-KNW-01). */
-export function TrainingsPage() {
+export function TrainingsPage({ mode = "list" }: { mode?: "list" | "dialog" | "page" } = {}) {
   const t = useTranslations() as unknown as Translate;
   const format = useFormatter();
   const regions = useRegions();
@@ -102,6 +102,8 @@ export function TrainingsPage() {
   return (
     <>
       <CrudPage
+      mode={mode}
+      newRoute
         title={t("nav.trainings")}
         prefix="trainings"
         icon={GraduationCap}

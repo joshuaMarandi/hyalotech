@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { Plus, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
@@ -10,9 +12,9 @@ import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { PageHeader } from "@/components/shared/page-header";
+import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { ExportMenu } from "@/components/shared/data-table/export-menu";
-import { FilterSelect } from "@/components/shared/data-table/filter-select";
 import { RowActions } from "@/components/shared/data-table/row-actions";
 import { useList, useListState } from "@/components/shared/data-table/use-list";
 import { useCan } from "@/components/providers/session-provider";
@@ -60,6 +62,9 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
   above,
   initial,
   noArchive,
+  mode = "list",
+  newRoute,
+  phoneColumns,
 }: {
   title: string;
   prefix: string;
@@ -80,6 +85,16 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
   initial?: { filters?: Record<string, string | undefined> };
   /** Rows of this list cannot be archived. */
   noArchive?: boolean;
+  /**
+   * "list" (default) shows the list. "dialog" shows only the new-record form
+   * over the page (the @modal route), "page" shows it as a page (a direct
+   * visit to .../new).
+   */
+  mode?: "list" | "dialog" | "page";
+  /** The module has a .../new route; Add goes there instead of opening the dialog in place. */
+  newRoute?: boolean;
+  /** Column ids kept on phones */
+  phoneColumns?: string[];
 }) {
   // Keys are built from the module prefix at runtime.
   const t = useTranslations() as unknown as Translate;
@@ -89,6 +104,9 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
   const canDelete = useCan(module, "delete") && !noArchive;
   const { state, update, setFilter, reset } = useListState(dataset as never, initial);
   const query = useList(dataset, state);
+  const router = useRouter();
+  const pathname = usePathname();
+  const listPath = pathname.replace(/\/new$/, "");
   const [dialog, setDialog] = useState<{ open: boolean; row: Row | null }>({ open: false, row: null });
   const [archive, setArchive] = useState<Row | null>(null);
   const [archiving, setArchiving] = useState(false);
@@ -105,6 +123,30 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
     toast.success(t(`${prefix}.${dialog.row ? "updated" : "created"}`));
     await refresh();
   };
+
+  if (mode !== "list" && form) {
+    const close = () => (mode === "dialog" ? router.back() : router.push(listPath));
+    const formProps = {
+      title: t(`${prefix}.addTitle`),
+      description: t(`${prefix}.formDescription`),
+      fields: form.fields,
+      schema: form.schema,
+      defaults: form.toValues(null),
+      editing: false,
+      onSave: save,
+      wide: true,
+      draftKey: `${module}.new`,
+    };
+    if (mode === "page") {
+      return (
+        <>
+          <PageHeader title={t(`${prefix}.addTitle`)} description={t(`${prefix}.formDescription`)} />
+          <RecordFormDialog {...formProps} open inline onOpenChange={(o) => !o && close()} />
+        </>
+      );
+    }
+    return <RecordFormDialog {...formProps} open onOpenChange={(o) => !o && close()} />;
+  }
 
   const doArchive = async () => {
     if (!archive?.id) return;
@@ -141,24 +183,28 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
 
   const filtered = Boolean(state.q) || Object.values(state.filters).some(Boolean);
   const Icon = icon;
+  const addButton = newRoute ? (
+    <Button asChild>
+      <Link href={`${listPath}/new`}>
+        <Plus aria-hidden />
+        {t(`${prefix}.add`)}
+      </Link>
+    </Button>
+  ) : (
+    <Button onClick={() => setDialog({ open: true, row: null })}>
+      <Plus aria-hidden />
+      {t(`${prefix}.add`)}
+    </Button>
+  );
 
   return (
     <>
       <PageHeader
         title={title}
-        description={query.data ? t(`${prefix}.count`, { count: query.data.total }) : t(`${prefix}.description`)}
-        actions={
-          <>
-            <ExportMenu dataset={datasetKey} module={module} state={state} />
-            {form && canCreate ? (
-              <Button onClick={() => setDialog({ open: true, row: null })}>
-                <Plus aria-hidden />
-                {t(`${prefix}.add`)}
-              </Button>
-            ) : null}
-          </>
-        }
+        description={t(`${prefix}.description`)}
+        actions={form && canCreate ? addButton : null}
       />
+      {dataset.dateKey ? <DateRangeFilter defaultPeriod={dataset.defaultPeriod} /> : null}
       {above}
       <DataTable
         columns={allColumns}
@@ -169,22 +215,17 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
         searchPlaceholder={t(`${prefix}.searchPlaceholder`)}
         getRowId={(r) => r.id ?? ""}
         onRowClick={onRowClick ?? (form && canEdit ? (r) => setDialog({ open: true, row: r }) : undefined)}
-        filters={
-          <>
-            {filters.map((f) => (
-              <FilterSelect key={f.key} label={f.label} value={state.filters[f.key]} onChange={(v) => setFilter(f.key, v)} options={f.options} />
-            ))}
-            {filtered ? (
-              <Button variant="ghost" size="sm" onClick={reset}>
-                {t("table.reset")}
-              </Button>
-            ) : null}
-          </>
-        }
+        filterDefs={filters}
+        onFilterChange={setFilter}
+        onClearFilters={reset}
+        tableId={datasetKey}
+        phoneColumns={phoneColumns}
+        toolbar={<ExportMenu dataset={datasetKey} module={module} state={state} />}
         empty={{
           icon: Icon,
           title: filtered ? t("table.noMatches") : t(`${prefix}.emptyTitle`),
           description: filtered ? t("table.noMatchesHint") : t(`${prefix}.emptyDescription`),
+          action: !filtered && form && canCreate ? addButton : undefined,
         }}
       />
       {form ? (
@@ -199,7 +240,8 @@ export function CrudPage<Row extends { id: string | null; deleted_at?: string | 
           editing={Boolean(dialog.row)}
           initialFarmer={dialog.row && form.initialFarmer ? form.initialFarmer(dialog.row) : null}
           onSave={save}
-          wide={form.wide}
+          wide={form.wide ?? true}
+          draftKey={`${module}.new`}
         />
       ) : null}
       <ConfirmDialog

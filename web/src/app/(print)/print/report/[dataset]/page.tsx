@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Letterhead, PrintFooter } from "@/components/shared/letterhead";
 import { PrintButton } from "@/components/reports/print-button";
 import { buildExportTable, columnsParam } from "@/lib/api/export-rows";
 import { requirePermission } from "@/lib/auth";
@@ -36,16 +37,15 @@ export default async function Page({ params, searchParams }: PageProps<"/print/r
       <div className="mb-6 flex justify-end print:hidden">
         <PrintButton />
       </div>
-      <header className="mb-4 flex items-start justify-between gap-4 border-b pb-3">
-        <div>
-          <p className="text-sm font-semibold text-figure">{t("common.company")}</p>
-          <h1 className="text-xl font-semibold">{title}</h1>
-        </div>
-        <div className="text-right text-xs text-muted-foreground">
-          <div>{format.dateTime(new Date(), { dateStyle: "long", timeStyle: "short" })}</div>
-          {"error" in table ? null : <div>{t("reports.rowCount", { count: table.body.length })}</div>}
-        </div>
-      </header>
+      <Letterhead
+        title={title}
+        meta={
+          <>
+            <div>{format.dateTime(new Date(), { dateStyle: "long", timeStyle: "short" })}</div>
+            {"error" in table ? null : <div>{t("reports.rowCount", { count: table.body.length })}</div>}
+          </>
+        }
+      />
       {"error" in table ? (
         <p className="text-sm text-destructive">{table.error}</p>
       ) : table.body.length === 0 ? (
@@ -77,6 +77,7 @@ export default async function Page({ params, searchParams }: PageProps<"/print/r
           {table.truncated ? <p className="mt-3 text-xs text-muted-foreground">{t("reports.truncated", { count: MAX_ROWS })}</p> : null}
         </>
       )}
+      <PrintFooter />
     </div>
   );
 }

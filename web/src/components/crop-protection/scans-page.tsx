@@ -5,6 +5,7 @@ import { ScanSearch } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { createColumnHelper } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
+import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DataTable, dataTableFeatures, type DataTableColumn } from "@/components/shared/data-table/data-table";
@@ -72,10 +73,12 @@ export function ScansPage({ initialFilters }: { initialFilters: Record<string, s
     <>
       <PageHeader
         title={t("nav.pestScans")}
-        description={query.data ? t("scans.count", { count: query.data.total }) : t("scans.description")}
-        actions={<ExportMenu dataset="pest-scans" module="pest_scans" state={state} />}
+        description={t("scans.description")}
       />
+      <DateRangeFilter />
       <DataTable
+        tableId="pest-scans"
+        toolbar={<ExportMenu dataset="pest-scans" module="pest_scans" state={state} />}
         columns={columns}
         query={query}
         state={state}

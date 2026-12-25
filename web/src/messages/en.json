@@ -39,7 +39,10 @@
     "updatedAt": "Updated",
     "error": "Something went wrong. Try again.",
     "remove": "Remove",
-    "chooseFarm": "Choose a farm"
+    "chooseFarm": "Choose a farm",
+    "draftRestored": "Your unsaved input was restored.",
+    "discardDraft": "Discard it",
+    "companyAddress": "Ubungo, Dar es Salaam, Tanzania"
   },
   "nav": {
     "groups": {
@@ -207,7 +210,8 @@
       "responses": "Survey responses",
       "responsesNote": "{count} in the last 7 days",
       "pending": "Waiting for review",
-      "pendingNote": "{count} sent back for correction"
+      "pendingNote": "{count} sent back for correction",
+      "newNote": "{count} new in the last 30 days"
     },
     "charts": {
       "registrations": "Farmer registrations",
@@ -276,6 +280,14 @@
       "m3": "3 months",
       "m6": "6 months",
       "m12": "12 months"
+    },
+    "kpi": {
+      "inRange": "{count} new in the chosen dates",
+      "forDates": "In the chosen dates",
+      "samples": "Soil samples",
+      "samplesNote": "{count} at the laboratory",
+      "scans": "Pest scans",
+      "scansNote": "In the last 30 days"
     }
   },
   "module": {
@@ -384,7 +396,11 @@
     "exportCsv": "CSV (.csv)",
     "exportFiltered": "Exports the rows that match the current search and filters.",
     "exportPdf": "PDF (print)",
-    "saveAsReport": "Save as report"
+    "saveAsReport": "Save as report",
+    "filter": "Filter",
+    "columns": "Columns",
+    "removeFilter": "Remove filter {name}",
+    "clearFilters": "Clear filters"
   },
   "geo": {
     "location": "Location",
@@ -2913,5 +2929,25 @@
     "rowCount": "{count, plural, one {# row} other {# rows}}",
     "noRows": "No rows match these filters.",
     "truncated": "Only the first {count} rows are shown. Download Excel for the full list."
+  },
+  "dateFilter": {
+    "label": "Dates: {range}",
+    "month": "Month",
+    "year": "Year",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply dates",
+    "periods": {
+      "today": "Today",
+      "last_3_days": "Last 3 days",
+      "this_week": "This week",
+      "last_week": "Last week",
+      "this_month": "This month",
+      "last_month": "Last month",
+      "this_quarter": "This quarter",
+      "this_year": "This year",
+      "past_6_months": "Past 6 months",
+      "all": "All dates"
+    }
   }
 }

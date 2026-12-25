@@ -24,7 +24,7 @@ const FILE_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", 
 const MAX_FILE = 50 * 1024 * 1024;
 
 /** Articles, videos, photos and documents for farmers and staff (FR-KNW-02). */
-export function LearningPage() {
+export function LearningPage({ mode = "list" }: { mode?: "list" | "dialog" | "page" } = {}) {
   const t = useTranslations() as unknown as Translate;
   const format = useFormatter();
   const locale = useLocale();
@@ -100,6 +100,8 @@ export function LearningPage() {
   return (
     <>
       <CrudPage
+      mode={mode}
+      newRoute
         title={t("nav.learningCentre")}
         prefix="learning"
         icon={BookOpen}

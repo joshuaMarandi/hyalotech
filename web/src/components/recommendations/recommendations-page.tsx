@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createColumnHelper } from "@tanstack/react-table";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -110,10 +111,9 @@ export function RecommendationsPage({ initialOpen, initialFilters }: { initialOp
     <>
       <PageHeader
         title={t("nav.recommendations")}
-        description={query.data ? t("recs.count", { count: query.data.total }) : t("recs.description")}
+        description={t("recs.description")}
         actions={
           <>
-            <ExportMenu dataset="recommendations" module="recommendations" state={state} />
             {canCreate ? (
               <Button onClick={() => setGenerating(true)}>
                 <Sparkles aria-hidden />
@@ -123,7 +123,10 @@ export function RecommendationsPage({ initialOpen, initialFilters }: { initialOp
           </>
         }
       />
+      <DateRangeFilter />
       <DataTable
+        tableId="recommendations"
+        toolbar={<ExportMenu dataset="recommendations" module="recommendations" state={state} />}
         columns={columns}
         query={query}
         state={state}

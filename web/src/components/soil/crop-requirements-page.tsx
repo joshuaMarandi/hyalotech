@@ -115,7 +115,6 @@ function RequirementsTab() {
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
-        <ExportMenu dataset="crop-requirements" module="crop_requirements" state={state} />
         {canCreate ? (
           <Button onClick={() => setDialog({ open: true, row: null })}>
             <Plus aria-hidden />
@@ -124,6 +123,8 @@ function RequirementsTab() {
         ) : null}
       </div>
       <DataTable
+        tableId="crop-requirements"
+        toolbar={<ExportMenu dataset="crop-requirements" module="crop_requirements" state={state} />}
         columns={columns}
         query={query}
         state={state}
@@ -252,7 +253,6 @@ function ProductsTab() {
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
-        <ExportMenu dataset="fertilizer-products" module="crop_requirements" state={state} />
         {canCreate ? (
           <Button onClick={() => setDialog({ open: true, row: null })}>
             <Plus aria-hidden />
@@ -261,6 +261,8 @@ function ProductsTab() {
         ) : null}
       </div>
       <DataTable
+        tableId="fertilizer-products"
+        toolbar={<ExportMenu dataset="fertilizer-products" module="crop_requirements" state={state} />}
         columns={columns}
         query={query}
         state={state}

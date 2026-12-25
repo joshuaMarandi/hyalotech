@@ -41,7 +41,7 @@ export function useRoleUsers(role: string, enabled: boolean) {
   });
 }
 
-export function DealersPage() {
+export function DealersPage({ mode = "list" }: { mode?: "list" | "dialog" | "page" } = {}) {
   const t = useTranslations() as unknown as Translate;
   const { permissions } = useSession();
   const isAdmin = scopeOf(permissions, "agro_dealers", "edit") === "all";
@@ -111,6 +111,8 @@ export function DealersPage() {
   return (
     <>
       <CrudPage
+      mode={mode}
+      newRoute
         title={t("nav.agroDealers")}
         prefix="dealers"
         icon={Store}

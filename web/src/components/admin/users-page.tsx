@@ -86,10 +86,9 @@ export function UsersPage() {
     <>
       <PageHeader
         title={t("nav.users")}
-        description={query.data ? t("users.count", { count: query.data.total }) : t("users.description")}
+        description={t("users.description")}
         actions={
           <>
-            <ExportMenu dataset="users" module="users" state={state} />
             {canCreate ? (
               <Button onClick={() => setDialog({ open: true, user: null })}>
                 <Plus aria-hidden />
@@ -100,6 +99,8 @@ export function UsersPage() {
         }
       />
       <DataTable
+        tableId="users"
+        toolbar={<ExportMenu dataset="users" module="users" state={state} />}
         columns={columns}
         query={query}
         state={state}

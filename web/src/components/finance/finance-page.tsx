@@ -95,7 +95,6 @@ export function FinancePage() {
                 </Link>
               </Button>
             ))}
-            <ExportMenu dataset="finance-pnl" module="finance" state={state} />
           </>
         }
       />
@@ -108,6 +107,8 @@ export function FinancePage() {
         ))}
       </div>
       <DataTable
+        tableId="finance-pnl"
+        toolbar={<ExportMenu dataset="finance-pnl" module="finance" state={state} />}
         columns={columns}
         query={query}
         state={state}

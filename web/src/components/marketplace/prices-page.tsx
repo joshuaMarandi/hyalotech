@@ -15,7 +15,7 @@ import { PACK_UNITS, PRICE_KINDS, priceSchema } from "@/lib/validation";
 const col = createColumnHelper<typeof dataTableFeatures, PriceRow>();
 
 /** Reference prices for inputs, with the dates they apply (FR-FIN-07). */
-export function PricesPage() {
+export function PricesPage({ mode = "list" }: { mode?: "list" | "dialog" | "page" } = {}) {
   const t = useTranslations() as unknown as Translate;
   const format = useFormatter();
   const money = useMoney();
@@ -76,6 +76,8 @@ export function PricesPage() {
 
   return (
     <CrudPage
+      mode={mode}
+      newRoute
       title={t("nav.priceReferences")}
       prefix="prices"
       icon={Tags}

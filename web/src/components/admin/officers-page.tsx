@@ -72,9 +72,10 @@ export function OfficersPage() {
       <PageHeader
         title={t("nav.fieldOfficers")}
         description={t("officers.description")}
-        actions={<ExportMenu dataset="field-officers" module="field_officers" state={state} />}
       />
       <DataTable
+        tableId="field-officers"
+        toolbar={<ExportMenu dataset="field-officers" module="field_officers" state={state} />}
         columns={columns}
         query={query}
         state={state}

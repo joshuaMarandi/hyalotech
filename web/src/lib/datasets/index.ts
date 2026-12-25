@@ -30,6 +30,7 @@ const date = (v: string | null) => (v ? v.slice(0, 10) : "");
 export const farmersDataset: DatasetDef<FarmerListRow> = {
   module: "farmers",
   table: "farmers_list",
+  dateKey: "created_at",
   select: "*",
   search: ["full_name", "farmer_code", "phone", "village_name"],
   filters: {
@@ -73,6 +74,7 @@ export const farmersDataset: DatasetDef<FarmerListRow> = {
 export const farmsDataset: DatasetDef<FarmListRow> = {
   module: "farms",
   table: "farm_plots_list",
+  dateKey: "created_at",
   select: "*",
   search: ["farm_code", "name", "farmer_name", "farmer_code", "village_name"],
   filters: {
@@ -165,6 +167,7 @@ export const officersDataset: DatasetDef<OfficerListRow> = {
 export const auditDataset: DatasetDef<AuditListRow> = {
   module: "audit_log",
   table: "audit_logs_list",
+  dateKey: "created_at",
   select: "*",
   search: ["record_id", "actor_name", "table_name"],
   filters: {
@@ -214,6 +217,7 @@ export const surveysDataset: DatasetDef<SurveyListRow> = {
 export const assignmentsDataset: DatasetDef<AssignmentListRow> = {
   module: "survey_assignments",
   table: "survey_assignments_list",
+  dateKey: "created_at",
   select: "*",
   search: ["survey_title", "officer_name", "farmer_name", "farmer_code"],
   filters: {
@@ -253,6 +257,7 @@ export const assignmentsDataset: DatasetDef<AssignmentListRow> = {
 export const responsesDataset: DatasetDef<ResponseListRow> = {
   module: "survey_responses",
   table: "survey_responses_list",
+  dateKey: "submitted_at",
   select: "*",
   search: ["farmer_name", "farmer_code", "submitted_by_name", "survey_title"],
   filters: {

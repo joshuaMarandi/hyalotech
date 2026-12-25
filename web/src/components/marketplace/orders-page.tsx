@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge, type StatusTone } from "@/components/shared/status-badge";
 import { DataTable, dataTableFeatures, type DataTableColumn } from "@/components/shared/data-table/data-table";
@@ -94,10 +95,9 @@ export function OrdersPage() {
     <>
       <PageHeader
         title={t("nav.orders")}
-        description={query.data ? t("orders.count", { count: query.data.total }) : t("orders.description")}
+        description={t("orders.description")}
         actions={
           <>
-            <ExportMenu dataset="orders" module="orders" state={state} />
             {canCreate ? (
               <Button onClick={() => setPlacing(true)}>
                 <Plus aria-hidden />
@@ -107,7 +107,10 @@ export function OrdersPage() {
           </>
         }
       />
+      <DateRangeFilter />
       <DataTable
+        tableId="orders"
+        toolbar={<ExportMenu dataset="orders" module="orders" state={state} />}
         columns={columns}
         query={query}
         state={state}

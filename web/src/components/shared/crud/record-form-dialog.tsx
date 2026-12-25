@@ -53,7 +53,8 @@ export type FieldSpec = Base &
     | { type: "farm"; farmerField: string; allowNone?: string }
   );
 
-const spanClass = { full: "sm:col-span-6", half: "sm:col-span-3", third: "sm:col-span-2" } as const;
+// Two columns in the dialog, three once it is wide (@5xl/dialog); "full" always spans the row.
+const spanClass = { full: "sm:col-span-6", half: "sm:col-span-3 @5xl/dialog:col-span-2", third: "sm:col-span-2" } as const;
 
 /**
  * A create/edit dialog driven by a field list and a Zod schema. Every value
@@ -72,6 +73,8 @@ export function RecordFormDialog({
   initialFarmer,
   onSave,
   wide,
+  inline,
+  draftKey,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -85,6 +88,10 @@ export function RecordFormDialog({
   /** Returns an error message, or nothing when saved. */
   onSave: (values: FormValues) => Promise<string | void>;
   wide?: boolean;
+  /** Render as a page section instead of a dialog (direct visits to a "new" address). */
+  inline?: boolean;
+  /** Keeps unsaved input of a new record in this browser under this key until it is saved. */
+  draftKey?: string;
 }) {
   const t = useTranslations("common");
   const [pending, startTransition] = useTransition();
@@ -105,57 +112,141 @@ export function RecordFormDialog({
     setOpened(false);
   }
 
+  const storeKey = draftKey && !editing ? `hyalo.draft.${draftKey}` : null;
+  const [restored, setRestored] = useState(false);
+
   useEffect(() => {
-    if (open) form.reset(defaults);
+    if (!open) return;
+    let values = defaults;
+    let fromDraft = false;
+    if (storeKey) {
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(storeKey) ?? "null");
+        if (saved && typeof saved === "object") {
+          values = { ...defaults, ...(saved as FormValues) };
+          fromDraft = true;
+        }
+      } catch {
+        // No draft.
+      }
+    }
+    form.reset(values);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- shows the "restored" note once per opening
+    setRestored(fromDraft);
     // defaults is rebuilt by the caller on every render; reset only on open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, form]);
+  }, [open, form, storeKey]);
+
+  // Keep what is typed, so a closed tab or a refresh does not lose it.
+  useEffect(() => {
+    if (!open || !storeKey) return;
+    return form.subscribe({
+      formState: { values: true },
+      callback: ({ values }) => {
+        try {
+          window.localStorage.setItem(storeKey, JSON.stringify(values));
+        } catch {
+          // Storage full or blocked: the draft is not kept.
+        }
+      },
+    });
+  }, [open, form, storeKey]);
+
+  const clearDraft = () => {
+    if (!storeKey) return;
+    try {
+      window.localStorage.removeItem(storeKey);
+    } catch {
+      // Nothing to clear.
+    }
+  };
+  const discardDraft = () => {
+    clearDraft();
+    form.reset(defaults);
+    setRestored(false);
+  };
 
   const onSubmit = form.handleSubmit((values) =>
     startTransition(async () => {
       setError(null);
       const message = await onSave(values);
       if (message) setError(message);
-      else onOpenChange(false);
+      else {
+        clearDraft();
+        onOpenChange(false);
+      }
     }),
   );
 
+  const formId = inline ? "record-form-page" : "record-form";
+  const body = (
+    <form id={formId} onSubmit={onSubmit} noValidate className="@container/dialog">
+      {restored ? (
+        <p className="mb-4 flex flex-wrap items-center gap-2 rounded-lg bg-info-bg p-2.5 text-xs text-info">
+          {t("draftRestored")}
+          <Button type="button" variant="link" size="sm" className="h-auto p-0 text-xs text-info underline" onClick={discardDraft}>
+            {t("discardDraft")}
+          </Button>
+        </p>
+      ) : null}
+      <FieldGroup className="grid gap-4 sm:grid-cols-6">
+        {fields.map((f) => (
+          <FormField
+            key={f.name}
+            spec={f}
+            form={form}
+            disabled={Boolean(editing && f.disabledWhenEditing)}
+            farmer={farmers[f.type === "farm" ? f.farmerField : f.name] ?? null}
+            setFarmer={(name, v) => setFarmers((s) => ({ ...s, [name]: v }))}
+            fields={fields}
+          />
+        ))}
+      </FieldGroup>
+      {error ? (
+        <p role="alert" className="mt-4 rounded-lg bg-danger-bg p-3 text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
+    </form>
+  );
+  const buttons = (
+    <>
+      <Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
+        {t("cancel")}
+      </Button>
+      <Button type="submit" form={formId} disabled={pending}>
+        {pending ? <Spinner /> : null}
+        {pending ? t("saving") : t("save")}
+      </Button>
+    </>
+  );
+
+  if (inline) {
+    return (
+      <div className="space-y-4 rounded-xl border bg-card p-4 md:p-6">
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold">{title}</h2>
+          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+        </div>
+        {body}
+        <div className="flex justify-end gap-2 border-t pt-4">{buttons}</div>
+      </div>
+    );
+  }
+
   return (
     <Dialog open={open} onOpenChange={(o) => !pending && onOpenChange(o)}>
-      <DialogContent className={wide ? "sm:max-w-2xl" : "sm:max-w-xl"}>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
+      <DialogContent
+        className={cn("max-h-[94svh] w-[96vw] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:max-w-[min(96vw,84rem)]", !wide && "sm:max-w-[min(96vw,48rem)]")}
+        // Clicking outside does not close the form; Esc and Cancel do.
+        onInteractOutside={(e) => e.preventDefault()}
+      >
+        <DialogHeader className="border-b px-5 py-4">
+          <DialogTitle className="text-base">{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}
         </DialogHeader>
-        <form id="record-form" onSubmit={onSubmit} noValidate>
-          <FieldGroup className="grid gap-4 sm:grid-cols-6">
-            {fields.map((f) => (
-              <FormField
-                key={f.name}
-                spec={f}
-                form={form}
-                disabled={Boolean(editing && f.disabledWhenEditing)}
-                farmer={farmers[f.type === "farm" ? f.farmerField : f.name] ?? null}
-                setFarmer={(name, v) => setFarmers((s) => ({ ...s, [name]: v }))}
-                fields={fields}
-              />
-            ))}
-          </FieldGroup>
-          {error ? (
-            <p role="alert" className="mt-4 text-sm text-destructive">
-              {error}
-            </p>
-          ) : null}
-        </form>
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
-            {t("cancel")}
-          </Button>
-          <Button type="submit" form="record-form" disabled={pending}>
-            {pending ? <Spinner /> : null}
-            {t("save")}
-          </Button>
-        </DialogFooter>
+        <div className="overflow-y-auto px-5 py-4">{body}</div>
+        <DialogFooter className="border-t px-5 py-3">{buttons}</DialogFooter>
       </DialogContent>
     </Dialog>
   );

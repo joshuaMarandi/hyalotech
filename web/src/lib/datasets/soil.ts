@@ -20,6 +20,7 @@ export const LAB_STAGES = ["dispatched", "received", "in_analysis", "results_upl
 export const samplesDataset: DatasetDef<SampleListRow> = {
   module: "soil_samples",
   table: "soil_samples_list",
+  dateKey: "sampled_on",
   select: "*",
   search: ["sample_code", "farmer_name", "farmer_code", "farm_code", "lab_name"],
   filters: {
@@ -73,6 +74,7 @@ export const samplesDataset: DatasetDef<SampleListRow> = {
 export const recommendationsDataset: DatasetDef<RecommendationListRow> = {
   module: "recommendations",
   table: "recommendations_list",
+  dateKey: "created_at",
   select: "*",
   search: ["rec_code", "farmer_name", "farmer_code", "farm_code", "sample_code"],
   filters: {
@@ -117,6 +119,7 @@ export type ScanStatus = (typeof SCAN_STATUSES)[number];
 export const scansDataset: DatasetDef<ScanListRow> = {
   module: "pest_scans",
   table: "pest_scans_list",
+  dateKey: "created_at",
   select: "*",
   search: ["scan_code", "farmer_name", "farmer_code", "top_name_en", "top_name_sw", "final_name_en", "final_name_sw"],
   filters: {

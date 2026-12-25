@@ -38,7 +38,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         // Large toasts in the four status colours: saved, failed, take note, information.
         classNames: {
-          toast: "cn-toast !min-h-14 !text-sm !font-medium !shadow-lg",
+          toast: "cn-toast !min-h-14 !text-sm !font-medium !shadow-sm",
           success: "!border-success !bg-success-bg !text-success",
           error: "!border-destructive !bg-danger-bg !text-danger",
           warning: "!border-warning !bg-warning-bg !text-warning",

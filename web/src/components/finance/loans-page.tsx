@@ -31,7 +31,7 @@ const NONE = "__none__";
 const col = createColumnHelper<typeof dataTableFeatures, LoanRow>();
 const tone: Record<string, StatusTone> = { active: "info", repaid: "success", defaulted: "danger", written_off: "neutral" };
 
-export function LoansPage() {
+export function LoansPage({ mode = "list" }: { mode?: "list" | "dialog" | "page" } = {}) {
   const t = useTranslations() as unknown as Translate;
   const money = useMoney();
   const day = useDay();
@@ -108,6 +108,8 @@ export function LoansPage() {
   return (
     <>
       <CrudPage
+      mode={mode}
+      newRoute
         title={t("nav.loans")}
         prefix="finance.loans"
         icon={Landmark}

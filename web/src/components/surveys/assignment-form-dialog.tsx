@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -65,12 +65,13 @@ export function AssignmentFormDialog({
   useEffect(() => {
     if (!open) return;
     form.reset({ ...emptyCreate, survey_id: surveyId ?? "" });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- clears the picked farmer each time the dialog opens
     setFarmer(null);
   }, [open, surveyId, form]);
 
-  const kind = form.watch("kind");
-  const regionId = form.watch("region_id");
-  const selected = form.watch("officer_ids");
+  const kind = useWatch({ control: form.control, name: "kind" });
+  const regionId = useWatch({ control: form.control, name: "region_id" });
+  const selected = useWatch({ control: form.control, name: "officer_ids" });
   const inRegion = useMemo(
     () => (officers.data ?? []).filter((o) => regionId === null || o.regionId === regionId),
     [officers.data, regionId],

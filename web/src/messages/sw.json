@@ -39,7 +39,10 @@
     "updatedAt": "Imesasishwa",
     "error": "Hitilafu imetokea. Jaribu tena.",
     "remove": "Ondoa",
-    "chooseFarm": "Chagua shamba"
+    "chooseFarm": "Chagua shamba",
+    "draftRestored": "Ulichoandika bila kuhifadhi kimerudishwa.",
+    "discardDraft": "Kifute",
+    "companyAddress": "Ubungo, Dar es Salaam, Tanzania"
   },
   "nav": {
     "groups": {
@@ -207,7 +210,8 @@
       "responses": "Majibu ya dodoso",
       "responsesNote": "{count} katika siku 7 zilizopita",
       "pending": "Yanasubiri kukaguliwa",
-      "pendingNote": "{count} yamerudishwa kwa marekebisho"
+      "pendingNote": "{count} yamerudishwa kwa marekebisho",
+      "newNote": "{count} wapya katika siku 30 zilizopita"
     },
     "charts": {
       "registrations": "Usajili wa wakulima",
@@ -276,6 +280,14 @@
       "m3": "Miezi 3",
       "m6": "Miezi 6",
       "m12": "Miezi 12"
+    },
+    "kpi": {
+      "inRange": "{count} wapya katika tarehe ulizochagua",
+      "forDates": "Katika tarehe ulizochagua",
+      "samples": "Sampuli za udongo",
+      "samplesNote": "{count} zipo maabara",
+      "scans": "Uchunguzi wa wadudu",
+      "scansNote": "Katika siku 30 zilizopita"
     }
   },
   "module": {
@@ -384,7 +396,11 @@
     "exportCsv": "CSV (.csv)",
     "exportFiltered": "Inapakua safu zinazolingana na utafutaji na vichujio vya sasa.",
     "exportPdf": "PDF (chapisha)",
-    "saveAsReport": "Hifadhi kama ripoti"
+    "saveAsReport": "Hifadhi kama ripoti",
+    "filter": "Chuja",
+    "columns": "Safu",
+    "removeFilter": "Ondoa kichujio {name}",
+    "clearFilters": "Futa vichujio"
   },
   "geo": {
     "location": "Mahali",
@@ -2913,5 +2929,25 @@
     "rowCount": "{count, plural, one {Safu #} other {Safu #}}",
     "noRows": "Hakuna safu zinazolingana na vichujio hivi.",
     "truncated": "Safu {count} za kwanza tu zinaonyeshwa. Pakua Excel kwa orodha kamili."
+  },
+  "dateFilter": {
+    "label": "Tarehe: {range}",
+    "month": "Mwezi",
+    "year": "Mwaka",
+    "from": "Kuanzia",
+    "to": "Hadi",
+    "apply": "Tumia tarehe",
+    "periods": {
+      "today": "Leo",
+      "last_3_days": "Siku 3 zilizopita",
+      "this_week": "Wiki hii",
+      "last_week": "Wiki iliyopita",
+      "this_month": "Mwezi huu",
+      "last_month": "Mwezi uliopita",
+      "this_quarter": "Robo hii ya mwaka",
+      "this_year": "Mwaka huu",
+      "past_6_months": "Miezi 6 iliyopita",
+      "all": "Tarehe zote"
+    }
   }
 }

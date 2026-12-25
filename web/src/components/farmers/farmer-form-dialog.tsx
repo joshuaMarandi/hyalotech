@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Camera, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -85,12 +85,14 @@ export function FarmerFormDialog({
   useEffect(() => {
     if (open) {
       form.reset(farmer ? toInput(farmer) : empty);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- clears the picked photo each time the dialog opens
       setPhoto(null);
     }
   }, [open, farmer, form]);
 
   useEffect(() => {
     if (!photo) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the preview URL must be created and revoked with the file
       setPreview(null);
       return;
     }
@@ -154,10 +156,10 @@ export function FarmerFormDialog({
   );
 
   const location = {
-    region_id: form.watch("region_id"),
-    district_id: form.watch("district_id"),
-    ward_id: form.watch("ward_id"),
-    village_id: form.watch("village_id"),
+    region_id: useWatch({ control: form.control, name: "region_id" }),
+    district_id: useWatch({ control: form.control, name: "district_id" }),
+    ward_id: useWatch({ control: form.control, name: "ward_id" }),
+    village_id: useWatch({ control: form.control, name: "village_id" }),
   };
 
   return (

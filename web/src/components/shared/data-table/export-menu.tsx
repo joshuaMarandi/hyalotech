@@ -15,10 +15,14 @@ import {
 import { useCan } from "@/components/providers/session-provider";
 import { listStateToParams, type ListState } from "@/lib/list";
 import { SaveReportDialog } from "@/components/reports/save-report-dialog";
+import { useRangeFilters } from "./use-list";
 
 /** Downloads the current filtered list from /api/v1/export (RLS applies there too). */
-export function ExportMenu({ dataset, module, state }: { dataset: string; module: string; state: ListState }) {
+export function ExportMenu({ dataset, module, state: listState }: { dataset: string; module: string; state: ListState }) {
   const t = useTranslations("table");
+  // The page date filter travels with the export; lists without a date column ignore it.
+  const range = useRangeFilters("all");
+  const state = { ...listState, filters: { ...listState.filters, ...range } };
   const allowed = useCan(module, "export");
   const canSave = useCan("reports", "create");
   const [saving, setSaving] = useState(false);

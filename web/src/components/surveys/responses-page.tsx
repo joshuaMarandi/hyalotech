@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -167,8 +168,7 @@ export function ResponsesPage({ initialFilters }: { initialFilters: Record<strin
     <>
       <PageHeader
         title={t("nav.surveyResponses")}
-        description={query.data ? t("responses.count", { count: query.data.total }) : t("responses.description")}
-        actions={<ExportMenu dataset="survey-responses" module="survey_responses" state={state} />}
+        description={t("responses.description")}
       />
       {state.filters.assignment || state.filters.farmer ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -184,7 +184,10 @@ export function ResponsesPage({ initialFilters }: { initialFilters: Record<strin
           <TabsTrigger value="summary">{t("responses.tabSummary")}</TabsTrigger>
         </TabsList>
         <TabsContent value="table" className="mt-4">
+          <DateRangeFilter />
           <DataTable
+        tableId="survey-responses"
+        toolbar={<ExportMenu dataset="survey-responses" module="survey_responses" state={state} />}
             columns={columns}
             query={query}
             state={state}

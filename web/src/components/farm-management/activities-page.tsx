@@ -8,6 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge, type StatusTone } from "@/components/shared/status-badge";
 import { DataTable, dataTableFeatures, type DataTableColumn } from "@/components/shared/data-table/data-table";
@@ -139,10 +140,9 @@ export function ActivitiesPage() {
     <>
       <PageHeader
         title={t("nav.activities")}
-        description={query.data ? t("activities.count", { count: query.data.total }) : t("activities.description")}
+        description={t("activities.description")}
         actions={
           <>
-            <ExportMenu dataset="farm-activities" module="farm_activities" state={state} />
             {canCreate ? (
               <Button onClick={() => setDialog({ open: true, row: null })}>
                 <Plus aria-hidden />
@@ -152,7 +152,10 @@ export function ActivitiesPage() {
           </>
         }
       />
+      <DateRangeFilter />
       <DataTable
+        tableId="farm-activities"
+        toolbar={<ExportMenu dataset="farm-activities" module="farm_activities" state={state} />}
         columns={columns}
         query={query}
         state={state}

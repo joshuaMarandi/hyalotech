@@ -12,10 +12,10 @@ import { FarmerFormDialog } from "./farmer-form-dialog";
  * Shared dialog and sheet state for farmers and farms, so a farmer's sheet can
  * open a farm and a farm can open its farmer from any page.
  */
-export function usePeopleLandDialogs() {
-  const [farmerForm, setFarmerForm] = useState<{ open: boolean; farmer: FarmerListRow | null }>({ open: false, farmer: null });
+export function usePeopleLandDialogs({ creating, onCreateClosed }: { creating?: "farmer" | "farm"; onCreateClosed?: () => void } = {}) {
+  const [farmerForm, setFarmerForm] = useState<{ open: boolean; farmer: FarmerListRow | null }>({ open: creating === "farmer", farmer: null });
   const [farmForm, setFarmForm] = useState<{ open: boolean; farm: FarmListRow | null; farmer: FarmerOption | null }>({
-    open: false,
+    open: creating === "farm",
     farm: null,
     farmer: null,
   });
@@ -49,14 +49,20 @@ export function usePeopleLandDialogs() {
       <FarmerFormDialog
         open={farmerForm.open}
         farmer={farmerForm.farmer}
-        onOpenChange={(open) => setFarmerForm((s) => ({ ...s, open }))}
+        onOpenChange={(open) => {
+          setFarmerForm((s) => ({ ...s, open }));
+          if (!open && creating === "farmer") onCreateClosed?.();
+        }}
         onSaved={(id) => !farmerForm.farmer && setFarmerId(id)}
       />
       <FarmFormSheet
         open={farmForm.open}
         farm={farmForm.farm}
         farmer={farmForm.farmer}
-        onOpenChange={(open) => setFarmForm((s) => ({ ...s, open }))}
+        onOpenChange={(open) => {
+          setFarmForm((s) => ({ ...s, open }));
+          if (!open && creating === "farm") onCreateClosed?.();
+        }}
         onSaved={(id) => !farmForm.farm && setFarmId(id)}
       />
     </>

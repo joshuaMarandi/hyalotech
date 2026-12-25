@@ -3897,6 +3897,7 @@ export type Database = {
       current_region_id: { Args: Record<PropertyKey, never>; Returns: number };
       current_role_id: { Args: Record<PropertyKey, never>; Returns: number };
       current_role_key: { Args: Record<PropertyKey, never>; Returns: string };
+      dashboard_period: { Args: { p_from?: string | null; p_to?: string | null }; Returns: Json };
       dashboard_stats: { Args: { p_from?: string | null; p_to?: string | null }; Returns: Json };
       dashboard_summary: { Args: Record<PropertyKey, never>; Returns: Json };
       dealers_near: { Args: { p_lat: number | null; p_lng: number | null; p_limit?: number | null }; Returns: { id: string | null; dealer_code: string | null; business_name: string | null; phone: string | null; address: string | null; region_name: string | null; lat: number | null; lng: number | null; delivers: boolean | null; distance_km: number | null }[] };

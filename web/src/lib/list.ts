@@ -62,6 +62,10 @@ export type DatasetDef<Row> = {
   sortable: Record<string, string>;
   defaultSort: SortState;
   softDelete?: boolean;
+  /** Date column the page date filter applies to; lists without one ignore it. */
+  dateKey?: string;
+  /** Period used when the address names none (default: all dates). */
+  defaultPeriod?: import("./date-range").Period;
   exportColumns: ExportColumn<Row>[];
   /** File name stem for exports */
   exportName: string;
@@ -90,6 +94,13 @@ export function applyListQuery<Q extends ListQuery<Q>, Row>(
   const term = escapeSearch(state.q);
   if (term && def.search.length) {
     q = q.or(def.search.map((c) => `${c}.ilike.%${term}%`).join(","));
+  }
+  if (def.dateKey) {
+    const from = state.filters.period_from;
+    const to = state.filters.period_to;
+    // Timestamp columns compare against the start of the next day for "to".
+    if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) q = q.gte(def.dateKey, from);
+    if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) q = q.lte(def.dateKey, `${to}T23:59:59.999`);
   }
   for (const [key, value] of Object.entries(state.filters)) {
     const fn = def.filters[key];

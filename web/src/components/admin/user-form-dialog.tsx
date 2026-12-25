@@ -2,7 +2,7 @@
 
 import { useEffect, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Controller, useForm, type Resolver } from "react-hook-form";
+import { Controller, useForm, type Resolver, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -115,7 +115,7 @@ export function UserFormDialog({
   );
 
   const roleOptions = roles.data ?? [];
-  const currentRole = form.watch("role_key");
+  const currentRole = useWatch({ control: form.control, name: "role_key" });
   const roleKnown = roleOptions.some((r) => r.key === currentRole);
 
   return (

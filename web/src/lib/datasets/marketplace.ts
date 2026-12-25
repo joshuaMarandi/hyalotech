@@ -99,6 +99,7 @@ export const dealerProductsDataset: DatasetDef<ProductRow> = {
 export const ordersDataset: DatasetDef<OrderRow> = {
   module: "orders",
   table: "orders_list",
+  dateKey: "placed_at",
   select: "*",
   search: ["order_code", "farmer_name", "farmer_code", "dealer_name"],
   filters: {
@@ -159,6 +160,7 @@ export const providersDataset: DatasetDef<ProviderRow> = {
 export const linkagesDataset: DatasetDef<LinkageRow> = {
   module: "financial_providers",
   table: "linkage_requests_list",
+  dateKey: "created_at",
   select: "*",
   search: ["request_code", "farmer_code", "farmer_name", "provider_name"],
   filters: {

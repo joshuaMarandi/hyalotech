@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { actionTone, changedFields, formatValue } from "@/components/audit/record-history";
@@ -85,8 +86,11 @@ export function AuditPage() {
 
   return (
     <>
-      <PageHeader title={t("nav.auditLog")} description={t("audit.description")} actions={<ExportMenu dataset="audit-log" module="audit_log" state={state} />} />
+      <PageHeader title={t("nav.auditLog")} description={t("audit.description")} />
+      <DateRangeFilter />
       <DataTable
+        tableId="audit-log"
+        toolbar={<ExportMenu dataset="audit-log" module="audit_log" state={state} />}
         columns={columns}
         query={query}
         state={state}

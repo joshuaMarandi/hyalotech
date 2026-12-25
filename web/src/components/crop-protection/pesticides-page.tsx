@@ -66,10 +66,9 @@ export function PesticidesPage() {
     <>
       <PageHeader
         title={t("nav.pesticides")}
-        description={query.data ? t("pesticides.count", { count: query.data.total }) : t("pesticides.description")}
+        description={t("pesticides.description")}
         actions={
           <>
-            <ExportMenu dataset="pesticides" module="pesticides" state={state} />
             {canCreate ? (
               <Button onClick={() => setDialog({ open: true, row: null })}>
                 <Plus aria-hidden />
@@ -80,6 +79,8 @@ export function PesticidesPage() {
         }
       />
       <DataTable
+        tableId="pesticides"
+        toolbar={<ExportMenu dataset="pesticides" module="pesticides" state={state} />}
         columns={columns}
         query={query}
         state={state}

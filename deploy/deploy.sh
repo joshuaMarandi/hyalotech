@@ -26,8 +26,13 @@ set +a
 # Database migrations run first, because the new code may need them. Only
 # files not yet recorded in public.schema_migrations are applied, each in its
 # own transaction. A failure stops the deploy here and the site is untouched.
-(cd "$SRC/supabase" && npm ci --omit=dev --no-audit --no-fund)
-bash "$SRC/deploy/migrate.sh"
+# SKIP_MIGRATIONS=1 skips this step (when the SQL was applied by hand).
+if [ "${SKIP_MIGRATIONS:-}" = "1" ]; then
+  echo "Skipping database migrations (SKIP_MIGRATIONS=1)."
+else
+  (cd "$SRC/supabase" && npm ci --omit=dev --no-audit --no-fund)
+  bash "$SRC/deploy/migrate.sh"
+fi
 
 cd "$SRC/web"
 npm ci --no-audit --no-fund

@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useFormatter, useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field";
@@ -18,6 +18,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { FormFieldError } from "@/components/shared/form-field-error";
 import { FarmerPicker, type FarmerOption } from "@/components/forms/farmer-picker";
+import { useSession } from "@/components/providers/session-provider";
 import { useCrops } from "@/hooks/use-reference";
 import { isPolygon, polygonAreaHa } from "@/lib/geo";
 import { createClient } from "@/lib/supabase/client";
@@ -48,7 +49,7 @@ export function FarmFormSheet({
   open,
   onOpenChange,
   farm,
-  farmer,
+  farmer: farmerProp,
   onSaved,
 }: {
   open: boolean;
@@ -65,6 +66,19 @@ export function FarmFormSheet({
   const crops = useCrops();
   const [pending, startTransition] = useTransition();
   const editing = Boolean(farm?.id);
+  const { role, userId } = useSession();
+  // A farmer adds farms to their own record, so they are not asked to pick a farmer.
+  const isFarmer = role === "farmer";
+  const own = useQuery({
+    queryKey: ["own-farmer", userId],
+    enabled: isFarmer && open,
+    queryFn: async () => {
+      const { data, error } = await createClient().from("farmers_list").select("id, farmer_code, full_name, village_name").eq("profile_id", userId).maybeSingle();
+      if (error) throw error;
+      return data ? ({ id: data.id!, farmer_code: data.farmer_code ?? "", full_name: data.full_name ?? "", village_name: data.village_name } as FarmerOption) : null;
+    },
+  });
+  const farmer = farmerProp ?? (isFarmer ? (own.data ?? null) : null);
   // Remount the map editor after each reset so it starts from the right boundary.
   const [editorKey, setEditorKey] = useState(0);
 
@@ -171,10 +185,17 @@ export function FarmFormSheet({
         <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
           <ScrollArea className="min-h-0 flex-1">
             <FieldGroup className="p-6">
-              <Controller
-                control={form.control}
-                name="farmer_id"
-                render={({ field }) => (
+              {isFarmer && !farmerProp && !editing ? (
+                own.isPending ? (
+                  <Skeleton className="h-9 w-full" />
+                ) : !own.data ? (
+                  <p className="rounded-lg bg-danger-bg p-3 text-sm text-danger">{t("farms.noOwnFarmer")}</p>
+                ) : null
+              ) : (
+                <Controller
+                  control={form.control}
+                  name="farmer_id"
+                  render={({ field }) => (
                   <Field data-invalid={Boolean(errors.farmer_id)}>
                     <FieldLabel htmlFor="farm-farmer">{t("farms.fields.farmer")} *</FieldLabel>
                     <FarmerPicker
@@ -187,7 +208,8 @@ export function FarmFormSheet({
                     <FormFieldError error={errors.farmer_id} />
                   </Field>
                 )}
-              />
+                />
+              )}
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field data-invalid={Boolean(errors.name)}>
                   <FieldLabel htmlFor="farm-name">{t("farms.fields.name")}</FieldLabel>

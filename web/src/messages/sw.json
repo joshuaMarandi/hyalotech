@@ -576,7 +576,8 @@
       "point": "Nukta ya GPS",
       "none": "Hapajulikani",
       "noBoundary": "Hakuna mipaka"
-    }
+    },
+    "noOwnFarmer": "Akaunti yako bado haijaunganishwa na kumbukumbu ya mkulima, kwa hiyo shamba haliwezi kuongezwa. Mwombe afisa ugani au msimamizi aiunganishe."
   },
   "farmMap": {
     "description": "Mashamba yenye mahali pa GPS. Kuza ramani kuona mipaka iliyopimwa.",

@@ -576,7 +576,8 @@
       "point": "GPS point",
       "none": "Not located",
       "noBoundary": "No boundary"
-    }
+    },
+    "noOwnFarmer": "Your account is not linked to a farmer record yet, so a farm cannot be added. Ask your field officer or an admin to link it."
   },
   "farmMap": {
     "description": "Farms with a GPS location. Zoom in to see mapped boundaries.",

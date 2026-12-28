@@ -129,7 +129,7 @@ export function SampleSheet({
 
   return (
     <Sheet open={Boolean(sampleId)} onOpenChange={onOpenChange}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-2xl">
+      <SheetContent className="flex h-[min(94svh,60rem)] flex-col gap-0 p-0">
         <SheetHeader className="border-b p-6">
           {s ? (
             <div className="space-y-3 pr-8">

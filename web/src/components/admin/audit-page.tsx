@@ -137,7 +137,7 @@ export function AuditPage() {
         empty={{ icon: ScrollText, title: filtered ? t("table.noMatches") : t("audit.empty"), description: filtered ? t("table.noMatchesHint") : undefined }}
       />
       <Sheet open={Boolean(open)} onOpenChange={(o) => !o && setOpen(null)}>
-        <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-xl">
+        <SheetContent className="flex h-[min(94svh,60rem)] flex-col gap-0 p-0 data-[side=center]:max-w-[min(96vw,48rem)]">
           <SheetHeader className="border-b p-6">
             <div className="flex items-center gap-2">
               <StatusBadge tone={actionTone[open?.action ?? ""] ?? "neutral"}>{actionLabel(open?.action ?? null)}</StatusBadge>

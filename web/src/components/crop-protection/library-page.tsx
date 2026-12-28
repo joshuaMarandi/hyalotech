@@ -172,7 +172,7 @@ export function LibraryPage() {
         empty={{ icon: BookOpen, title: filtered ? t("table.noMatches") : t("library.emptyTitle"), description: filtered ? t("table.noMatchesHint") : t("library.emptyDescription") }}
       />
       <Sheet open={Boolean(view)} onOpenChange={(o) => !o && setView(null)}>
-        <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-xl">
+        <SheetContent className="flex h-[min(94svh,60rem)] flex-col gap-0 p-0 data-[side=center]:max-w-[min(96vw,48rem)]">
           <SheetHeader className="border-b p-6">
             <SheetTitle>{view ? (locale === "sw" ? view.name_sw : view.name_en) : t("library.detailTitle")}</SheetTitle>
             <SheetDescription className="italic">{view?.scientific_name}</SheetDescription>

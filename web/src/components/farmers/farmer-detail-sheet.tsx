@@ -84,7 +84,7 @@ export function FarmerDetailSheet({
 
   return (
     <Sheet open={Boolean(farmerId)} onOpenChange={onOpenChange}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-xl">
+      <SheetContent className="flex h-[min(94svh,60rem)] flex-col gap-0 p-0 data-[side=center]:max-w-[min(96vw,48rem)]">
         <SheetHeader className="border-b p-6">
           {f ? (
             <div className="flex items-start gap-4 pr-8">

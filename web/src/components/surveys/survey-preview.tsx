@@ -54,7 +54,7 @@ export function SurveyPreviewSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full gap-0 sm:max-w-lg">
+      <SheetContent className="gap-0 data-[side=center]:max-w-[min(96vw,44rem)]">
         <SheetHeader className="border-b">
           <SheetTitle>{t("builder.previewTitle")}</SheetTitle>
           <SheetDescription>{title}</SheetDescription>

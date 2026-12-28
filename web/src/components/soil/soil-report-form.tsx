@@ -189,7 +189,7 @@ export function SoilReportForm({
 
   return (
     <Sheet open={open} onOpenChange={(o) => !pending && onOpenChange(o)}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-3xl" onInteractOutside={(e) => e.preventDefault()}>
+      <SheetContent className="flex h-[min(94svh,60rem)] flex-col gap-0 p-0 data-[side=center]:max-w-[min(96vw,64rem)]" onInteractOutside={(e) => e.preventDefault()}>
         <SheetHeader className="border-b p-6">
           <SheetTitle>{report ? t("soilReport.form.editTitle") : t("soilReport.create")}</SheetTitle>
           <SheetDescription>{report ? report.report_code : t("soilReport.form.description")}</SheetDescription>

@@ -109,7 +109,7 @@ export function ScanReviewSheet({ scan, onOpenChange }: { scan: ScanListRow | nu
 
   return (
     <Sheet open={Boolean(scan)} onOpenChange={(o) => !pending && onOpenChange(o)}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-xl">
+      <SheetContent className="flex h-[min(94svh,60rem)] flex-col gap-0 p-0 data-[side=center]:max-w-[min(96vw,48rem)]">
         <SheetHeader className="border-b p-6">
           <SheetTitle>{scan?.scan_code ?? t("scans.title")}</SheetTitle>
           <SheetDescription>

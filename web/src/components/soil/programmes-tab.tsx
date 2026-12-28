@@ -348,7 +348,7 @@ function ProgrammeEditor({ open, id, copy, onOpenChange }: { open: boolean; id: 
 
   return (
     <Sheet open={open} onOpenChange={(o) => !pending && onOpenChange(o)}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-5xl" onInteractOutside={(e) => e.preventDefault()}>
+      <SheetContent className="flex h-[min(94svh,60rem)] flex-col gap-0 p-0 data-[side=center]:max-w-[min(96vw,80rem)]" onInteractOutside={(e) => e.preventDefault()}>
         <SheetHeader className="border-b p-6">
           <SheetTitle>{v.id ? t("programmes.editTitle") : t("programmes.add")}</SheetTitle>
           <SheetDescription>{t("programmes.description")}</SheetDescription>

@@ -169,7 +169,7 @@ export function ResultsFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={(o) => !pending && onOpenChange(o)}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-2xl">
+      <SheetContent className="flex h-[min(94svh,60rem)] flex-col gap-0 p-0">
         <SheetHeader className="border-b p-6">
           <SheetTitle>{result ? t("soil.editResults") : t("soil.enterResults")}</SheetTitle>
           <SheetDescription className="font-mono text-xs">{sample.sample_code}</SheetDescription>

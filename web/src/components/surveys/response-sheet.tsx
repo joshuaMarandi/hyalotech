@@ -127,7 +127,7 @@ export function ResponseSheet({ responseId, onOpenChange }: { responseId: string
   return (
     <>
       <Sheet open={Boolean(responseId)} onOpenChange={onOpenChange}>
-        <SheetContent className="w-full gap-0 sm:max-w-xl">
+        <SheetContent className="gap-0 data-[side=center]:max-w-[min(96vw,48rem)]">
           <SheetHeader className="border-b">
             <SheetTitle>{title || t("responses.title")}</SheetTitle>
             <SheetDescription>

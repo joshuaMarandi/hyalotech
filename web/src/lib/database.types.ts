@@ -230,6 +230,7 @@ export type Database = {
           description: string | null;
           notify_matches: boolean;
           notify_replies: boolean;
+          self_registered: boolean;
           verified_at: string | null;
           verified_by: string | null;
           created_at: string;
@@ -250,6 +251,7 @@ export type Database = {
           description?: string | null;
           notify_matches?: boolean;
           notify_replies?: boolean;
+          self_registered?: boolean;
           verified_at?: string | null;
           verified_by?: string | null;
           created_at?: string;
@@ -270,6 +272,7 @@ export type Database = {
           description?: string | null;
           notify_matches?: boolean;
           notify_replies?: boolean;
+          self_registered?: boolean;
           verified_at?: string | null;
           verified_by?: string | null;
           created_at?: string;
@@ -5019,6 +5022,29 @@ export type Database = {
       };
     };
     Views: {
+      buyer_profiles_list: {
+        Row: {
+          id: string | null;
+          business_name: string | null;
+          buyer_type: string | null;
+          contact_person: string | null;
+          phone: string | null;
+          email: string | null;
+          region_id: number | null;
+          region_name: string | null;
+          district_id: number | null;
+          district_name: string | null;
+          tin: string | null;
+          crops: string[] | null;
+          self_registered: boolean | null;
+          verified_at: string | null;
+          created_at: string | null;
+          role_key: string | null;
+          full_name: string | null;
+          is_active: boolean | null;
+        };
+        Relationships: [];
+      };
       agro_dealers_list: {
         Row: {
           id: string | null;
@@ -6386,6 +6412,7 @@ export type Database = {
       scope_rank: { Args: { p_scope: string | null }; Returns: number };
       set_assignment_status: { Args: { p_assignment_id: string | null; p_status: string | null }; Returns: Database["public"]["Tables"]["survey_assignments"]["Row"] };
       set_calendar_done: { Args: { p_entry_id: string | null; p_done: boolean | null; p_at?: string | null }; Returns: Database["public"]["Tables"]["application_calendar"]["Row"] };
+      set_buyer_verified: { Args: { p_buyer: string | null; p_verified: boolean | null }; Returns: undefined };
       set_farmer_verified: { Args: { p_farmer: string | null; p_verified: boolean | null }; Returns: undefined };
       set_produce_order_status: { Args: { p_order: string | null; p_status: string | null; p_note?: string | null }; Returns: undefined };
       set_response_attachments: { Args: { p_response: string | null; p_attachments: Json | null }; Returns: undefined };

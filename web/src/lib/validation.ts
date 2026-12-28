@@ -973,3 +973,19 @@ export const buyerProfileSchema = z.object({
   description: text(1000),
 });
 export type BuyerProfileInput = z.infer<typeof buyerProfileSchema>;
+
+/** Public "Create a buyer account" form. `website` is a hidden trap field that people leave empty. */
+export const registerBuyerSchema = z
+  .object({
+    full_name: requiredText(120),
+    business_name: z.string().trim().min(2, msg("minLength", { min: 2 })).max(160, msg("maxLength", { max: 160 })),
+    role_key: z.enum(["buyer", "aggregator", "distributor"]),
+    buyer_type: z.enum(["exporter", "local"]),
+    phone: phoneSchema,
+    email: emailSchema,
+    password: passwordSchema,
+    confirm: z.string().min(1, msg("required")),
+    website: z.string().max(0),
+  })
+  .refine((d) => d.password === d.confirm, { path: ["confirm"], message: msg("passwordsMatch") });
+export type RegisterBuyerInput = z.infer<typeof registerBuyerSchema>;

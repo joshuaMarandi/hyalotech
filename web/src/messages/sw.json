@@ -113,7 +113,8 @@
     "businessProfile": "Wasifu wa biashara",
     "buyerSettings": "Mipangilio",
     "surveyReports": "Ripoti",
-    "demoPlots": "Mashamba ya maonyesho"
+    "demoPlots": "Mashamba ya maonyesho",
+    "buyers": "Wanunuzi"
   },
   "auth": {
     "signInTitle": "Ingia kwenye Hyalotech",
@@ -128,7 +129,9 @@
     "signOut": "Toka",
     "brandTagline": "Kilimo cha kidijitali na taarifa za shamba",
     "backToHome": "Rudi mwanzo",
-    "signedOutIdle": "Umetolewa kwa sababu programu haikutumika kwa muda. Ingia tena ili kuendelea."
+    "signedOutIdle": "Umetolewa kwa sababu programu haikutumika kwa muda. Ingia tena ili kuendelea.",
+    "buyerPrompt": "Unanunua mazao?",
+    "createBuyerAccount": "Fungua akaunti ya mnunuzi"
   },
   "topbar": {
     "searchPlaceholder": "Tafuta...",
@@ -4527,5 +4530,55 @@
         "receipt": "Risiti"
       }
     }
+  },
+  "register": {
+    "title": "Fungua akaunti ya mnunuzi",
+    "description": "Pata wakulima waliothibitishwa, weka mahitaji yako na fuatilia oda zako.",
+    "haveAccount": "Tayari una akaunti?",
+    "fields": {
+      "full_name": "Jina lako kamili",
+      "business_name": "Jina la biashara",
+      "role_key": "Mimi ni",
+      "buyer_type": "Ninanunua kwa ajili ya",
+      "phone": "Namba ya simu",
+      "email": "Barua pepe",
+      "password": "Nenosiri",
+      "confirm": "Thibitisha nenosiri"
+    },
+    "emailHint": "Utaingia kwa barua pepe hii.",
+    "passwordHint": "Angalau herufi 10, zenye herufi na namba.",
+    "verifyNote": "Unaweza kuanza kutumia soko mara moja. Timu yetu hukagua biashara mpya na kuziweka alama ya kuthibitishwa.",
+    "create": "Fungua akaunti",
+    "creating": "Inafungua akaunti...",
+    "errors": {
+      "invalid": "Kagua taarifa ulizoweka kisha ujaribu tena.",
+      "exists": "Tayari kuna akaunti yenye barua pepe hii. Ingia badala yake.",
+      "rate_limited": "Akaunti nyingi zimefunguliwa kutoka mtandao huu. Jaribu tena baada ya saa moja.",
+      "maintenance": "Mfumo uko kwenye matengenezo. Jaribu tena baadaye.",
+      "failed": "Akaunti haikuweza kufunguliwa. Jaribu tena."
+    }
+  },
+  "buyers": {
+    "description": "Biashara za wanunuzi sokoni. Kagua wanunuzi wapya na uwaweke alama ya kuthibitishwa.",
+    "searchPlaceholder": "Tafuta biashara, mhusika, barua pepe, simu au TIN",
+    "fields": {
+      "business": "Biashara",
+      "contact": "Mhusika",
+      "kind": "Aina",
+      "type": "Ananunua kwa ajili ya",
+      "tin": "TIN",
+      "registered": "Alisajiliwa",
+      "status": "Hali"
+    },
+    "selfRegistered": "Alijisajili mtandaoni",
+    "verified": "Amethibitishwa",
+    "notVerified": "Hajathibitishwa",
+    "verify": "Weka alama ya kuthibitishwa",
+    "remove": "Ondoa alama ya kuthibitishwa",
+    "verifiedToast": "{name} sasa amethibitishwa",
+    "removedToast": "Alama ya kuthibitishwa imeondolewa",
+    "failed": "Mabadiliko hayakuweza kuhifadhiwa",
+    "emptyTitle": "Bado hakuna wanunuzi",
+    "emptyDescription": "Wanunuzi wataonekana hapa wakifungua akaunti au msimamizi akiwaongeza."
   }
 }

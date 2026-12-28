@@ -1,0 +1,61 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ArrowLeft, ClipboardList, CloudOff, Map, Users } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { BrandMark, FieldPattern } from "@/components/marketing/brand";
+
+/** Brand panel, top links and footer shared by the sign-in and registration pages. */
+export async function AuthShell({ children }: { children: ReactNode }) {
+  const t = await getTranslations();
+  // Feature names already used on the landing page.
+  const points = [
+    [Users, t("landing.features.farmers.title")],
+    [Map, t("landing.features.farms.title")],
+    [ClipboardList, t("landing.features.surveys.title")],
+    [CloudOff, t("landing.highlights.offline")],
+  ] as const;
+
+  return (
+    <div className="grid min-h-screen bg-background lg:grid-cols-[1.1fr_1fr]">
+      {/* Brand panel */}
+      <aside className="relative hidden overflow-hidden bg-primary p-12 text-primary-foreground lg:flex lg:flex-col">
+        <FieldPattern className="text-primary-foreground opacity-[0.08]" />
+        <div className="relative">
+          <Link href="/" aria-label={t("auth.backToHome")} className="inline-flex rounded-lg focus-visible:ring-3 focus-visible:ring-sidebar-ring focus-visible:outline-none">
+            <BrandMark name={t("common.appName")} inverted />
+          </Link>
+        </div>
+        <div className="relative mt-auto max-w-md space-y-8">
+          <p className="text-4xl font-semibold leading-tight tracking-tight text-balance">{t("auth.brandTagline")}</p>
+          <ul className="grid grid-cols-2 gap-3">
+            {points.map(([Icon, label]) => (
+              <li key={label} className="flex items-center gap-3 rounded-lg border border-sidebar-border bg-sidebar-accent px-3 py-3 text-sm">
+                <Icon className="size-4 shrink-0 text-sidebar-ring" aria-hidden />
+                {label}
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-sidebar-muted-foreground">{t("common.company")}</p>
+        </div>
+      </aside>
+
+      {/* Form */}
+      <main className="flex flex-col px-6 py-6 sm:px-10">
+        <div className="flex items-center justify-between gap-4">
+          <Link href="/" className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+            <ArrowLeft className="size-4" aria-hidden />
+            {t("auth.backToHome")}
+          </Link>
+          <LanguageSwitcher />
+        </div>
+
+        <div className="flex flex-1 items-center justify-center py-10">{children}</div>
+
+        <p className="text-center text-xs text-muted-foreground">
+          {`© ${new Date().getFullYear()} ${t("common.company")}`}
+        </p>
+      </main>
+    </div>
+  );
+}

@@ -225,6 +225,7 @@ export default async function LandingPage() {
             <FooterLink href="#main">{t("common.home")}</FooterLink>
             <FooterLink href="#features">{t("landing.footer.features")}</FooterLink>
             <FooterLink href={primaryHref}>{primaryLabel}</FooterLink>
+            {signedIn ? null : <FooterLink href="/register">{t("auth.createBuyerAccount")}</FooterLink>}
           </FooterColumn>
           <FooterColumn title={t("landing.footer.modules")}>
             {(["peopleLand", "fieldOps", "soilLab", "cropProtection"] as const).map((key) => (

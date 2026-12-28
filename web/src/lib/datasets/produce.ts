@@ -170,3 +170,35 @@ export const suppliersDataset: DatasetDef<SupplierRow> = {
     { header: "produce.fields.farmerVerified", value: (r) => (r.farmer_verified ? "yes" : "no") },
   ],
 };
+
+export type BuyerProfileRow = Tables<"buyer_profiles_list">;
+
+/** Buyer business profiles, for staff who check and verify them. */
+export const buyersDataset: DatasetDef<BuyerProfileRow> = {
+  module: "buyer_profiles",
+  table: "buyer_profiles_list",
+  dateKey: "created_at",
+  select: "*",
+  search: ["business_name", "full_name", "contact_person", "email", "phone", "tin"],
+  filters: {
+    verified: (q, v) => (v === "yes" ? q.not("verified_at", "is", null) : q.is("verified_at", null)),
+    role: (q, v) => q.eq("role_key", v),
+    type: (q, v) => q.eq("buyer_type", v),
+    region: (q, v) => q.eq("region_id", Number(v)),
+  },
+  sortable: { created_at: "created_at", business_name: "business_name", verified_at: "verified_at" },
+  defaultSort: { id: "created_at", desc: true },
+  exportName: "buyers",
+  exportColumns: [
+    { header: "buyers.fields.business", value: (r) => r.business_name },
+    { header: "buyers.fields.contact", value: (r) => r.full_name ?? r.contact_person },
+    { header: "users.fields.email", value: (r) => r.email },
+    { header: "users.fields.phone", value: (r) => r.phone },
+    { header: "buyers.fields.kind", value: (r) => r.role_key },
+    { header: "buyers.fields.type", value: (r) => r.buyer_type },
+    { header: "geo.region", value: (r) => r.region_name },
+    { header: "buyers.fields.tin", value: (r) => r.tin },
+    { header: "buyers.fields.registered", value: (r) => r.created_at?.slice(0, 10) },
+    { header: "buyers.fields.status", value: (r) => (r.verified_at ? "verified" : "not verified") },
+  ],
+};

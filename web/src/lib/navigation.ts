@@ -189,6 +189,7 @@ export const navigation: NavGroup[] = [
     items: [
       { title: "users", href: "/admin/users", icon: UserCog, module: "users", phase: 2 },
       { title: "fieldOfficers", href: "/admin/field-officers", icon: IdCard, module: "field_officers", phase: 2 },
+      { title: "buyers", href: "/admin/buyers", icon: Building2, module: "buyer_profiles", phase: 7 },
       { title: "rolesPermissions", href: "/admin/roles", icon: KeyRound, module: "roles", phase: 2 },
       { title: "auditLog", href: "/admin/audit-log", icon: ScrollText, module: "audit_log", phase: 2 },
       { title: "settings", href: "/admin/settings", icon: Settings, module: "settings", phase: 2 },

@@ -13,7 +13,7 @@ import {
 import { activitiesDataset, irrigationDataset } from "./farm-management";
 import { dealerProductsDataset, dealersDataset, linkagesDataset, ordersDataset, pricesDataset, providersDataset } from "./marketplace";
 import { learningDataset, newsDataset, savedReportsDataset, ticketsDataset, trainingsDataset } from "./knowledge";
-import { inquiriesDataset, listingsDataset, produceOrdersDataset, purchaseRequestsDataset, suppliersDataset } from "./produce";
+import { buyersDataset, inquiriesDataset, listingsDataset, produceOrdersDataset, purchaseRequestsDataset, suppliersDataset } from "./produce";
 import { demoPlotsDataset } from "./demo-plots";
 import { expensesDataset, harvestsDataset, loansDataset, pnlDataset, salesDataset } from "./finance";
 import { allQuestions, answerText, localized, parseDefinition, type Answers } from "@/lib/survey/logic";
@@ -367,6 +367,7 @@ export const exportableDatasets = {
   "support-tickets": ticketsDataset,
   news: newsDataset,
   "saved-reports": savedReportsDataset,
+  buyers: buyersDataset,
   "produce-listings": listingsDataset,
   "demo-plots": demoPlotsDataset,
   "produce-inquiries": inquiriesDataset,

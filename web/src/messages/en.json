@@ -113,7 +113,8 @@
     "businessProfile": "Business profile",
     "buyerSettings": "Settings",
     "surveyReports": "Reports",
-    "demoPlots": "Demo plots"
+    "demoPlots": "Demo plots",
+    "buyers": "Buyers"
   },
   "auth": {
     "signInTitle": "Sign in to Hyalotech",
@@ -128,7 +129,9 @@
     "signOut": "Sign out",
     "brandTagline": "Digital agriculture and farm intelligence",
     "backToHome": "Back to home",
-    "signedOutIdle": "You were signed out because the app was not used for a while. Sign in again to continue."
+    "signedOutIdle": "You were signed out because the app was not used for a while. Sign in again to continue.",
+    "buyerPrompt": "Buying produce?",
+    "createBuyerAccount": "Create a buyer account"
   },
   "topbar": {
     "searchPlaceholder": "Search...",
@@ -4527,5 +4530,55 @@
         "receipt": "Receipt"
       }
     }
+  },
+  "register": {
+    "title": "Create a buyer account",
+    "description": "Find verified farmers, post what you need and follow your orders.",
+    "haveAccount": "Already have an account?",
+    "fields": {
+      "full_name": "Your full name",
+      "business_name": "Business name",
+      "role_key": "I am a",
+      "buyer_type": "I buy for",
+      "phone": "Phone number",
+      "email": "Email",
+      "password": "Password",
+      "confirm": "Confirm password"
+    },
+    "emailHint": "You will sign in with this email.",
+    "passwordHint": "At least 10 characters, with letters and numbers.",
+    "verifyNote": "You can start using the marketplace straight away. Our team checks new businesses and marks them as verified.",
+    "create": "Create account",
+    "creating": "Creating account...",
+    "errors": {
+      "invalid": "Check the details and try again.",
+      "exists": "An account with this email already exists. Sign in instead.",
+      "rate_limited": "Too many accounts were created from this connection. Try again in an hour.",
+      "maintenance": "The system is under maintenance. Try again later.",
+      "failed": "The account could not be created. Try again."
+    }
+  },
+  "buyers": {
+    "description": "Buyer businesses on the marketplace. Check new buyers and mark them as verified.",
+    "searchPlaceholder": "Search business, contact, email, phone or TIN",
+    "fields": {
+      "business": "Business",
+      "contact": "Contact",
+      "kind": "Kind",
+      "type": "Buys for",
+      "tin": "TIN",
+      "registered": "Registered",
+      "status": "Status"
+    },
+    "selfRegistered": "Registered online",
+    "verified": "Verified",
+    "notVerified": "Not verified",
+    "verify": "Mark as verified",
+    "remove": "Remove verified mark",
+    "verifiedToast": "{name} is now verified",
+    "removedToast": "Verified mark removed",
+    "failed": "The change could not be saved",
+    "emptyTitle": "No buyers yet",
+    "emptyDescription": "Buyers appear here when they create an account or an admin adds one."
   }
 }

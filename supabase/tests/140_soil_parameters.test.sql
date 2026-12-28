@@ -56,9 +56,9 @@ select tests.throws($$insert into public.soil_samples (farm_id, plot_id) values 
 ------------------------------------------------------------------------------
 -- Parameter values
 ------------------------------------------------------------------------------
-select tests.ok((select count(*) = 22 from public.soil_parameters where kind = 'numeric')
+select tests.ok((select count(*) = 23 from public.soil_parameters where kind = 'numeric')
             and (select count(*) = 4 from public.soil_parameters where kind = 'text'),
-  '22 numeric and 4 descriptive parameters are seeded');
+  '23 numeric (with available P from 0040) and 4 descriptive parameters are seeded');
 
 select tests.throws($$insert into public.soil_result_values (sample_id, parameter_id, value_num)
   values (tests.get('ps1'), (select id from public.soil_parameters where code = 'ph_h2o'), 5.8)$$,

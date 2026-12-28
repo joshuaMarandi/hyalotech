@@ -12,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { can, scopeOf } from "@/lib/permissions";
 import type { SessionUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+import { SoilLevelsCard } from "./soil-levels-card";
 
 
 /** Shape returned by public.dashboard_summary() (migration 0011). */
@@ -228,6 +229,8 @@ export async function DashboardView({
           </Card>
         </div>
       ) : null}
+
+      {show.results ? <SoilLevelsCard /> : null}
 
       {show.soil || show.recs || show.scans ? (
         <div className="grid gap-4 lg:grid-cols-3">

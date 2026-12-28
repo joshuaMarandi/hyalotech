@@ -314,6 +314,14 @@
       "samplesNote": "{count} zipo maabara",
       "scans": "Uchunguzi wa wadudu",
       "scansNote": "Katika siku 30 zilizopita"
+    },
+    "soilLevels": {
+      "title": "Viwango vya udongo",
+      "note": "Kila kigezo cha sampuli iliyoidhinishwa, kutoka chini sana hadi juu sana.",
+      "pick": "Chagua sampuli",
+      "empty": "Bado hakuna matokeo ya udongo yaliyoidhinishwa",
+      "sampled": "Ilichukuliwa {date}.",
+      "open": "Fungua sampuli"
     }
   },
   "module": {
@@ -925,7 +933,8 @@
       "labs": "Maabara",
       "system": "Mfumo",
       "soil": "Vigezo vya udongo",
-      "expenses": "Makundi ya gharama"
+      "expenses": "Makundi ya gharama",
+      "soilReferences": "Marejeo ya vipimo vya udongo"
     },
     "contactsTitle": "Mawasiliano ya msaada",
     "contactsDescription": "Huonyeshwa kwa wakulima na maafisa ugani kwenye programu ya Android.",
@@ -1555,7 +1564,8 @@
       "texture": "Aina ya udongo",
       "cec": "CEC",
       "plot": "Kipande",
-      "points": "Alama za GPS"
+      "points": "Alama za GPS",
+      "category": "Kundi"
     },
     "status": {
       "collected": "Imechukuliwa",
@@ -1748,6 +1758,20 @@
       "invalid": "Kila alama inahitaji latitudo na longitudo ndani ya Tanzania",
       "noGps": "Kifaa hiki hakiwezi kusoma GPS",
       "gpsFailed": "Imeshindwa kusoma mahali. Ruhusu ufikiaji wa mahali kisha jaribu tena."
+    },
+    "categories": {
+      "macronutrient": "Kirutubisho kikuu",
+      "micronutrient": "Kirutubisho kidogo",
+      "soil_property": "Sifa ya udongo"
+    },
+    "reference": {
+      "noReference": "Hakuna kiwango cha rejea",
+      "textureUsed": "Viwango vya udongo wa {texture}",
+      "texture": {
+        "clayey": "mfinyanzi",
+        "loamy": "tifutifu",
+        "sandy": "kichanga"
+      }
     }
   },
   "reqs": {
@@ -1786,7 +1810,9 @@
       "thresholds": "Viwango",
       "review": "Uhakiki",
       "notes": "Maelezo",
-      "bounds": "Mipaka ya viwango"
+      "bounds": "Mipaka ya viwango",
+      "min": "Kiwango cha chini",
+      "max": "Kiwango cha juu"
     },
     "bounds": {
       "b1": "Chini sana chini ya",
@@ -1815,6 +1841,16 @@
       "saved": "{count, plural, one {Hitaji # limehifadhiwa} other {Mahitaji # yamehifadhiwa}}",
       "addRow": "Ongeza kigezo",
       "removeRow": "Ondoa kigezo hiki"
+    },
+    "saved": "Mahitaji ya zao yamehifadhiwa",
+    "simple": {
+      "title": "Ongeza vigezo vya zao",
+      "editTitle": "Hariri kigezo cha zao",
+      "description": "Chagua zao, kisha ongeza mstari mmoja kwa kila kigezo pamoja na kipimo na kiwango ambacho zao linahitaji.",
+      "addParameter": "Ongeza kigezo",
+      "unitRequired": "Weka kipimo",
+      "minOrMax": "Weka kiwango cha chini au cha juu",
+      "minAboveMax": "Kiwango cha chini kiko juu ya kiwango cha juu"
     }
   },
   "products": {
@@ -3388,7 +3424,8 @@
       "timeline": "Ratiba ya uwekaji",
       "balance": "Mizani ya virutubisho",
       "shopping": "Orodha ya manunuzi",
-      "protection": "Kinga ya mazao"
+      "protection": "Kinga ya mazao",
+      "requirements": "Mahitaji ya zao ukilinganisha na udongo"
     },
     "fields": {
       "code": "Namba ya ripoti",
@@ -3412,7 +3449,8 @@
       "programme": "Mpango wa mbolea",
       "bulkDensity": "Uzito wa udongo (g/cm3)",
       "soilVolume": "Ujazo wa udongo (m3 kwa ekari)",
-      "summary": "Muhtasari"
+      "summary": "Muhtasari",
+      "lab": "Maabara"
     },
     "cols": {
       "nutrient": "Kirutubisho",
@@ -3514,6 +3552,27 @@
       "yieldPlaceholder": "mf. 1.2",
       "addChoice": "Ongeza chaguo la zao",
       "subsoil": "Udongo wa chini (inchi 6 hadi 24)"
+    },
+    "title": "Ripoti ya kipimo cha udongo",
+    "recommendationsTitle": "Mapendekezo ya udongo",
+    "conversion": "Msingi wa ubadilishaji",
+    "soilVolume": "Ujazo wa udongo",
+    "bulkDensity": "Uzito wa udongo",
+    "kgPerPpm": "kg kwa ekari kwa ppm 1",
+    "referenceNote": "Viwango vinafuata marejeo ya vipimo vya udongo kwenye Mipangilio.",
+    "recs": {
+      "forCrop": "Kwa {crop}",
+      "inSoil": "Kwenye udongo",
+      "recommendation": "Pendekezo",
+      "howWorkedOut": "Imekokotolewa kutoka matokeo ya maabara na mahitaji ya zao. Hakuna thamani iliyoandikwa kwa mkono.",
+      "noRequirements": "Bado hakuna mahitaji ya zao hili. Yaongeze kwenye Mahitaji ya mazao.",
+      "apply": "Weka {from} hadi {to} {unit}",
+      "raise": "Ongeza hadi angalau {min} {unit}",
+      "lower": "Punguza hadi {max} {unit} au chini",
+      "ok": "Iko ndani ya kiwango, hakuna hatua",
+      "notMeasured": "Haikupimwa",
+      "noRange": "Hakuna kiwango kilichowekwa",
+      "unitMismatch": "Vipimo vinatofautiana, wasiliana na mtaalamu wa kilimo"
     }
   },
   "programmes": {
@@ -4675,5 +4734,69 @@
     "acresShort": "ek",
     "showM2": "Onyesha kwa mita za mraba",
     "showAcres": "Onyesha kwa ekari"
+  },
+  "soilRefs": {
+    "title": "Marejeo ya vipimo vya udongo",
+    "description": "Viwango vinavyopima kila tokeo la maabara kutoka chini sana hadi juu sana. Ripoti, grafu na mapendekezo vinavitumia.",
+    "search": "Tafuta kigezo, kipimo au njia",
+    "showRemoved": "Onyesha vilivyoondolewa",
+    "add": "Ongeza kigezo",
+    "addTitle": "Ongeza rejea",
+    "editTitle": "Hariri rejea",
+    "formDescription": "Weka kiwango cha kila ngazi kama maabara inavyoripoti. Kikomo cha juu kinaamua thamani inaangukia wapi.",
+    "empty": "Bado hakuna marejeo",
+    "default": "chaguo-msingi",
+    "removedBadge": "Kimeondolewa",
+    "removed": "Rejea imeondolewa",
+    "restored": "Rejea imerejeshwa",
+    "removeTitle": "Ondoa rejea hii?",
+    "removeText": "Matokeo hayatapimwa tena kwa rejea hii. Unaweza kuirejesha baadaye.",
+    "textureVariant": "udongo wa {texture}",
+    "methodVariant": "Aina ya njia",
+    "cols": {
+      "parameter": "Kigezo",
+      "unit": "Kipimo",
+      "method": "Njia ya kupima"
+    },
+    "fields": {
+      "nameEn": "Jina (Kiingereza)",
+      "nameSw": "Jina (Kiswahili)",
+      "factor": "Kigawo cha ubadilishaji",
+      "factorHint": "Thamani ya maabara inazidishwa na hiki kabla ya kupimwa, kwa mfano 0.0001 kubadili mg/kg kuwa %. Tumia 1 kama vipimo vinalingana.",
+      "variant": "Njia / umbile la udongo",
+      "variantHint": "Tumia aina hii pale viwango vinapobadilika kulingana na umbile la udongo au njia ya maabara.",
+      "texture": "Umbile la udongo",
+      "isDefault": "Tumia pale umbile au njia haijulikani",
+      "labelEn": "Jina la kundi (Kiingereza)",
+      "labelSw": "Jina la kundi (Kiswahili)",
+      "active": "Inatumika"
+    },
+    "variants": {
+      "none": "Hakuna",
+      "texture": "Kwa umbile la udongo",
+      "method": "Kwa njia ya kupima"
+    },
+    "derived": {
+      "c_n_ratio": "Uwiano wa C/N",
+      "esp": "Sodiamu inayobadilishana (ESP)"
+    },
+    "bands": "Ngazi",
+    "bandsHint": "Kutoka ya chini hadi ya juu. Chagua kundi maalum kwa makundi ya maandishi kama pH.",
+    "bandCols": {
+      "level": "Ngazi",
+      "label": "Jina la kundi",
+      "range": "Kiwango kinachoonyeshwa",
+      "upper": "Kikomo cha juu",
+      "inclusive": "Kinajumuisha kikomo"
+    },
+    "customClass": "Kundi maalum",
+    "noUpper": "Yote yaliyo juu",
+    "addBand": "Ongeza ngazi",
+    "errors": {
+      "label": "Weka jina la kundi",
+      "upper": "Weka kikomo cha juu",
+      "order": "Kisiwe chini ya ngazi iliyotangulia",
+      "bands": "Ongeza angalau ngazi mbili"
+    }
   }
 }

@@ -21,7 +21,7 @@ import { ResultsFormSheet } from "./results-form-sheet";
 import { SampleMoveDialog, type SampleMove } from "./sample-move-dialog";
 import { sampleTone, useSoilResult } from "./soil-report";
 import { useSamplePoints } from "./soil-data";
-import { RatedValuesTable } from "./soil-values";
+import { ClassifiedResults } from "./soil-values";
 
 export function useSample(id: string | null) {
   return useQuery({
@@ -98,8 +98,11 @@ export function SampleSheet({
   sampleId,
   onOpenChange,
   onGenerate,
+  mode = "samples",
 }: {
   sampleId: string | null;
+  /** The sample screen shows the sample, lab, date and status; measured values are on the lab screens. */
+  mode?: "samples" | "lab" | "reports";
   onOpenChange: (open: boolean) => void;
   onGenerate?: (sample: SampleListRow) => void;
 }) {
@@ -125,7 +128,7 @@ export function SampleSheet({
   const status = (s?.status ?? "collected") as SampleStatus;
   const allowed = (m: SampleMove) => (m === "verify" || m === "approve" || m === "sendBack" ? canApprove : canEditSample);
   const moves = s && !s.deleted_at ? MOVES[status].filter(allowed) : [];
-  const resultsEditable = s && !s.deleted_at && canEnterResults && ["received", "in_analysis", "results_uploaded"].includes(status);
+  const resultsEditable = mode !== "samples" && s && !s.deleted_at && canEnterResults && ["received", "in_analysis", "results_uploaded"].includes(status);
 
   return (
     <Sheet open={Boolean(sampleId)} onOpenChange={onOpenChange}>
@@ -184,10 +187,10 @@ export function SampleSheet({
           )}
         </SheetHeader>
         {s ? (
-          <Tabs defaultValue={result.data ? "results" : "details"} key={s.id} className="min-h-0 flex-1 gap-0">
+          <Tabs defaultValue={result.data && mode !== "samples" ? "results" : "details"} key={s.id} className="min-h-0 flex-1 gap-0">
             <TabsList className="mx-6 mt-4">
               <TabsTrigger value="details">{t("soil.tabs.details")}</TabsTrigger>
-              <TabsTrigger value="results">{t("soil.tabs.results")}</TabsTrigger>
+              {mode !== "samples" ? <TabsTrigger value="results">{t("soil.tabs.results")}</TabsTrigger> : null}
               <TabsTrigger value="timeline">{t("soil.tabs.timeline")}</TabsTrigger>
               <TabsTrigger value="history">{t("soil.tabs.history")}</TabsTrigger>
             </TabsList>
@@ -227,7 +230,7 @@ export function SampleSheet({
                   <Skeleton className="h-48" />
                 ) : result.data ? (
                   <div className="space-y-3">
-                    <RatedValuesTable sampleId={s.id ?? ""} crop={s.crop} />
+                    <ClassifiedResults sampleId={s.id ?? ""} />
                     <p className="text-xs text-muted-foreground">
                       {[result.data.lab_reference ? `${t("soil.fields.labReference")}: ${result.data.lab_reference}` : null, result.data.analysed_on ? `${t("soil.fields.analysedOn")}: ${result.data.analysed_on}` : null]
                         .filter(Boolean)

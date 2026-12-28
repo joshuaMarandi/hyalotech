@@ -1,7 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Tables } from "@/lib/database.types";
 import { calculateProgramme, PROGRAMME_NUTRIENTS, type ProgrammeNutrient, type ProgrammeOutput, type ProgrammeProduct, type ProgrammeStep } from "./programme";
-import { rate, type Rating } from "./rating";
+import type { Rating } from "./rating";
+import { bandPosition, classify, deriveValues, pickReference, textureClassOf, type RefBand, type SoilReference } from "./reference";
+import { recommend, type RecLine } from "./recommend";
 
 type Db = SupabaseClient<Database>;
 export type SoilReportRow = Tables<"soil_reports">;
@@ -19,7 +21,20 @@ export type ReportValue = {
   kg_acre: number | null;
   text: string | null;
   rating: Rating | null;
-  bounds: [number, number, number, number] | null;
+  /** Classification with the soil test configuration references. */
+  classified: {
+    reference_name_en: string;
+    reference_name_sw: string;
+    value: number;
+    unit: string;
+    test_method: string | null;
+    band_index: number;
+    band: RefBand;
+    bands: RefBand[];
+    position: number;
+  } | null;
+  /** True for C/N and ESP, worked out from other values. */
+  derived?: boolean;
 };
 
 export type ChoiceGuideline = {
@@ -40,6 +55,9 @@ export type SoilReportData = {
   choices: ChoiceGuideline[];
   programme: (Tables<"crop_programmes"> & { steps: ProgrammeStep[] }) | null;
   plan: ProgrammeOutput | null;
+  /** Worked out from the classified results and the crop requirements of the first crop choice. */
+  recommendations: RecLine[];
+  rating_crop: { code: string; name_en: string; name_sw: string } | null;
   /** In-stock dealer products linked to the library products on the shopping list. */
   dealerProducts: { id: string; product_id: string; name: string; dealer_name: string | null; price_tzs: number | null }[];
 };
@@ -78,11 +96,16 @@ function toProduct(p: Tables<"fertilizer_products">): ProgrammeProduct {
 export async function loadSoilReport(db: Db, id: string): Promise<SoilReportData | null> {
   const { data: report } = await db.from("soil_reports").select("*").eq("id", id).maybeSingle();
   if (!report) return null;
-  const [{ data: sample }, { data: params }, { data: values }] = await Promise.all([
+  const [{ data: sample }, { data: params }, { data: values }, { data: refRows }] = await Promise.all([
     db.from("soil_samples_list").select("*").eq("id", report.sample_id).maybeSingle(),
     db.from("soil_parameters").select("*").eq("is_active", true).order("display_order"),
     db.from("soil_result_values").select("parameter_id, value_num, value_text").eq("sample_id", report.sample_id),
+    db.from("soil_reference_ranges").select("*, soil_reference_bands(position, level, label_en, label_sw, range_text, upper, upper_inclusive)").eq("is_active", true),
   ]);
+  const references: SoilReference[] = (refRows ?? []).map((r) => {
+    const { soil_reference_bands: bands, ...rest } = r as typeof r & { soil_reference_bands: RefBand[] };
+    return { ...rest, convert_factor: Number(rest.convert_factor), bands: [...(bands ?? [])].map((b) => ({ ...b, upper: b.upper === null ? null : Number(b.upper) })).sort((a, b) => a.position - b.position) } as SoilReference;
+  });
   if (!sample) return null;
 
   const choicesIn = (Array.isArray(report.crop_choices) ? report.crop_choices : []) as CropChoice[];
@@ -93,15 +116,31 @@ export async function loadSoilReport(db: Db, id: string): Promise<SoilReportData
     crops.length ? db.from("crops").select("code, name_en, name_sw").in("code", crops) : Promise.resolve({ data: [] as { code: string; name_en: string; name_sw: string }[] }),
     loadProgramme(db, { id: report.programme_id, crop: report.programme_id ? undefined : (ratingCrop ?? undefined) }),
   ]);
-  const reqByCode = new Map((reqs ?? []).filter((r) => r.parameter_code).map((r) => [r.parameter_code!, r]));
   const factor = (Number(report.soil_volume) * Number(report.bulk_density)) / 1000;
   const byParam = new Map((values ?? []).map((v) => [v.parameter_id, v]));
+  const textureCode = (params ?? []).find((p) => p.code === "soil_texture");
+  const texture = textureClassOf(textureCode ? byParam.get(textureCode.id)?.value_text : null);
+
+  const classifyLine = (value: number | null, ref: SoilReference | null): ReportValue["classified"] => {
+    const c = classify(value, ref);
+    if (!c) return null;
+    return {
+      reference_name_en: c.reference.name_en,
+      reference_name_sw: c.reference.name_sw,
+      value: c.value,
+      unit: c.reference.unit,
+      test_method: c.reference.test_method,
+      band_index: c.bandIndex,
+      band: c.band,
+      bands: [...c.reference.bands].sort((a, b) => a.position - b.position),
+      position: bandPosition(c),
+    };
+  };
 
   const reportValues: ReportValue[] = (params ?? []).map((p) => {
     const v = byParam.get(p.id);
     const ppm = v?.value_num === null || v?.value_num === undefined ? null : Number(v.value_num);
-    const req = reqByCode.get(p.code);
-    const bounds = req && req.bound_1 !== null ? ([req.bound_1, req.bound_2, req.bound_3, req.bound_4] as [number, number, number, number]) : null;
+    const classified = p.kind === "numeric" ? classifyLine(ppm, pickReference(references, { parameter_code: p.code }, { texture })) : null;
     return {
       code: p.code,
       name_en: p.name_en,
@@ -112,10 +151,30 @@ export async function loadSoilReport(db: Db, id: string): Promise<SoilReportData
       ppm,
       kg_acre: ppm !== null && p.per_acre ? ppm * factor : null,
       text: v?.value_text ?? null,
-      rating: p.kind === "numeric" && p.ratable ? rate(ppm, req) : null,
-      bounds,
+      rating: p.kind !== "numeric" ? null : ppm === null ? "not_measured" : (classified?.band.level ?? (classified ? null : "not_rated")),
+      classified,
     };
   });
+  const derived = deriveValues(Object.fromEntries(reportValues.map((v) => [v.code, v.ppm])), references, { texture });
+  for (const key of ["c_n_ratio", "esp"] as const) {
+    const ref = pickReference(references, { derive: key });
+    if (!ref || derived[key] === null) continue;
+    const classified = classifyLine(derived[key], ref);
+    reportValues.push({
+      code: key,
+      name_en: ref.name_en,
+      name_sw: ref.name_sw,
+      unit: ref.unit,
+      group: "property",
+      kind: "numeric",
+      ppm: derived[key],
+      kg_acre: null,
+      text: null,
+      rating: classified?.band.level ?? null,
+      classified,
+      derived: true,
+    });
+  }
   const soilPpm = Object.fromEntries(reportValues.filter((v) => v.ppm !== null).map((v) => [v.code, v.ppm]));
 
   // Products used by the programmes.
@@ -148,6 +207,41 @@ export async function loadSoilReport(db: Db, id: string): Promise<SoilReportData
       steps: bundle.steps,
       products,
     });
+
+  const valueByCode = new Map(reportValues.map((v) => [v.code, v]));
+  const paramName = new Map((params ?? []).map((p) => [p.code, p]));
+  const recommendations = recommend(
+    (reqs ?? [])
+      .filter((r) => r.parameter_code)
+      .map((r) => ({
+        parameter_code: r.parameter_code!,
+        name: paramName.get(r.parameter_code!)?.name_en ?? r.parameter_code!,
+        unit: r.unit,
+        min: r.optimal_min === null ? null : Number(r.optimal_min),
+        max: r.optimal_max === null ? null : Number(r.optimal_max),
+        notes: r.notes,
+      })),
+    Object.fromEntries(
+      reqs
+        ?.filter((r) => r.parameter_code)
+        .map((r) => {
+          const v = valueByCode.get(r.parameter_code!);
+          return [
+            r.parameter_code!,
+            v
+              ? {
+                  value: v.ppm,
+                  unit: v.unit,
+                  kg_acre: v.kg_acre,
+                  ref_value: v.classified?.value ?? null,
+                  ref_unit: v.classified?.unit ?? null,
+                  class_label: v.classified ? (v.classified.band.label_en ?? v.classified.band.level) : null,
+                }
+              : undefined,
+          ];
+        }) ?? [],
+    ),
+  );
 
   const firstYield = choicesIn[0]?.yield_goal ?? null;
   const plan = mainProgramme ? run(mainProgramme, firstYield) : null;
@@ -195,6 +289,8 @@ export async function loadSoilReport(db: Db, id: string): Promise<SoilReportData
     choices,
     programme: mainProgramme ? { ...mainProgramme.programme, steps: mainProgramme.steps } : null,
     plan,
+    recommendations,
+    rating_crop: ratingCrop ? { code: ratingCrop, name_en: cropName.get(ratingCrop)?.name_en ?? ratingCrop, name_sw: cropName.get(ratingCrop)?.name_sw ?? ratingCrop } : null,
     dealerProducts: (dealer ?? []).map((d) => ({ id: d.id ?? "", product_id: d.fertilizer_product_id ?? "", name: d.name ?? "", dealer_name: d.dealer_name, price_tzs: d.price_tzs })),
   };
 }

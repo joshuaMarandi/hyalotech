@@ -41,7 +41,7 @@ function RequirementsTab() {
   const queryClient = useQueryClient();
   const { state, update, setFilter, reset } = useListState(cropRequirementsDataset as never);
   const query = useList(cropRequirementsDataset, state);
-  const [dialog, setDialog] = useState<{ open: boolean; crop: string | null }>({ open: false, crop: null });
+  const [dialog, setDialog] = useState<{ open: boolean; crop: string | null; rowId?: string | null }>({ open: false, crop: null });
   const locale = useLocale();
   const params = useSoilParameters();
   const name = useParameterName();
@@ -66,45 +66,20 @@ function RequirementsTab() {
       header: t("reqs.fields.parameter"),
       cell: (c) => (
         <div>
-          {(locale === "sw" ? c.row.original.parameter_name_sw : c.row.original.parameter_name_en) ?? c.row.original.parameter}
-          {c.row.original.parameter_unit ? <span className="text-muted-foreground"> ({c.row.original.parameter_unit})</span> : null}
+          <div className="font-medium">{(locale === "sw" ? c.row.original.parameter_name_sw : c.row.original.parameter_name_en) ?? c.row.original.parameter}</div>
+          {c.row.original.parameter_category ? <div className="text-xs text-muted-foreground">{t(`soil.categories.${c.row.original.parameter_category as "macronutrient"}`)}</div> : null}
         </div>
       ),
     }),
-    rcol.display({
-      id: "range",
-      header: t("reqs.fields.bounds"),
-      cell: (c) =>
-        c.row.original.bound_1 !== null ? (
-          <span className="whitespace-nowrap tabular-nums">
-            {[c.row.original.bound_1, c.row.original.bound_2, c.row.original.bound_3, c.row.original.bound_4].map(n).join(" | ")}
-          </span>
-        ) : (
-          <span className="text-muted-foreground">{t("soil.rating.not_rated")}</span>
-        ),
-    }),
-    rcol.display({
-      id: "apply",
-      header: t("reqs.fields.applyRates"),
-      cell: (c) =>
-        c.row.original.apply_nutrient ? (
-          <span className="whitespace-nowrap tabular-nums">
-            {t(`recs.nutrients.${c.row.original.apply_nutrient as "n"}`)}:{" "}
-            {[c.row.original.rate_1, c.row.original.rate_2, c.row.original.rate_3, c.row.original.rate_4, c.row.original.rate_5].map(n).join(" / ")}
-          </span>
-        ) : (
-          <span className="text-muted-foreground">{t("reqs.adviceOnly")}</span>
-        ),
-    }),
-    rcol.accessor("needs_review", {
-      header: t("reqs.fields.review"),
-      cell: (c) => (c.getValue() ? <StatusBadge tone="warning">{t("reqs.needsReview")}</StatusBadge> : <StatusBadge tone="success">{t("reqs.reviewed")}</StatusBadge>),
-    }),
+    rcol.accessor("unit", { header: t("reqs.fields.unit"), cell: (c) => c.getValue() || "-" }),
+    rcol.accessor("optimal_min", { header: () => <div className="text-right">{t("reqs.fields.min")}</div>, cell: (c) => <div className="text-right tabular-nums">{n(c.getValue())}</div> }),
+    rcol.accessor("optimal_max", { header: () => <div className="text-right">{t("reqs.fields.max")}</div>, cell: (c) => <div className="text-right tabular-nums">{n(c.getValue())}</div> }),
+    rcol.accessor("notes", { header: t("reqs.fields.notes"), cell: (c) => <span className="line-clamp-2 text-muted-foreground">{c.getValue() || "-"}</span> }),
     rcol.display({
       id: "actions",
       header: () => <span className="sr-only">{t("common.actions")}</span>,
       cell: (c) => (
-        <RowActions onEdit={canEdit ? () => setDialog({ open: true, crop: c.row.original.crop ?? null }) : undefined}>
+        <RowActions onEdit={canEdit ? () => setDialog({ open: true, crop: null, rowId: c.row.original.id ?? null }) : undefined}>
           {canDelete ? (
             <DropdownMenuItem variant="destructive" onSelect={() => setRemove(c.row.original)}>
               <Trash2 aria-hidden />
@@ -122,9 +97,9 @@ function RequirementsTab() {
     <>
       <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
         {canCreate ? (
-          <Button onClick={() => setDialog({ open: true, crop: null })}>
+          <Button onClick={() => setDialog({ open: true, crop: state.filters.crop || null })}>
             <Plus aria-hidden />
-            {t("reqs.add")}
+            {t("reqs.simple.addParameter")}
           </Button>
         ) : null}
       </div>
@@ -138,7 +113,7 @@ function RequirementsTab() {
         sortable={["crop", "parameter_code"]}
         searchPlaceholder={t("reqs.searchPlaceholder")}
         getRowId={(r) => r.id ?? ""}
-        onRowClick={canEdit ? (r) => setDialog({ open: true, crop: r.crop ?? null }) : undefined}
+        onRowClick={canEdit ? (r) => setDialog({ open: true, crop: null, rowId: r.id ?? null }) : undefined}
         filters={
           <>
             <FilterSelect
@@ -153,15 +128,6 @@ function RequirementsTab() {
               onChange={(v) => setFilter("parameter", v)}
               options={(params.data ?? []).filter((p) => p.kind === "numeric").map((p) => ({ value: p.code, label: name(p) }))}
             />
-            <FilterSelect
-              label={t("reqs.fields.review")}
-              value={state.filters.review}
-              onChange={(v) => setFilter("review", v)}
-              options={[
-                { value: "yes", label: t("reqs.needsReview") },
-                { value: "no", label: t("reqs.reviewed") },
-              ]}
-            />
             {filtered ? (
               <Button variant="ghost" size="sm" onClick={reset}>
                 {t("table.reset")}
@@ -171,7 +137,15 @@ function RequirementsTab() {
         }
         empty={{ icon: Sprout, title: filtered ? t("table.noMatches") : t("reqs.emptyTitle"), description: filtered ? t("table.noMatchesHint") : t("reqs.emptyDescription") }}
       />
-      <RequirementFormDialog open={dialog.open} crop={dialog.crop} onOpenChange={(o) => setDialog((d) => ({ ...d, open: o }))} />
+      {canCreate ? (
+        <div className="mt-3 flex justify-start">
+          <Button variant="outline" onClick={() => setDialog({ open: true, crop: state.filters.crop || null })}>
+            <Plus aria-hidden />
+            {t("reqs.simple.addParameter")}
+          </Button>
+        </div>
+      ) : null}
+      <RequirementFormDialog open={dialog.open} crop={dialog.crop} rowId={dialog.rowId} onOpenChange={(o) => setDialog((d) => ({ ...d, open: o }))} />
       <ConfirmDialog
         open={Boolean(remove)}
         onOpenChange={(o) => !o && setRemove(null)}

@@ -314,6 +314,14 @@
       "samplesNote": "{count} at the laboratory",
       "scans": "Pest scans",
       "scansNote": "In the last 30 days"
+    },
+    "soilLevels": {
+      "title": "Soil levels",
+      "note": "Each parameter of an approved sample, from very low to very high.",
+      "pick": "Choose a sample",
+      "empty": "No approved soil results yet",
+      "sampled": "Sampled {date}.",
+      "open": "Open samples"
     }
   },
   "module": {
@@ -925,7 +933,8 @@
       "labs": "Laboratories",
       "system": "System",
       "soil": "Soil parameters",
-      "expenses": "Expense categories"
+      "expenses": "Expense categories",
+      "soilReferences": "Soil test configuration references"
     },
     "contactsTitle": "Support contacts",
     "contactsDescription": "Shown to farmers and field officers in the Android app.",
@@ -1555,7 +1564,8 @@
       "texture": "Texture",
       "cec": "CEC",
       "plot": "Plot",
-      "points": "GPS points"
+      "points": "GPS points",
+      "category": "Category"
     },
     "status": {
       "collected": "Collected",
@@ -1748,6 +1758,20 @@
       "invalid": "Each point needs a latitude and longitude inside Tanzania",
       "noGps": "This device cannot read GPS",
       "gpsFailed": "Could not read the location. Allow location access and try again."
+    },
+    "categories": {
+      "macronutrient": "Macronutrient",
+      "micronutrient": "Micronutrient",
+      "soil_property": "Soil property"
+    },
+    "reference": {
+      "noReference": "No reference range",
+      "textureUsed": "Ranges for {texture} soil",
+      "texture": {
+        "clayey": "clayey",
+        "loamy": "loamy",
+        "sandy": "sandy"
+      }
     }
   },
   "reqs": {
@@ -1786,7 +1810,9 @@
       "thresholds": "Thresholds",
       "review": "Review",
       "notes": "Notes",
-      "bounds": "Level boundaries"
+      "bounds": "Level boundaries",
+      "min": "Min",
+      "max": "Max"
     },
     "bounds": {
       "b1": "Very low below",
@@ -1815,6 +1841,16 @@
       "saved": "{count, plural, one {# requirement saved} other {# requirements saved}}",
       "addRow": "Add parameter",
       "removeRow": "Remove this parameter"
+    },
+    "saved": "Crop requirements saved",
+    "simple": {
+      "title": "Add crop parameters",
+      "editTitle": "Edit crop parameter",
+      "description": "Pick the crop, then add one row per parameter with its unit and the range the crop needs.",
+      "addParameter": "Add parameter",
+      "unitRequired": "Enter the unit",
+      "minOrMax": "Enter a minimum or a maximum",
+      "minAboveMax": "The minimum is above the maximum"
     }
   },
   "products": {
@@ -3388,7 +3424,8 @@
       "timeline": "Application timeline",
       "balance": "Nutrient balance",
       "shopping": "Shopping list",
-      "protection": "Crop protection"
+      "protection": "Crop protection",
+      "requirements": "Crop requirements compared with the soil"
     },
     "fields": {
       "code": "Report ID",
@@ -3412,7 +3449,8 @@
       "programme": "Fertilizer programme",
       "bulkDensity": "Bulk density (g/cm3)",
       "soilVolume": "Soil volume (m3 per acre)",
-      "summary": "Snapshot summary"
+      "summary": "Snapshot summary",
+      "lab": "Laboratory"
     },
     "cols": {
       "nutrient": "Nutrient",
@@ -3514,6 +3552,27 @@
       "yieldPlaceholder": "e.g. 1.2",
       "addChoice": "Add crop choice",
       "subsoil": "Subsoil (6 to 24 inches)"
+    },
+    "title": "Soil test report",
+    "recommendationsTitle": "Soil recommendations",
+    "conversion": "Conversion basis",
+    "soilVolume": "Soil volume",
+    "bulkDensity": "Bulk density",
+    "kgPerPpm": "kg per acre for 1 ppm",
+    "referenceNote": "Levels follow the soil test configuration references in Settings.",
+    "recs": {
+      "forCrop": "For {crop}",
+      "inSoil": "In the soil",
+      "recommendation": "Recommendation",
+      "howWorkedOut": "Worked out from the lab results and the crop requirements. No values are typed by hand.",
+      "noRequirements": "No crop requirements are set for this crop yet. Add them under Crop requirements.",
+      "apply": "Apply {from} to {to} {unit}",
+      "raise": "Raise to at least {min} {unit}",
+      "lower": "Bring down to {max} {unit} or less",
+      "ok": "Within range, no action",
+      "notMeasured": "Not measured",
+      "noRange": "No range set",
+      "unitMismatch": "Units differ, check with the agronomist"
     }
   },
   "programmes": {
@@ -4675,5 +4734,69 @@
     "acresShort": "ac",
     "showM2": "Show in square metres",
     "showAcres": "Show in acres"
+  },
+  "soilRefs": {
+    "title": "Soil test configuration references",
+    "description": "The ranges that rate each lab result from very low to very high. Reports, graphs and recommendations use them.",
+    "search": "Search parameter, unit or method",
+    "showRemoved": "Show removed",
+    "add": "Add parameter",
+    "addTitle": "Add reference",
+    "editTitle": "Edit reference",
+    "formDescription": "Enter the range for each level as the lab reports it. The upper limit decides where a value falls.",
+    "empty": "No references yet",
+    "default": "default",
+    "removedBadge": "Removed",
+    "removed": "Reference removed",
+    "restored": "Reference restored",
+    "removeTitle": "Remove this reference?",
+    "removeText": "Results will no longer be rated with it. You can restore it later.",
+    "textureVariant": "{texture} soil",
+    "methodVariant": "Method variant",
+    "cols": {
+      "parameter": "Parameter",
+      "unit": "Unit",
+      "method": "Test method"
+    },
+    "fields": {
+      "nameEn": "Name (English)",
+      "nameSw": "Name (Swahili)",
+      "factor": "Conversion factor",
+      "factorHint": "The lab value is multiplied by this before rating, for example 0.0001 to turn mg/kg into %. Use 1 when the units already match.",
+      "variant": "Method / soil texture",
+      "variantHint": "Use a variant when the ranges change with the soil texture or the lab method.",
+      "texture": "Soil texture",
+      "isDefault": "Use when the texture or method is not known",
+      "labelEn": "Class name (English)",
+      "labelSw": "Class name (Swahili)",
+      "active": "Active"
+    },
+    "variants": {
+      "none": "None",
+      "texture": "By soil texture",
+      "method": "By test method"
+    },
+    "derived": {
+      "c_n_ratio": "C/N ratio",
+      "esp": "Exchangeable sodium (ESP)"
+    },
+    "bands": "Levels",
+    "bandsHint": "From the lowest to the highest. Leave the level as a custom class for text classes such as pH.",
+    "bandCols": {
+      "level": "Level",
+      "label": "Class name",
+      "range": "Range shown",
+      "upper": "Upper limit",
+      "inclusive": "Includes limit"
+    },
+    "customClass": "Custom class",
+    "noUpper": "Everything above",
+    "addBand": "Add level",
+    "errors": {
+      "label": "Enter a class name",
+      "upper": "Enter the upper limit",
+      "order": "Must not be below the level before it",
+      "bands": "Add at least two levels"
+    }
   }
 }

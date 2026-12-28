@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import type { Tables } from "@/lib/database.types";
+import type { RefBand, SoilReference } from "@/lib/soil/reference";
 
 export type SoilParameter = Tables<"soil_parameters">;
 export type ResultValue = { parameter_id: number; value_num: number | null; value_text: string | null };
@@ -88,6 +89,26 @@ export function useFarmPlots(farmId: string | null | undefined) {
         .order("name");
       if (error) throw error;
       return data;
+    },
+  });
+}
+
+/** Soil test configuration references with their bands (Settings). */
+export function useSoilReferences() {
+  return useQuery({
+    queryKey: ["ref", "soil-references"],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await createClient()
+        .from("soil_reference_ranges")
+        .select("*, soil_reference_bands(position, level, label_en, label_sw, range_text, upper, upper_inclusive)")
+        .order("display_order")
+        .order("id");
+      if (error) throw error;
+      return (data ?? []).map((r) => {
+        const { soil_reference_bands: bands, ...rest } = r as typeof r & { soil_reference_bands: RefBand[] };
+        return { ...rest, convert_factor: Number(rest.convert_factor), bands: [...(bands ?? [])].sort((a, b) => a.position - b.position) } as SoilReference;
+      });
     },
   });
 }

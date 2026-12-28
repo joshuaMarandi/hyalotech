@@ -4169,6 +4169,7 @@ export type Database = {
           is_active: boolean;
           created_at: string;
           updated_at: string;
+          category: string;
         };
         Insert: {
           id?: number;
@@ -4187,6 +4188,7 @@ export type Database = {
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;
+          category?: string;
         };
         Update: {
           id?: number;
@@ -4205,8 +4207,109 @@ export type Database = {
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;
+          category?: string;
         };
         Relationships: [];
+      };
+      soil_reference_bands: {
+        Row: {
+          id: number;
+          reference_id: number;
+          position: number;
+          level: string | null;
+          label_en: string | null;
+          label_sw: string | null;
+          range_text: string;
+          upper: number | null;
+          upper_inclusive: boolean;
+        };
+        Insert: {
+          id?: number;
+          reference_id: number;
+          position: number;
+          level?: string | null;
+          label_en?: string | null;
+          label_sw?: string | null;
+          range_text: string;
+          upper?: number | null;
+          upper_inclusive?: boolean;
+        };
+        Update: {
+          id?: number;
+          reference_id?: number;
+          position?: number;
+          level?: string | null;
+          label_en?: string | null;
+          label_sw?: string | null;
+          range_text?: string;
+          upper?: number | null;
+          upper_inclusive?: boolean;
+        };
+        Relationships: [
+          { foreignKeyName: "soil_reference_bands_reference_id_fkey"; columns: ["reference_id"]; isOneToOne: false; referencedRelation: "soil_reference_ranges"; referencedColumns: ["id"] },
+        ];
+      };
+      soil_reference_ranges: {
+        Row: {
+          id: number;
+          parameter_code: string | null;
+          derive: string | null;
+          name_en: string;
+          name_sw: string;
+          unit: string;
+          test_method: string | null;
+          variant_kind: string | null;
+          texture_class: string | null;
+          is_default: boolean;
+          convert_factor: number;
+          source: string | null;
+          notes: string | null;
+          display_order: number;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: number;
+          parameter_code?: string | null;
+          derive?: string | null;
+          name_en: string;
+          name_sw: string;
+          unit?: string;
+          test_method?: string | null;
+          variant_kind?: string | null;
+          texture_class?: string | null;
+          is_default?: boolean;
+          convert_factor?: number;
+          source?: string | null;
+          notes?: string | null;
+          display_order?: number;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: number;
+          parameter_code?: string | null;
+          derive?: string | null;
+          name_en?: string;
+          name_sw?: string;
+          unit?: string;
+          test_method?: string | null;
+          variant_kind?: string | null;
+          texture_class?: string | null;
+          is_default?: boolean;
+          convert_factor?: number;
+          source?: string | null;
+          notes?: string | null;
+          display_order?: number;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "soil_reference_ranges_parameter_code_fkey"; columns: ["parameter_code"]; isOneToOne: false; referencedRelation: "soil_parameters"; referencedColumns: ["code"] },
+        ];
       };
       soil_reports: {
         Row: {
@@ -5157,6 +5260,7 @@ export type Database = {
           parameter_name_sw: string | null;
           parameter_unit: string | null;
           parameter_order: number | null;
+          parameter_category: string | null;
           crop_name_en: string | null;
           crop_name_sw: string | null;
         };
@@ -6444,6 +6548,7 @@ export type Database = {
       save_crop_programme: { Args: { p_programme: Json | null; p_requirements: Json | null; p_steps: Json | null }; Returns: string };
       save_harvest_sale: { Args: { p_sale: Json | null; p_allocations: Json | null }; Returns: string };
       save_role_permissions: { Args: { p_role_id: number | null; p_items: Json | null }; Returns: undefined };
+      save_soil_reference: { Args: { p_ref: Json | null; p_bands: Json | null }; Returns: number };
       scan_visible: { Args: { p_farmer_id: string | null; p_created_by: string | null; p_action: string | null }; Returns: boolean };
       scope_allows_assignment: { Args: { p_scope: string | null; p_officer_id: string | null; p_region_id: number | null }; Returns: boolean };
       scope_allows_farmer: { Args: { p_scope: string | null; p_farmer_id: string | null; p_region_id: number | null; p_profile_id: string | null; p_created_by?: string | null }; Returns: boolean };

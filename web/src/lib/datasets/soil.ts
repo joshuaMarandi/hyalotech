@@ -63,6 +63,16 @@ export const samplesDataset: DatasetDef<SampleListRow> = {
     { header: "soil.fields.lab", value: (r) => r.lab_name },
     { header: "soil.fields.status", value: (r) => r.status },
     { header: "soil.fields.collectedBy", value: (r) => r.collected_by_name },
+  ],
+};
+
+/** Same list for the lab screens, with the measured values. The sample list itself carries no test parameters. */
+export const labResultsDataset: DatasetDef<SampleListRow> = {
+  ...samplesDataset,
+  module: "soil_results",
+  exportName: "lab-results",
+  exportColumns: [
+    ...samplesDataset.exportColumns,
     { header: "soil.params.ph", value: (r) => r.ph },
     { header: "soil.params.organic_matter", value: (r) => r.organic_matter_pct },
     { header: "soil.params.nitrogen", value: (r) => r.nitrogen_pct },
@@ -199,18 +209,10 @@ export const cropRequirementsDataset: DatasetDef<CropRequirementRow> = {
   exportColumns: [
     { header: "soil.fields.crop", value: (r) => r.crop_name_en ?? r.crop },
     { header: "reqs.fields.parameter", value: (r) => r.parameter_name_en ?? r.parameter },
+    { header: "soil.fields.category", value: (r) => r.parameter_category },
     { header: "reqs.fields.unit", value: (r) => r.unit },
-    { header: "reqs.bounds.b1", value: (r) => r.bound_1 },
-    { header: "reqs.bounds.b2", value: (r) => r.bound_2 },
-    { header: "reqs.bounds.b3", value: (r) => r.bound_3 },
-    { header: "reqs.bounds.b4", value: (r) => r.bound_4 },
-    { header: "reqs.fields.applyNutrient", value: (r) => r.apply_nutrient },
-    { header: "soil.rating.very_low", value: (r) => r.rate_1 },
-    { header: "soil.rating.low", value: (r) => r.rate_2 },
-    { header: "soil.rating.moderate", value: (r) => r.rate_3 },
-    { header: "soil.rating.high", value: (r) => r.rate_4 },
-    { header: "soil.rating.very_high", value: (r) => r.rate_5 },
-    { header: "reqs.fields.review", value: (r) => (r.needs_review ? "needs review" : "") },
+    { header: "reqs.fields.min", value: (r) => r.optimal_min },
+    { header: "reqs.fields.max", value: (r) => r.optimal_max },
     { header: "reqs.fields.notes", value: (r) => r.notes },
   ],
 };

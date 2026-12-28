@@ -5,47 +5,88 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { cn } from "@/lib/utils";
-import { LEVELS, levelIndex } from "@/lib/soil/rating";
+import type { RecLine } from "@/lib/soil/recommend";
 import { PROGRAMME_NUTRIENTS, type ProgrammeNutrient } from "@/lib/soil/programme";
 import type { SoilReportData, Subsoil } from "@/lib/soil/report-data";
-import { RatingBadge } from "./soil-values";
+import { BandsBar, RatingBadge, useBandLabel } from "./soil-values";
 
-const levelCell = ["bg-danger/70", "bg-warning/70", "bg-success/70", "bg-info/60", "bg-info"];
 const DEPTH_NUTRIENTS: ProgrammeNutrient[] = ["n", "p2o5", "k2o", "s", "b", "zn", "mg"];
 
-function Section({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
+/*
+ * Colours of the client's soil report template (Soil_Test_Report_Template,
+ * first sheet): brown section bars, sand table headers, cream parameter
+ * cells and green crop-choice columns. Only the report uses them.
+ */
+const TPL = {
+  bar: "bg-[#8B6B3E] text-white",
+  head: "bg-[#DCC9A6] text-[#2b2214]",
+  name: "bg-[#F7F1E4] text-[#2b2214]",
+  crop: "bg-[#6FA13F] text-white",
+  cropCell: "bg-[#D6EBBE] text-[#1f2a14]",
+};
+
+function Section({ title, children, className, tone = "bar" }: { title: string; children: React.ReactNode; className?: string; tone?: "bar" | "crop" }) {
   return (
-    <Card className={cn("gap-3 break-inside-avoid print:border-0 print:shadow-none", className)}>
-      <CardHeader className="print:px-0">
-        <CardTitle className="text-base">{title}</CardTitle>
+    <Card className={cn("gap-0 overflow-hidden break-inside-avoid py-0 print:border print:shadow-none", className)}>
+      <CardHeader className={cn("px-4 py-2", tone === "crop" ? TPL.crop : TPL.bar)}>
+        <CardTitle className="text-sm font-semibold tracking-wide uppercase">{title}</CardTitle>
       </CardHeader>
-      <CardContent className="print:px-0">{children}</CardContent>
+      <CardContent className="p-4">{children}</CardContent>
     </Card>
   );
 }
 
 function Th({ children, className }: { children?: React.ReactNode; className?: string }) {
-  return <th className={cn("border-b bg-muted px-2 py-1.5 text-left text-xs font-semibold", className)}>{children}</th>;
+  return <th className={cn("border border-[#C9AF82] px-2 py-1.5 text-left text-xs font-bold", TPL.head, className)}>{children}</th>;
 }
 function Td({ children, className }: { children?: React.ReactNode; className?: string }) {
-  return <td className={cn("border-b px-2 py-1.5 align-top", className)}>{children}</td>;
+  return <td className={cn("border border-[#E8D9B5] px-2 py-1.5 align-top", className)}>{children}</td>;
 }
 
-/** The soil test report: the first sheet of the client's workbook, with five levels. */
-export function SoilReportView({ data }: { data: SoilReportData }) {
+function useReportHelpers() {
   const t = useTranslations();
   const locale = useLocale();
   const format = useFormatter();
-  const { report, sample, values, choices, plan } = data;
   const n = (v: number | null | undefined, digits = 2) => (v === null || v === undefined ? "-" : format.number(v, { maximumFractionDigits: digits }));
   const date = (v: string | null | undefined) => (v ? format.dateTime(new Date(`${v.slice(0, 10)}T12:00:00`), { dateStyle: "medium" }) : "-");
   const name = (v: { name_en: string; name_sw: string }) => (locale === "sw" ? v.name_sw : v.name_en);
   const option = (v: string | null) => (v ? (t.has(`soil.options.${v}` as "soil.options.loam") ? t(`soil.options.${v}` as "soil.options.loam") : v) : "-");
   const nutrient = (k: string) => t(`recs.nutrients.${k as "n"}`);
+  return { t, locale, n, date, name, option, nutrient };
+}
+
+function ReportTitle({ data, part }: { data: SoilReportData; part: "report" | "recommendations" }) {
+  const { t } = useReportHelpers();
+  const { report } = data;
+  return (
+    <div className="space-y-3 border-b-2 border-[#8B6B3E] pb-3">
+      <div className="flex flex-wrap items-start gap-4">
+        {/* eslint-disable-next-line @next/next/no-img-element -- small static logo, also used when printing */}
+        <img src="/brand/logo.png" alt="" className="size-14 rounded-md border bg-white object-contain p-1" />
+        <div className="min-w-0 flex-1 text-sm">
+          <div className="font-semibold text-[#8B6B3E]">{t("common.company")}</div>
+          <div className="text-muted-foreground">{t("common.companyAddress")}</div>
+          <div className="text-muted-foreground">www.hyalotech.hyalosustainers.com</div>
+        </div>
+        <div className="flex basis-full items-center gap-2 sm:ml-auto sm:block sm:basis-auto sm:text-right">
+          <div className="font-mono text-sm whitespace-nowrap">{report.report_code}</div>
+          <StatusBadge tone={report.status === "final" ? "success" : "warning"}>{t(`soilReport.status.${report.status as "draft"}`)}</StatusBadge>
+        </div>
+      </div>
+      <h2 className="text-center text-xl font-bold tracking-wide text-[#8B6B3E] uppercase">{part === "report" ? t("soilReport.title") : t("soilReport.recommendationsTitle")}</h2>
+    </div>
+  );
+}
+
+/** The soil test report (test results and their interpretation), styled like the client's template. */
+export function SoilReportView({ data }: { data: SoilReportData }) {
+  const { t, n, date, name, option, nutrient } = useReportHelpers();
+  const bandLabel = useBandLabel();
+  const { report, sample, values, plan } = data;
+  const choices = data.choices;
   const byCode = new Map(values.map((v) => [v.code, v]));
-  const nutrientsRows = values.filter((v) => v.group === "nutrient");
+  const measuredRows = values.filter((v) => v.kind === "numeric" && (v.group === "nutrient" || v.group === "property"));
   const subsoil = (report.subsoil ?? {}) as Subsoil;
-  const first = choices[0];
 
   const header: [string, React.ReactNode][] = [
     [t("soilReport.fields.fieldId"), report.field_id],
@@ -60,96 +101,240 @@ export function SoilReportView({ data }: { data: SoilReportData }) {
     [t("soilReport.fields.irrigation"), option(report.irrigation)],
     [t("soilReport.fields.submittedBy"), report.submitted_by],
     [t("soilReport.fields.farmer"), `${sample.farmer_name ?? ""} (${sample.farmer_code ?? ""})`],
+    [t("soilReport.fields.lab"), sample.lab_name],
     [t("soilReport.fields.sampled"), date(sample.sampled_on)],
     [t("soilReport.fields.received"), date(report.received_on)],
     [t("soilReport.fields.reported"), date(report.reported_on)],
   ];
 
-  const methodFor = (k: ProgrammeNutrient) =>
-    [...new Set((plan?.lines ?? []).filter((l) => l.product && l.step.in_balance && (l.product.composition[k] ?? 0) > 0 && (l.rate ?? 0) > 0).map((l) => l.product!.name))].join(", ");
-
   return (
     <div className="space-y-6">
+      <ReportTitle data={data} part="report" />
+
       {/* 1. Header */}
       <Section title={t("soilReport.sections.header")}>
-        <div className="mb-4 flex flex-wrap items-start gap-4 border-b pb-4">
-          {/* eslint-disable-next-line @next/next/no-img-element -- small static logo, also used when printing */}
-          <img src="/brand/logo.png" alt="" className="size-12 rounded-md border bg-white object-contain p-1" />
-          <div className="min-w-0 flex-1 text-sm">
-            <div className="font-semibold">{t("common.company")}</div>
-            <div className="text-muted-foreground">{t("common.companyAddress")}</div>
-            <div className="text-muted-foreground">hyalotech.hyalosustainers.com</div>
-          </div>
-          <div className="flex basis-full items-center gap-2 sm:ml-auto sm:block sm:basis-auto sm:text-right">
-            <div className="font-mono text-sm whitespace-nowrap">{report.report_code}</div>
-            <StatusBadge tone={report.status === "final" ? "success" : "warning"}>{t(`soilReport.status.${report.status as "draft"}`)}</StatusBadge>
-          </div>
-        </div>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
           {header.map(([label, value]) => (
             <div key={label} className="grid grid-cols-[9rem_1fr] gap-2">
-              <dt className="text-muted-foreground">{label}</dt>
+              <dt className="font-semibold text-muted-foreground">{label}</dt>
               <dd className="min-w-0 break-words">{value || "-"}</dd>
             </div>
           ))}
         </dl>
+        <div className="mt-4 inline-grid grid-cols-[auto_auto] gap-x-4 gap-y-1 rounded-md border border-[#DCC9A6] p-2 text-xs">
+          <span className="col-span-2 font-bold text-[#8B6B3E] uppercase">{t("soilReport.conversion")}</span>
+          <span className="text-muted-foreground">{t("soilReport.soilVolume")}</span>
+          <span className="tabular-nums">{n(Number(report.soil_volume))}</span>
+          <span className="text-muted-foreground">{t("soilReport.bulkDensity")}</span>
+          <span className="tabular-nums">{n(Number(report.bulk_density))}</span>
+          <span className="text-muted-foreground">{t("soilReport.kgPerPpm")}</span>
+          <span className="tabular-nums">{n((Number(report.soil_volume) * Number(report.bulk_density)) / 1000, 3)}</span>
+        </div>
       </Section>
 
-      {/* 2. Results */}
+      {/* 2. Results with a graph for each parameter */}
       <Section title={t("soilReport.sections.results")}>
-        <div className="grid gap-4 lg:grid-cols-[1fr_16rem]">
+        <div className="grid gap-4 lg:grid-cols-[1fr_15rem]">
           <div className="overflow-x-auto print:overflow-visible">
-            <table className="w-full min-w-[40rem] text-sm">
+            <table className="w-full min-w-[44rem] border-collapse text-sm">
               <thead>
                 <tr>
                   <Th>{t("soilReport.cols.nutrient")}</Th>
                   <Th className="text-right">{t("soilReport.cols.ppm")}</Th>
                   <Th className="text-right">{t("soilReport.cols.kgAcre")}</Th>
-                  {LEVELS.map((l) => (
-                    <Th key={l} className="w-16 text-center">
-                      {t(`soil.rating.${l}`)}
-                    </Th>
-                  ))}
+                  <Th className="w-[34%]">{t("soilReport.cols.level")}</Th>
                   <Th>{t("soilReport.cols.interpretation")}</Th>
                 </tr>
               </thead>
               <tbody>
-                {nutrientsRows.map((v) => {
-                  const idx = v.rating ? levelIndex(v.rating) : null;
-                  return (
-                    <tr key={v.code}>
-                      <Td className="font-medium">
-                        {name(v)}
-                        {v.unit && v.unit !== "ppm" ? <span className="text-muted-foreground"> ({v.unit})</span> : null}
-                      </Td>
-                      <Td className="text-right tabular-nums">{v.ppm === null ? <span className="text-muted-foreground">{t("soil.values.notMeasured")}</span> : n(v.ppm, 3)}</Td>
-                      <Td className="text-right tabular-nums">{n(v.kg_acre)}</Td>
-                      {LEVELS.map((l, i) => (
-                        <Td key={l} className="px-0.5">
-                          <div className={cn("h-3 rounded-sm", idx !== null && i < idx ? levelCell[i] : "bg-muted")} />
-                        </Td>
-                      ))}
-                      <Td>{v.ppm === null ? null : v.rating ? <RatingBadge rating={v.rating} /> : null}</Td>
-                    </tr>
-                  );
-                })}
+                {measuredRows.map((v) => (
+                  <tr key={v.code}>
+                    <Td className={cn("font-semibold", TPL.name)}>
+                      {name(v)}
+                      {v.unit && v.unit !== "ppm" ? <span className="font-normal text-[#6b5a3e]"> ({v.unit})</span> : null}
+                    </Td>
+                    <Td className="text-right tabular-nums">{v.ppm === null ? <span className="text-muted-foreground">{t("soil.values.notMeasured")}</span> : n(v.ppm, 3)}</Td>
+                    <Td className="text-right tabular-nums">{n(v.kg_acre)}</Td>
+                    <Td>
+                      {v.classified ? (
+                        <BandsBar bands={v.classified.bands} bandIndex={v.classified.band_index} position={v.classified.position} label={name(v)} palette="report" />
+                      ) : v.ppm !== null ? (
+                        <span className="text-xs text-muted-foreground">{t("soil.reference.noReference")}</span>
+                      ) : null}
+                    </Td>
+                    <Td>
+                      {v.classified ? (
+                        <div className="space-y-0.5">
+                          {v.classified.band.level ? <RatingBadge rating={v.classified.band.level} /> : <span className="font-medium">{bandLabel(v.classified.band)}</span>}
+                          {v.classified.unit !== v.unit || v.derived ? (
+                            <div className="text-[11px] text-muted-foreground tabular-nums">
+                              {n(v.classified.value, 3)} {v.classified.unit}
+                            </div>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </Td>
+                  </tr>
+                ))}
               </tbody>
             </table>
+            <p className="mt-2 text-xs text-muted-foreground">{t("soilReport.referenceNote")}</p>
           </div>
-          <dl className="space-y-2 rounded-lg border p-3 text-sm">
+          <dl className={cn("h-fit space-y-2 rounded-lg border border-[#DCC9A6] p-3 text-sm", TPL.name)}>
             {(["soil_texture", "soil_colour", "slope", "irrigation"] as const).map((code) => {
               const v = byCode.get(code);
               if (!v) return null;
               return (
                 <div key={code}>
-                  <dt className="text-xs text-muted-foreground">{name(v)}</dt>
+                  <dt className="text-xs font-semibold text-[#6b5a3e]">{name(v)}</dt>
                   <dd>{v.text ? option(v.text) : <span className="text-muted-foreground">{t("soil.values.notMeasured")}</span>}</dd>
                 </div>
               );
             })}
           </dl>
         </div>
+      </Section>
 
+      {/* 3. Requirement levels by depth */}
+      <Section title={t("soilReport.sections.depth")}>
+        <div className="overflow-x-auto print:overflow-visible">
+          <table className="w-full min-w-[40rem] text-sm">
+            <thead>
+              <tr>
+                <Th>{t("soilReport.cols.depth")}</Th>
+                <Th className="text-right">{t("soilReport.cols.ph")}</Th>
+                <Th className="text-right">{t("soilReport.cols.moisture")}</Th>
+                <Th className="text-right">{t("soilReport.cols.cec")}</Th>
+                {DEPTH_NUTRIENTS.map((k) => (
+                  <Th key={k} className="text-right">
+                    {nutrient(k)}
+                  </Th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <Td>0-6&quot;</Td>
+                <Td className="text-right tabular-nums">{n(byCode.get("ph_h2o")?.ppm)}</Td>
+                <Td className="text-right tabular-nums">{n(byCode.get("moisture")?.ppm)}</Td>
+                <Td className="text-right tabular-nums">{n(byCode.get("cec")?.ppm)}</Td>
+                {DEPTH_NUTRIENTS.map((k) => (
+                  <Td key={k} className="text-right tabular-nums">
+                    {n(choices[0]?.requirements[k] ?? (plan ? Math.max(0, plan.requirements[k]) : null))}
+                  </Td>
+                ))}
+              </tr>
+              <tr>
+                <Td>6-24&quot;</Td>
+                <Td className="text-right tabular-nums">{n(subsoil.ph)}</Td>
+                <Td className="text-right tabular-nums">{n(subsoil.moisture)}</Td>
+                <Td className="text-right tabular-nums">{n(subsoil.cec)}</Td>
+                {DEPTH_NUTRIENTS.map((k) => (
+                  <Td key={k} className="text-right text-muted-foreground">
+                    -
+                  </Td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </Section>
+
+      {/* 4. Comments */}
+      <Section title={t("soilReport.sections.comments")}>
+        {report.comments ? <p className="text-sm whitespace-pre-line">{report.comments}</p> : <p className="text-sm text-muted-foreground">{t("soilReport.noComments")}</p>}
+      </Section>
+
+    </div>
+  );
+}
+
+type Tr = (key: string, values?: Record<string, string>) => string;
+function actionText(t: Tr, l: RecLine, n: (v: number | null | undefined, d?: number) => string) {
+  switch (l.action) {
+    case "apply":
+      return t("soilReport.recs.apply", { from: n(l.apply_min, 1), to: n(l.apply_max, 1), unit: l.unit });
+    case "raise":
+      return t("soilReport.recs.raise", { min: n(l.min, 2), unit: l.unit });
+    case "lower":
+      return t("soilReport.recs.lower", { max: n(l.max, 2), unit: l.unit });
+    case "ok":
+      return t("soilReport.recs.ok");
+    case "not_measured":
+      return t("soilReport.recs.notMeasured");
+    case "no_range":
+      return t("soilReport.recs.noRange");
+    default:
+      return t("soilReport.recs.unitMismatch");
+  }
+}
+
+const actionTone: Record<RecLine["action"], "success" | "warning" | "danger" | "neutral" | "info"> = {
+  apply: "warning",
+  raise: "warning",
+  lower: "info",
+  ok: "success",
+  not_measured: "neutral",
+  no_range: "neutral",
+  unit_mismatch: "neutral",
+};
+
+/** Recommendations, kept apart from the report: worked out from the classified results, the crop requirements and the crop programme. */
+export function SoilRecommendationsView({ data }: { data: SoilReportData }) {
+  const { t, locale, n, nutrient } = useReportHelpers();
+  const { report, values, choices, plan, recommendations } = data;
+  const byCode = new Map(values.map((v) => [v.code, v]));
+  const name = (v: { name_en: string; name_sw: string }) => (locale === "sw" ? v.name_sw : v.name_en);
+  const option = (v: string | null) => (v ? (t.has(`soil.options.${v}` as "soil.options.loam") ? t(`soil.options.${v}` as "soil.options.loam") : v) : "-");
+  const first = choices[0];
+  const methodFor = (k: ProgrammeNutrient) =>
+    [...new Set((plan?.lines ?? []).filter((l) => l.product && l.step.in_balance && (l.product.composition[k] ?? 0) > 0 && (l.rate ?? 0) > 0).map((l) => l.product!.name))].join(", ");
+  const crop = data.rating_crop ? (locale === "sw" ? data.rating_crop.name_sw : data.rating_crop.name_en) : null;
+  const paramName = (code: string, fallback: string) => {
+    const v = byCode.get(code);
+    return v ? name(v) : fallback;
+  };
+
+  return (
+    <div className="space-y-6">
+      <ReportTitle data={data} part="recommendations" />
+
+      <Section title={t("soilReport.sections.requirements")} tone="crop">
+        {crop ? <p className="mb-3 text-sm text-muted-foreground">{t("soilReport.recs.forCrop", { crop })}</p> : null}
+        {recommendations.length ? (
+          <div className="overflow-x-auto print:overflow-visible">
+            <table className="w-full min-w-[44rem] border-collapse text-sm">
+              <thead>
+                <tr>
+                  <th className={cn("border border-[#B9D79A] px-2 py-1.5 text-left text-xs font-bold", TPL.cropCell)}>{t("reqs.fields.parameter")}</th>
+                  <th className={cn("border border-[#B9D79A] px-2 py-1.5 text-left text-xs font-bold", TPL.cropCell)}>{t("reqs.fields.unit")}</th>
+                  <th className={cn("border border-[#B9D79A] px-2 py-1.5 text-right text-xs font-bold", TPL.cropCell)}>{t("reqs.fields.min")}</th>
+                  <th className={cn("border border-[#B9D79A] px-2 py-1.5 text-right text-xs font-bold", TPL.cropCell)}>{t("reqs.fields.max")}</th>
+                  <th className={cn("border border-[#B9D79A] px-2 py-1.5 text-right text-xs font-bold", TPL.cropCell)}>{t("soilReport.recs.inSoil")}</th>
+                  <th className={cn("border border-[#B9D79A] px-2 py-1.5 text-left text-xs font-bold", TPL.cropCell)}>{t("soilReport.recs.recommendation")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recommendations.map((l) => (
+                  <tr key={l.parameter_code}>
+                    <Td className="font-semibold">{paramName(l.parameter_code, l.name)}</Td>
+                    <Td>{l.unit}</Td>
+                    <Td className="text-right tabular-nums">{n(l.min)}</Td>
+                    <Td className="text-right tabular-nums">{n(l.max)}</Td>
+                    <Td className="text-right tabular-nums">{n(l.measured)}</Td>
+                    <Td>
+                      <StatusBadge tone={actionTone[l.action]}>{actionText(t as unknown as Tr, l, n)}</StatusBadge>
+                      {l.notes ? <div className="mt-1 text-xs text-muted-foreground">{l.notes}</div> : null}
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-2 text-xs text-muted-foreground">{t("soilReport.recs.howWorkedOut")}</p>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">{t("soilReport.recs.noRequirements")}</p>
+        )}
         {choices.length ? (
           <div className="mt-6 overflow-x-auto print:overflow-visible">
             <table className="w-full min-w-[36rem] text-sm">
@@ -187,56 +372,6 @@ export function SoilReportView({ data }: { data: SoilReportData }) {
             {choices.some((c) => !c.programme_name) ? <p className="mt-2 text-xs text-muted-foreground">{t("soilReport.noProgrammeForChoice")}</p> : null}
           </div>
         ) : null}
-      </Section>
-
-      {/* 3. Requirement levels by depth */}
-      <Section title={t("soilReport.sections.depth")}>
-        <div className="overflow-x-auto print:overflow-visible">
-          <table className="w-full min-w-[40rem] text-sm">
-            <thead>
-              <tr>
-                <Th>{t("soilReport.cols.depth")}</Th>
-                <Th className="text-right">{t("soilReport.cols.ph")}</Th>
-                <Th className="text-right">{t("soilReport.cols.moisture")}</Th>
-                <Th className="text-right">{t("soilReport.cols.cec")}</Th>
-                {DEPTH_NUTRIENTS.map((k) => (
-                  <Th key={k} className="text-right">
-                    {nutrient(k)}
-                  </Th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <Td>0-6&quot;</Td>
-                <Td className="text-right tabular-nums">{n(byCode.get("ph_h2o")?.ppm)}</Td>
-                <Td className="text-right tabular-nums">{n(byCode.get("moisture")?.ppm)}</Td>
-                <Td className="text-right tabular-nums">{n(byCode.get("cec")?.ppm)}</Td>
-                {DEPTH_NUTRIENTS.map((k) => (
-                  <Td key={k} className="text-right tabular-nums">
-                    {n(first?.requirements[k] ?? (plan ? Math.max(0, plan.requirements[k]) : null))}
-                  </Td>
-                ))}
-              </tr>
-              <tr>
-                <Td>6-24&quot;</Td>
-                <Td className="text-right tabular-nums">{n(subsoil.ph)}</Td>
-                <Td className="text-right tabular-nums">{n(subsoil.moisture)}</Td>
-                <Td className="text-right tabular-nums">{n(subsoil.cec)}</Td>
-                {DEPTH_NUTRIENTS.map((k) => (
-                  <Td key={k} className="text-right text-muted-foreground">
-                    -
-                  </Td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </Section>
-
-      {/* 4. Comments */}
-      <Section title={t("soilReport.sections.comments")}>
-        {report.comments ? <p className="text-sm whitespace-pre-line">{report.comments}</p> : <p className="text-sm text-muted-foreground">{t("soilReport.noComments")}</p>}
       </Section>
 
       {/* 5. Agronomic Report Guidance */}

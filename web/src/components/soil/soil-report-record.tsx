@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { PageHeader } from "@/components/shared/page-header";
 import { RecordTitle } from "@/components/layout/page-context";
@@ -18,7 +19,7 @@ import { useCan } from "@/components/providers/session-provider";
 import { createClient } from "@/lib/supabase/client";
 import { loadSoilReport } from "@/lib/soil/report-data";
 import { SoilReportForm } from "./soil-report-form";
-import { SoilReportView } from "./soil-report-view";
+import { SoilRecommendationsView, SoilReportView } from "./soil-report-view";
 
 type Pending = "final" | "draft" | "archive";
 
@@ -38,6 +39,7 @@ export function SoilReportRecord({ id }: { id: string }) {
   const [editing, setEditing] = useState(false);
   const [confirm, setConfirm] = useState<Pending | null>(null);
   const [busy, setBusy] = useState(false);
+  const [part, setPart] = useState<"report" | "recommendations">("report");
   const data = query.data;
   const report = data?.report;
 
@@ -82,7 +84,7 @@ export function SoilReportRecord({ id }: { id: string }) {
               </Button>
             ) : null}
             <Button variant="outline" asChild>
-              <Link href={`/print/soil-report/${report.id}`} target="_blank" rel="noopener">
+              <Link href={`/print/soil-report/${report.id}?part=${part}`} target="_blank" rel="noopener">
                 <Printer aria-hidden />
                 {t("soilReport.actions.print")}
               </Link>
@@ -116,11 +118,26 @@ export function SoilReportRecord({ id }: { id: string }) {
           </>
         }
       />
-      <Card>
-        <CardContent className="p-4 md:p-6">
-          <SoilReportView data={data} />
-        </CardContent>
-      </Card>
+      <Tabs value={part} onValueChange={(v) => setPart(v as typeof part)}>
+        <TabsList>
+          <TabsTrigger value="report">{t("soilReport.title")}</TabsTrigger>
+          <TabsTrigger value="recommendations">{t("soilReport.recommendationsTitle")}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="report">
+          <Card>
+            <CardContent className="p-4 md:p-6">
+              <SoilReportView data={data} />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="recommendations">
+          <Card>
+            <CardContent className="p-4 md:p-6">
+              <SoilRecommendationsView data={data} />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
       {canEdit ? <RecordHistory table="soil_reports" recordId={report.id} /> : null}
       <SoilReportForm open={editing} onOpenChange={setEditing} report={report} />
       <ConfirmDialog

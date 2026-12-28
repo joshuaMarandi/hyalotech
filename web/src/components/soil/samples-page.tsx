@@ -92,10 +92,15 @@ export function SamplesPage({ mode }: { mode: SamplesMode }) {
     }),
     col.accessor("region_name", { header: t("geo.region"), cell: (c) => c.getValue() ?? <span className="text-muted-foreground">-</span> }),
     col.accessor("lab_name", { header: t("soil.fields.lab"), cell: (c) => c.getValue() ?? <span className="text-muted-foreground">-</span> }),
-    col.accessor("ph", {
-      header: t("soil.params.ph"),
-      cell: (c) => (c.getValue() !== null ? <span className="tabular-nums">{format.number(c.getValue()!, { maximumFractionDigits: 2 })}</span> : <span className="text-muted-foreground">-</span>),
-    }),
+    // The sample list shows the sample, lab, date and status only; measured values belong to the lab screens.
+    ...(mode === "samples"
+      ? []
+      : [
+          col.accessor("ph", {
+            header: t("soil.params.ph"),
+            cell: (c) => (c.getValue() !== null ? <span className="tabular-nums">{format.number(c.getValue()!, { maximumFractionDigits: 2 })}</span> : <span className="text-muted-foreground">-</span>),
+          }),
+        ]),
     col.accessor("status", {
       header: t("soil.fields.status"),
       cell: (c) => {
@@ -149,7 +154,7 @@ export function SamplesPage({ mode }: { mode: SamplesMode }) {
       <DateRangeFilter />
       <DataTable
         tableId="soil-samples"
-        toolbar={<ExportMenu dataset="soil-samples" module={mode === "lab" ? "soil_results" : mode === "reports" ? "soil_reports" : "soil_samples"} state={state} />}
+        toolbar={<ExportMenu dataset={mode === "samples" ? "soil-samples" : "lab-results"} module={mode === "lab" ? "soil_results" : mode === "reports" ? "soil_reports" : "soil_samples"} state={state} />}
         columns={columns}
         query={query}
         state={state}
@@ -206,7 +211,7 @@ export function SamplesPage({ mode }: { mode: SamplesMode }) {
           description: filtered ? t("table.noMatchesHint") : t(`soil.empty.${mode}.description`),
         }}
       />
-      <SampleSheet sampleId={open} onOpenChange={(o) => !o && setOpen(null)} onGenerate={(s) => setGenerateFor(s)} />
+      <SampleSheet sampleId={open} mode={mode} onOpenChange={(o) => !o && setOpen(null)} onGenerate={(s) => setGenerateFor(s)} />
       <SampleFormDialog open={adding} onOpenChange={setAdding} onCreated={(id) => setOpen(id)} />
       {mode === "lab" ? <ImportDialog dataset="soil-results" title={t("soil.importResults")} open={importing} onOpenChange={setImporting} /> : null}
       <GenerateRecommendationDialog open={Boolean(generateFor)} sample={generateFor} onOpenChange={(o) => !o && setGenerateFor(null)} />

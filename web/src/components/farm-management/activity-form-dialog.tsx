@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Camera, X } from "lucide-react";
+import { Camera, Plus, Trash2, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { FormFieldError } from "@/components/shared/form-field-error";
 import { FarmerPicker, type FarmerOption } from "@/components/forms/farmer-picker";
+import { useCan } from "@/components/providers/session-provider";
 import { useCropNames } from "@/hooks/use-reference";
 import type { ActivityListRow } from "@/lib/datasets";
 import { compressImage, IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/image";
@@ -24,22 +25,23 @@ import {
   ACTIVITY_TYPES,
   ACTIVITY_UNITS,
   activitySchema,
+  HARVEST_UNITS,
   INPUT_ACTIVITIES,
   PLAN_ACTIVITIES,
   toNumber,
   type ActivityInput,
   type ActivityType,
 } from "@/lib/validation";
-import { useFarmPlots } from "@/components/finance/expense-data";
+import { useExpenseStructure, useFarmPlots, useLocalName } from "@/components/finance/expense-data";
 import { ActivityPhotos } from "./activity-photos";
 import { useFormatArea } from "@/components/shared/area-value";
 
 const NONE = "none";
 const MAX_NEW_PHOTOS = 5;
 const today = () => new Date().toISOString().slice(0, 10);
-const empty = (): ActivityInput => ({
+const empty = (type: ActivityType = "weeding"): ActivityInput => ({
   farm_id: "",
-  activity_type: "weeding",
+  activity_type: type,
   done_on: today(),
   recommendation_id: "",
   calendar_entry_id: "",
@@ -51,21 +53,44 @@ const empty = (): ActivityInput => ({
   labour_workers: "",
   labour_days: "",
   notes: "",
+  harvest_quantity: "",
+  harvest_unit: "",
+  harvest_weight_per_unit_kg: "",
+  harvest_grade: "",
+  costs: [],
 });
+const emptyCost = { id: "", category_code: "", description: "", amount_tzs: "" };
+/** The expense category a new cost line of this activity type starts with. */
+const DEFAULT_CATEGORY: Partial<Record<ActivityType, string>> = {
+  land_preparation: "land_preparation",
+  planting: "planting",
+  weeding: "crop_management",
+  fertilizer: "crop_management",
+  foliar: "crop_management",
+  spraying: "crop_management",
+  irrigation: "crop_management",
+  harvesting: "harvesting",
+  general_expense: "administration",
+};
 const str = (v: number | string | null | undefined) => (v === null || v === undefined ? "" : String(v));
 
 /**
  * Logs or edits a farm activity. Fertilizer and foliar applications can be
  * linked to a task of the farm's approved plan; saving ticks that task done.
+ * Costs and the harvest are recorded here once: the cost lines are the
+ * farm's expenses and a harvesting activity is the harvest (D-061).
  */
 export function ActivityFormDialog({
   open,
   activity,
   onOpenChange,
+  defaultType,
 }: {
   open: boolean;
   activity: ActivityListRow | null;
   onOpenChange: (open: boolean) => void;
+  /** Type a new activity starts with, e.g. "general_expense" from the Expenses page. */
+  defaultType?: ActivityType;
 }) {
   const t = useTranslations();
   const format = useFormatter();
@@ -78,6 +103,12 @@ export function ActivityFormDialog({
   const fileRef = useRef<HTMLInputElement>(null);
   const form = useForm<ActivityInput>({ resolver: zodResolver(activitySchema), defaultValues: empty() });
   const { errors } = form.formState;
+  const costs = useFieldArray({ control: form.control, name: "costs" });
+  const canCreateCosts = useCan("expenses", "create");
+  const canEditCosts = useCan("expenses", "edit");
+  const canCosts = canCreateCosts || canEditCosts;
+  const structure = useExpenseStructure();
+  const localName = useLocalName();
   const editing = Boolean(activity);
   const [type, farmId, recId, plotId] = useWatch({ control: form.control, name: ["activity_type", "farm_id", "recommendation_id", "plot_id"] });
   const plots = useFarmPlots(farmId);
@@ -116,11 +147,42 @@ export function ActivityFormDialog({
         labour_workers: str(activity.labour_workers),
         labour_days: str(activity.labour_days),
         notes: activity.notes ?? "",
+        harvest_quantity: str(activity.harvest_quantity),
+        harvest_unit: activity.harvest_unit ?? "",
+        harvest_weight_per_unit_kg: str(activity.harvest_weight_per_unit_kg),
+        harvest_grade: activity.harvest_grade ?? "",
+        costs: [],
       });
     } else {
-      form.reset(empty());
+      form.reset(empty(defaultType));
     }
-  }, [open, activity, form]);
+  }, [open, activity, form, defaultType]);
+
+  // Cost lines already saved for this activity.
+  const savedCosts = useQuery({
+    queryKey: ["activity-costs", activity?.id],
+    enabled: open && Boolean(activity?.id) && canCosts,
+    queryFn: async () => {
+      const { data, error } = await createClient()
+        .from("farm_expenses")
+        .select("id, category_code, description, amount_tzs")
+        .eq("activity_id", activity!.id!)
+        .is("deleted_at", null)
+        .order("created_at");
+      if (error) throw error;
+      return data;
+    },
+  });
+  useEffect(() => {
+    if (open && savedCosts.data) {
+      form.setValue(
+        "costs",
+        savedCosts.data.map((c) => ({ id: c.id, category_code: c.category_code ?? "", description: c.description ?? "", amount_tzs: String(c.amount_tzs) })),
+      );
+    }
+  }, [open, savedCosts.data, form]);
+  const costLines = useWatch({ control: form.control, name: "costs" });
+  const costTotal = (costLines ?? []).reduce((sum, c) => sum + (Number(c.amount_tzs) || 0), 0);
 
   const farms = useQuery({
     queryKey: ["farmer-farms", farmer?.id],
@@ -191,11 +253,21 @@ export function ActivityFormDialog({
         labour_workers: v.labour_workers === "" ? null : Number(v.labour_workers),
         labour_days: toNumber(v.labour_days),
         notes: v.notes || null,
+        harvest_quantity: v.activity_type === "harvesting" ? toNumber(v.harvest_quantity) : null,
+        harvest_unit: v.activity_type === "harvesting" && v.harvest_quantity ? v.harvest_unit || null : null,
+        harvest_weight_per_unit_kg: v.activity_type === "harvesting" && v.harvest_quantity ? toNumber(v.harvest_weight_per_unit_kg) : null,
+        harvest_grade: v.activity_type === "harvesting" && v.harvest_quantity ? v.harvest_grade || null : null,
       };
       const saved = activity?.id
         ? await supabase.from("farm_activities").update(row).eq("id", activity.id).select("id").single()
         : await supabase.from("farm_activities").insert(row).select("id").single();
       if (saved.error) return void toast.error(saved.error.message);
+
+      if (canCosts) {
+        const lines = v.costs.map((c) => ({ id: c.id, category_code: c.category_code, description: c.description, amount_tzs: toNumber(c.amount_tzs) }));
+        const res = await supabase.rpc("save_activity_costs", { p_activity_id: saved.data.id, p_lines: lines });
+        if (res.error) return void toast.error(res.error.message);
+      }
 
       for (const file of photos) {
         const blob = await compressImage(file);
@@ -212,6 +284,7 @@ export function ActivityFormDialog({
       toast.success(t(editing ? "activities.updated" : "activities.created"));
       await queryClient.invalidateQueries({ queryKey: ["list"] });
       await queryClient.invalidateQueries({ queryKey: ["activity-photos"] });
+      await queryClient.invalidateQueries({ queryKey: ["activity-costs"] });
       onOpenChange(false);
     }),
   );
@@ -447,7 +520,117 @@ export function ActivityFormDialog({
                 <FormFieldError error={errors.labour_days} />
               </Field>
             </div>
-            <p className="text-xs text-muted-foreground">{t("activities.costHint")}</p>
+            {type === "harvesting" ? (
+              <div className="space-y-3 rounded-lg border p-3">
+                <div>
+                  <h3 className="text-sm font-semibold">{t("activities.harvest.title")}</h3>
+                  <p className="text-xs text-muted-foreground">{t("activities.harvest.hint")}</p>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-4">
+                  <Field data-invalid={Boolean(errors.harvest_quantity)}>
+                    <FieldLabel htmlFor="a_hq">{t("activities.harvest.quantity")}</FieldLabel>
+                    <Input id="a_hq" inputMode="decimal" aria-invalid={Boolean(errors.harvest_quantity)} {...form.register("harvest_quantity")} />
+                    <FormFieldError error={errors.harvest_quantity} />
+                  </Field>
+                  <Field data-invalid={Boolean(errors.harvest_unit)}>
+                    <FieldLabel htmlFor="a_hu">{t("activities.harvest.unit")}</FieldLabel>
+                    <Controller
+                      control={form.control}
+                      name="harvest_unit"
+                      render={({ field }) => (
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <SelectTrigger id="a_hu" className="w-full" aria-invalid={Boolean(errors.harvest_unit)}>
+                            <SelectValue placeholder={t("common.select")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {HARVEST_UNITS.map((u) => (
+                              <SelectItem key={u} value={u}>
+                                {t(`finance.units.${u}`)}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
+                    <FormFieldError error={errors.harvest_unit} />
+                  </Field>
+                  <Field data-invalid={Boolean(errors.harvest_weight_per_unit_kg)}>
+                    <FieldLabel htmlFor="a_hw">{t("activities.harvest.weightPerUnit")}</FieldLabel>
+                    <Input id="a_hw" inputMode="decimal" {...form.register("harvest_weight_per_unit_kg")} />
+                    <FormFieldError error={errors.harvest_weight_per_unit_kg} />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="a_hg">{t("activities.harvest.grade")}</FieldLabel>
+                    <Input id="a_hg" {...form.register("harvest_grade")} />
+                  </Field>
+                </div>
+              </div>
+            ) : null}
+
+            {canCosts ? (
+              <div className="space-y-3 rounded-lg border p-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold">{t("activities.costs.title")}</h3>
+                    <p className="text-xs text-muted-foreground">{t("activities.costs.hint")}</p>
+                  </div>
+                  <span className="text-sm font-semibold tabular-nums">{format.number(costTotal, { style: "currency", currency: "TZS", maximumFractionDigits: 0 })}</span>
+                </div>
+                {costs.fields.map((f, i) => {
+                  const ce = errors.costs?.[i];
+                  return (
+                    <div key={f.id} className="grid items-start gap-2 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_minmax(0,9rem)_auto]">
+                      <Field data-invalid={Boolean(ce?.category_code)}>
+                        <Controller
+                          control={form.control}
+                          name={`costs.${i}.category_code`}
+                          render={({ field }) => (
+                            <Select value={field.value} onValueChange={field.onChange}>
+                              <SelectTrigger className="w-full" aria-label={t("activities.costs.category")} aria-invalid={Boolean(ce?.category_code)}>
+                                <SelectValue placeholder={t("activities.costs.category")} />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {(structure.data?.categories ?? []).map((c) => (
+                                  <SelectItem key={c.code} value={c.code}>
+                                    {localName(c)}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )}
+                        />
+                        <FormFieldError error={ce?.category_code} />
+                      </Field>
+                      <Field>
+                        <Input aria-label={t("activities.costs.description")} placeholder={t("activities.costs.descriptionHint")} {...form.register(`costs.${i}.description`)} />
+                      </Field>
+                      <Field data-invalid={Boolean(ce?.amount_tzs)}>
+                        <Input
+                          aria-label={t("activities.costs.amount")}
+                          placeholder={t("activities.costs.amount")}
+                          inputMode="decimal"
+                          aria-invalid={Boolean(ce?.amount_tzs)}
+                          {...form.register(`costs.${i}.amount_tzs`)}
+                        />
+                        <FormFieldError error={ce?.amount_tzs} />
+                      </Field>
+                      <Button type="button" variant="ghost" size="icon" aria-label={t("common.remove")} onClick={() => costs.remove(i)}>
+                        <Trash2 aria-hidden />
+                      </Button>
+                    </div>
+                  );
+                })}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => costs.append({ ...emptyCost, category_code: DEFAULT_CATEGORY[type as ActivityType] ?? "" })}
+                >
+                  <Plus aria-hidden />
+                  {t("activities.costs.add")}
+                </Button>
+              </div>
+            ) : null}
             <Field data-invalid={Boolean(errors.notes)}>
               <FieldLabel htmlFor="a_notes">{t("activities.fields.notes")}</FieldLabel>
               <Textarea id="a_notes" rows={2} {...form.register("notes")} />

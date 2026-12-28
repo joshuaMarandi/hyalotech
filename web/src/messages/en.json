@@ -2348,7 +2348,8 @@
       "plot": "Plot",
       "plotSize": "Plot size",
       "labourUsed": "Labour used",
-      "labourWorkers": "Workers"
+      "labourWorkers": "Workers",
+      "cost": "Cost"
     },
     "types": {
       "land_preparation": "Land preparation",
@@ -2359,7 +2360,8 @@
       "spraying": "Spraying",
       "irrigation": "Irrigation",
       "harvesting": "Harvesting",
-      "other": "Other"
+      "other": "Other",
+      "general_expense": "General expense"
     },
     "units": {
       "kg": "kg",
@@ -2375,7 +2377,24 @@
     "personDays": "{n} person-days",
     "plotSizeIs": "Plot size: {n} ha",
     "plotSizeUnknown": "The size of this plot is not recorded.",
-    "costHint": "Costs are not recorded here: add them under Finance, Expenses, with the same farm and plot."
+    "costHint": "Costs are recorded once, below. They appear in Expenses and Profit and Loss.",
+    "harvest": {
+      "title": "Harvest",
+      "hint": "Saving this records the harvest. It appears under Harvests and sales, ready to sell from.",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "weightPerUnit": "kg per unit",
+      "grade": "Grade"
+    },
+    "costs": {
+      "title": "Costs",
+      "hint": "Inputs, labour, equipment, transport and other costs of this activity. Each line becomes an expense.",
+      "category": "Category",
+      "description": "What it was for",
+      "descriptionHint": "For example 2 bags DAP, 3 workers",
+      "amount": "Amount (TZS)",
+      "add": "Add cost"
+    }
   },
   "irrigation": {
     "description": "Watering schedules for farms and the waterings done.",
@@ -2642,7 +2661,8 @@
         "remaining": "Remaining stock",
         "revenue": "Total sales revenue",
         "capped": "Totals cover the first 10,000 harvests; narrow the filters for exact figures."
-      }
+      },
+      "fromActivity": "Recorded in Farm activities"
     },
     "sales": {
       "description": "Sales of harvests, taken from each farmer's stock.",
@@ -2814,7 +2834,8 @@
       "allDates": "All dates",
       "amountsIn": "Amounts in TZS",
       "printNote": "Profit or loss is sales revenue minus expenses. Unsold stock and loan money are not counted; loan interest is an expense. Demo plot money is kept separate."
-    }
+    },
+    "fromActivity": "From activity: {type}"
   },
   "prices": {
     "description": "Reference prices for fertilizer, pesticide and seed, with the dates they apply.",

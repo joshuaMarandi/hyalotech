@@ -61,6 +61,11 @@ export function ExpensesPage({ mode = "list" }: { mode?: "list" | "dialog" | "pa
             <div className="text-xs text-muted-foreground">
               {[localName({ name_en: r.subcategory_name_en, name_sw: r.subcategory_name_sw }), r.item_name].filter(Boolean).join(" · ")}
             </div>
+            {r.activity_type ? (
+              <StatusBadge tone="info" className="mt-1">
+                {t("finance.fromActivity", { type: t(`activities.types.${r.activity_type}`) })}
+              </StatusBadge>
+            ) : null}
             {r.needs_review ? (
               <StatusBadge tone="warning" className="mt-1">
                 {t("finance.needsReview")}

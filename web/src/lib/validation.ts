@@ -552,7 +552,7 @@ export type SoilParameterInput = z.infer<typeof soilParameterSchema>;
 
 // Phase 5: farm activity log (FR-FIN-01, FR-FIN-02) -------------------------
 export const ACTIVITY_TYPES = [
-  "land_preparation", "planting", "weeding", "fertilizer", "foliar", "spraying", "irrigation", "harvesting", "other",
+  "land_preparation", "planting", "weeding", "fertilizer", "foliar", "spraying", "irrigation", "harvesting", "general_expense", "other",
 ] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 /** Activity types that record an input product and quantity. */
@@ -583,8 +583,28 @@ export const activitySchema = z
       .refine((v) => v === "" || (/^\d{1,5}$/.test(v) && Number(v) <= 10_000), msg("wholeNumber")),
     labour_days: boundedNumber(0, 10_000),
     notes: z.string().trim().max(1000, msg("maxLength", { max: 1000 })),
+    // Harvesting: becomes the harvest record (D-061).
+    harvest_quantity: boundedNumber(0.01, 10_000_000),
+    harvest_unit: z.string(),
+    harvest_weight_per_unit_kg: boundedNumber(0.001, 5000),
+    harvest_grade: z.string().trim().max(40, msg("maxLength", { max: 40 })),
+    // Cost lines: become the expenses (D-061).
+    costs: z
+      .array(
+        z.object({
+          id: z.string(),
+          category_code: z.string().min(1, msg("required")),
+          description: z.string().trim().max(200, msg("maxLength", { max: 200 })),
+          amount_tzs: requiredNumber(1, 10_000_000_000),
+        }),
+      )
+      .max(30),
   })
-  .refine((d) => d.quantity === "" || d.unit !== "", { path: ["unit"], message: msg("required") });
+  .refine((d) => d.quantity === "" || d.unit !== "", { path: ["unit"], message: msg("required") })
+  .refine((d) => d.activity_type !== "harvesting" || d.harvest_quantity === "" || (HARVEST_UNITS as readonly string[]).includes(d.harvest_unit), {
+    path: ["harvest_unit"],
+    message: msg("required"),
+  });
 
 export type ActivityInput = z.infer<typeof activitySchema>;
 

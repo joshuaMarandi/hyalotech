@@ -2348,7 +2348,8 @@
       "plot": "Kipande",
       "plotSize": "Ukubwa wa kipande",
       "labourUsed": "Nguvu kazi iliyotumika",
-      "labourWorkers": "Wafanyakazi"
+      "labourWorkers": "Wafanyakazi",
+      "cost": "Gharama"
     },
     "types": {
       "land_preparation": "Kuandaa shamba",
@@ -2359,7 +2360,8 @@
       "spraying": "Kunyunyizia dawa",
       "irrigation": "Umwagiliaji",
       "harvesting": "Kuvuna",
-      "other": "Nyingine"
+      "other": "Nyingine",
+      "general_expense": "Gharama ya jumla"
     },
     "units": {
       "kg": "kg",
@@ -2375,7 +2377,24 @@
     "personDays": "siku za mtu {n}",
     "plotSizeIs": "Ukubwa wa kipande: ha {n}",
     "plotSizeUnknown": "Ukubwa wa kipande hiki haujarekodiwa.",
-    "costHint": "Gharama hazirekodiwi hapa: ziongeze kwenye Fedha, Matumizi, kwa shamba na kipande hicho hicho."
+    "costHint": "Gharama zinarekodiwa mara moja, hapa chini. Zinaonekana kwenye Matumizi na Faida na Hasara.",
+    "harvest": {
+      "title": "Mavuno",
+      "hint": "Kuhifadhi kunarekodi mavuno. Yanaonekana kwenye Mavuno na mauzo, tayari kuuzwa.",
+      "quantity": "Kiasi",
+      "unit": "Kipimo",
+      "weightPerUnit": "kg kwa kipimo",
+      "grade": "Daraja"
+    },
+    "costs": {
+      "title": "Gharama",
+      "hint": "Pembejeo, nguvukazi, vifaa, usafiri na gharama nyingine za shughuli hii. Kila mstari unakuwa matumizi.",
+      "category": "Kundi",
+      "description": "Ilikuwa ya nini",
+      "descriptionHint": "Kwa mfano mifuko 2 ya DAP, vibarua 3",
+      "amount": "Kiasi (TZS)",
+      "add": "Ongeza gharama"
+    }
   },
   "irrigation": {
     "description": "Ratiba za kumwagilia mashamba na umwagiliaji uliofanyika.",
@@ -2642,7 +2661,8 @@
         "remaining": "Akiba iliyobaki",
         "revenue": "Jumla ya mapato ya mauzo",
         "capped": "Jumla zinahusu mavuno 10,000 ya kwanza; punguza vichujio kupata takwimu kamili."
-      }
+      },
+      "fromActivity": "Imerekodiwa kwenye Shughuli za shamba"
     },
     "sales": {
       "description": "Mauzo ya mavuno, yakitolewa kwenye akiba ya kila mkulima.",
@@ -2814,7 +2834,8 @@
       "allDates": "Tarehe zote",
       "amountsIn": "Kiasi kwa TZS",
       "printNote": "Faida au hasara ni mapato ya mauzo toa matumizi. Mazao ambayo hayajauzwa na pesa ya mkopo havihesabiwi; riba ya mkopo ni matumizi. Pesa ya mashamba ya maonyesho inawekwa kando."
-    }
+    },
+    "fromActivity": "Kutoka shughuli: {type}"
   },
   "prices": {
     "description": "Bei elekezi za mbolea, viuatilifu na mbegu, pamoja na tarehe zinazohusika.",

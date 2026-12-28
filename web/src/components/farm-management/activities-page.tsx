@@ -110,6 +110,15 @@ export function ActivitiesPage() {
         return parts.length ? <span className="whitespace-nowrap text-sm">{parts.join(", ")}</span> : <span className="text-muted-foreground">-</span>;
       },
     }),
+    col.accessor("cost_tzs", {
+      header: t("activities.fields.cost"),
+      cell: (c) =>
+        Number(c.getValue()) > 0 ? (
+          <span className="whitespace-nowrap font-medium tabular-nums">{format.number(Number(c.getValue()), { style: "currency", currency: "TZS", maximumFractionDigits: 0 })}</span>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        ),
+    }),
     col.display({
       id: "actions",
       header: () => <span className="sr-only">{t("common.actions")}</span>,

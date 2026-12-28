@@ -1467,6 +1467,10 @@ export type Database = {
           deleted_at: string | null;
           plot_id: string | null;
           labour_workers: number | null;
+          harvest_quantity: number | null;
+          harvest_unit: string | null;
+          harvest_weight_per_unit_kg: number | null;
+          harvest_grade: string | null;
         };
         Insert: {
           id?: string;
@@ -1490,6 +1494,10 @@ export type Database = {
           deleted_at?: string | null;
           plot_id?: string | null;
           labour_workers?: number | null;
+          harvest_quantity?: number | null;
+          harvest_unit?: string | null;
+          harvest_weight_per_unit_kg?: number | null;
+          harvest_grade?: string | null;
         };
         Update: {
           id?: string;
@@ -1513,6 +1521,10 @@ export type Database = {
           deleted_at?: string | null;
           plot_id?: string | null;
           labour_workers?: number | null;
+          harvest_quantity?: number | null;
+          harvest_unit?: string | null;
+          harvest_weight_per_unit_kg?: number | null;
+          harvest_grade?: string | null;
         };
         Relationships: [
           { foreignKeyName: "farm_activities_calendar_entry_id_fkey"; columns: ["calendar_entry_id"]; isOneToOne: false; referencedRelation: "application_calendar"; referencedColumns: ["id"] },
@@ -1608,6 +1620,7 @@ export type Database = {
           quantity: number | null;
           quantity_unit: string | null;
           needs_review: boolean;
+          activity_id: string | null;
         };
         Insert: {
           id?: string;
@@ -1632,6 +1645,7 @@ export type Database = {
           quantity?: number | null;
           quantity_unit?: string | null;
           needs_review?: boolean;
+          activity_id?: string | null;
         };
         Update: {
           id?: string;
@@ -1656,8 +1670,10 @@ export type Database = {
           quantity?: number | null;
           quantity_unit?: string | null;
           needs_review?: boolean;
+          activity_id?: string | null;
         };
         Relationships: [
+          { foreignKeyName: "farm_expenses_activity_id_fkey"; columns: ["activity_id"]; isOneToOne: false; referencedRelation: "farm_activities"; referencedColumns: ["id"] },
           { foreignKeyName: "farm_expenses_category_code_fkey"; columns: ["category_code"]; isOneToOne: false; referencedRelation: "expense_categories"; referencedColumns: ["code"] },
           { foreignKeyName: "farm_expenses_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
           { foreignKeyName: "farm_expenses_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
@@ -2166,6 +2182,7 @@ export type Database = {
           variety: string | null;
           weight_per_unit_kg: number | null;
           quantity_kg: number | null;
+          activity_id: string | null;
         };
         Insert: {
           id?: string;
@@ -2187,6 +2204,7 @@ export type Database = {
           variety?: string | null;
           weight_per_unit_kg?: number | null;
           quantity_kg?: number | null;
+          activity_id?: string | null;
         };
         Update: {
           id?: string;
@@ -2208,8 +2226,10 @@ export type Database = {
           variety?: string | null;
           weight_per_unit_kg?: number | null;
           quantity_kg?: number | null;
+          activity_id?: string | null;
         };
         Relationships: [
+          { foreignKeyName: "harvests_activity_id_fkey"; columns: ["activity_id"]; isOneToOne: true; referencedRelation: "farm_activities"; referencedColumns: ["id"] },
           { foreignKeyName: "harvests_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
           { foreignKeyName: "harvests_farm_id_fkey"; columns: ["farm_id"]; isOneToOne: false; referencedRelation: "farm_plots"; referencedColumns: ["id"] },
           { foreignKeyName: "harvests_farmer_id_fkey"; columns: ["farmer_id"]; isOneToOne: false; referencedRelation: "farmers"; referencedColumns: ["id"] },
@@ -5530,6 +5550,11 @@ export type Database = {
           plot_is_whole_farm: boolean | null;
           plot_size_ha: number | null;
           labour_workers: number | null;
+          cost_tzs: number | null;
+          harvest_quantity: number | null;
+          harvest_unit: string | null;
+          harvest_weight_per_unit_kg: number | null;
+          harvest_grade: string | null;
         };
         Relationships: [];
       };
@@ -5557,6 +5582,7 @@ export type Database = {
           quantity: number | null;
           quantity_unit: string | null;
           needs_review: boolean | null;
+          activity_id: string | null;
           farm_code: string | null;
           farm_name: string | null;
           farmer_code: string | null;
@@ -5572,6 +5598,7 @@ export type Database = {
           plot_is_whole_farm: boolean | null;
           plot_area_ha: number | null;
           receipt_count: number | null;
+          activity_type: string | null;
         };
         Relationships: [];
       };
@@ -5772,6 +5799,7 @@ export type Database = {
           variety: string | null;
           weight_per_unit_kg: number | null;
           quantity_kg: number | null;
+          activity_id: string | null;
           farm_code: string | null;
           farm_name: string | null;
           farmer_code: string | null;
@@ -6577,6 +6605,7 @@ export type Database = {
       review_pest_scan: { Args: { p_scan_id: string | null; p_library_id: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["pest_scans"]["Row"] };
       review_response: { Args: { p_response_id: string | null; p_status: string | null; p_note?: string | null }; Returns: Database["public"]["Tables"]["survey_responses"]["Row"] };
       safe_uuid: { Args: { p: string | null }; Returns: string };
+      save_activity_costs: { Args: { p_activity_id: string | null; p_lines: Json | null }; Returns: number };
       save_crop_programme: { Args: { p_programme: Json | null; p_requirements: Json | null; p_steps: Json | null }; Returns: string };
       save_harvest_sale: { Args: { p_sale: Json | null; p_allocations: Json | null }; Returns: string };
       save_role_permissions: { Args: { p_role_id: number | null; p_items: Json | null }; Returns: undefined };

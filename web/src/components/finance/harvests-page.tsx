@@ -149,6 +149,7 @@ export function HarvestsPage({ mode = "list" }: { mode?: "list" | "dialog" | "pa
         return (
           <div className="text-sm tabular-nums">
             <div className="whitespace-nowrap">{`${format.number(Number(c.getValue()))} ${unitText(r.unit)}`}</div>
+            {r.activity_id ? <div className="text-xs text-muted-foreground">{t("finance.harvests.fromActivity")}</div> : null}
             <div className="text-xs text-muted-foreground">
               {r.needs_weight ? (
                 <StatusBadge tone="warning">{t("finance.harvests.weightNeeded")}</StatusBadge>

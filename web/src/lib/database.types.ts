@@ -605,6 +605,8 @@ export type Database = {
           sort: number;
           created_at: string;
           updated_at: string;
+          boundary: Json | null;
+          block_type: string | null;
         };
         Insert: {
           id?: string;
@@ -623,6 +625,8 @@ export type Database = {
           sort?: number;
           created_at?: string;
           updated_at?: string;
+          boundary?: Json | null;
+          block_type?: string | null;
         };
         Update: {
           id?: string;
@@ -641,6 +645,8 @@ export type Database = {
           sort?: number;
           created_at?: string;
           updated_at?: string;
+          boundary?: Json | null;
+          block_type?: string | null;
         };
         Relationships: [
           { foreignKeyName: "demo_plot_blocks_plot_id_fkey"; columns: ["plot_id"]; isOneToOne: false; referencedRelation: "demo_plots"; referencedColumns: ["id"] },
@@ -1109,6 +1115,9 @@ export type Database = {
           updated_at: string;
           created_by: string | null;
           deleted_at: string | null;
+          boundary: Json | null;
+          gps_accuracy_m: number | null;
+          altitude_source: string | null;
         };
         Insert: {
           id?: string;
@@ -1189,6 +1198,9 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          boundary?: Json | null;
+          gps_accuracy_m?: number | null;
+          altitude_source?: string | null;
         };
         Update: {
           id?: string;
@@ -1269,6 +1281,9 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          boundary?: Json | null;
+          gps_accuracy_m?: number | null;
+          altitude_source?: string | null;
         };
         Relationships: [
           { foreignKeyName: "demo_plots_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
@@ -5210,6 +5225,7 @@ export type Database = {
           code: string | null;
           name: string | null;
           kind: string | null;
+          block_type: string | null;
           area_m2: number | null;
           sort: number | null;
           fresh_kg: number | null;
@@ -5319,6 +5335,9 @@ export type Database = {
           updated_at: string | null;
           created_by: string | null;
           deleted_at: string | null;
+          boundary: Json | null;
+          gps_accuracy_m: number | null;
+          altitude_source: string | null;
           crop_name_en: string | null;
           crop_name_sw: string | null;
           region_name: string | null;

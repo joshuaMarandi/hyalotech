@@ -11,7 +11,9 @@ import type { FieldSpec, FormValues } from "@/components/shared/crud/record-form
 import type { Translate } from "@/components/shared/crud/crud-page";
 import { useDay, useMoney } from "@/components/finance/shared";
 import type { DemoPlotRow } from "@/lib/datasets";
-import { DEMO, list, num, opts, str, txt } from "@/lib/demo-plots/options";
+import { BLOCK_TYPES, DEMO, list, num, opts, str, txt } from "@/lib/demo-plots/options";
+import { AreaValue } from "@/components/shared/area-value";
+import type { Json } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/client";
 import { PlotSection } from "./plot-section";
 import { SubRecords, type Row } from "./sub-records";
@@ -66,12 +68,28 @@ export function BlocksSection({ plot, editable, approver }: SectionProps) {
   const fields: FieldSpec[] = [
     { name: "code", type: "text", label: f("blockCode"), required: true, span: "third", hint: t("demo.hints.blockCode") },
     { name: "name", type: "text", label: f("blockName"), required: true, span: "third" },
-    { name: "kind", type: "select", label: f("blockKind"), options: opts(t, "blockKind"), required: true, span: "third" },
+    {
+      name: "block_type",
+      type: "select",
+      label: f("blockType"),
+      options: BLOCK_TYPES.map((k) => ({ value: k, label: t(`demo.blockTypes.${k}.label`), description: t(`demo.blockTypes.${k}.purpose`) })),
+      required: true,
+      span: "third",
+    },
     { name: "practice", type: "text", label: f("practice"), span: "half" },
     { name: "rate", type: "number", label: f("rate"), span: "third" },
     { name: "rate_unit", type: "text", label: f("rateUnit"), span: "third" },
-    { name: "boundary_ref", type: "text", label: f("boundary"), span: "half" },
-    { name: "area_m2", type: "number", label: f("areaM2"), required: true, span: "third" },
+    {
+      name: "boundary",
+      type: "mapping",
+      label: f("blockMap"),
+      required: true,
+      span: "full",
+      areaField: "area_m2",
+      boundaryOnly: true,
+      start: plot.lat !== null && plot.lng !== null ? { lat: Number(plot.lat), lng: Number(plot.lng) } : null,
+    },
+    { name: "area_m2", type: "hidden", label: f("areaM2"), required: true },
     { name: "sort", type: "number", integer: true, label: f("sort"), span: "third" },
     { name: "baseline_notes", type: "textarea", label: f("blockBaseline"), span: "full", rows: 2 },
   ];
@@ -87,20 +105,28 @@ export function BlocksSection({ plot, editable, approver }: SectionProps) {
       columns={[
         { key: "code", label: f("blockCode") },
         { key: "name", label: f("blockName") },
-        { key: "kind", label: f("blockKind"), render: (r) => <Badge variant={r.kind === "control" ? "outline" : "info"}>{o("blockKind", r.kind)}</Badge> },
+        {
+          key: "block_type",
+          label: f("blockType"),
+          render: (r) => (
+            <Badge variant={r.kind === "control" ? "outline" : "info"} title={r.block_type ? t(`demo.blockTypes.${r.block_type}.purpose`) : undefined}>
+              {r.block_type ? t(`demo.blockTypes.${r.block_type}.label`) : o("blockKind", r.kind)}
+            </Badge>
+          ),
+        },
         { key: "practice", label: f("practice"), render: (r) => [r.practice, r.rate ? `${fmt(r.rate, 3)} ${str(r.rate_unit)}` : ""].filter(Boolean).join(" · ") || "-" },
-        { key: "area_m2", label: f("areaM2"), numeric: true, render: (r) => fmt(r.area_m2, 2) },
+        { key: "area_m2", label: f("area"), numeric: true, render: (r) => (r.area_m2 === null ? "-" : <AreaValue m2={Number(r.area_m2)} />) },
       ]}
       fields={fields}
       bounds={{ area_m2: [0.01, 1e9], rate: [0, 1e9], sort: [0, 999] }}
       toValues={(r) => ({
         code: str(r?.code),
         name: str(r?.name),
-        kind: str(r?.kind),
+        block_type: str(r?.block_type),
         practice: str(r?.practice),
         rate: str(r?.rate),
         rate_unit: str(r?.rate_unit),
-        boundary_ref: str(r?.boundary_ref),
+        boundary: r?.boundary ? JSON.stringify(r.boundary) : "",
         area_m2: str(r?.area_m2),
         sort: str(r?.sort ?? 0),
         baseline_notes: str(r?.baseline_notes),
@@ -108,11 +134,13 @@ export function BlocksSection({ plot, editable, approver }: SectionProps) {
       toRow={(v) => ({
         code: txt(v.code),
         name: txt(v.name),
-        kind: txt(v.kind),
+        block_type: txt(v.block_type),
+        // The database sets product or control from the type; this keeps the row valid before it does.
+        kind: ["negative_control", "farmer_practice", "standard_control"].includes(String(v.block_type)) ? "control" : "product",
         practice: txt(v.practice),
         rate: num(v.rate),
         rate_unit: txt(v.rate_unit),
-        boundary_ref: txt(v.boundary_ref),
+        boundary: txt(v.boundary) ? (JSON.parse(String(v.boundary)) as Json) : null,
         area_m2: num(v.area_m2),
         sort: num(v.sort) ?? 0,
         baseline_notes: txt(v.baseline_notes),

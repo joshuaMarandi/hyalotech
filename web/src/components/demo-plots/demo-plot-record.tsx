@@ -39,8 +39,15 @@ import {
   VisitsSection,
 } from "./sections";
 import { demoStatusTone } from "./shared";
+import { AreaValue } from "@/components/shared/area-value";
+import dynamic from "next/dynamic";
+import { isPolygon } from "@/lib/geo";
 
 const db = () => createClient() as unknown as SupabaseClient;
+const FarmPreviewMap = dynamic(() => import("@/components/map/farm-preview-map").then((m) => m.FarmPreviewMap), {
+  ssr: false,
+  loading: () => <Skeleton className="h-full w-full" />,
+});
 
 const CHECKLIST = ["registration", "consent_photos", "approved_first", "blocks", "baseline", "land_planting", "care_monitoring", "expenses", "harvest", "field_day", "final_review"] as const;
 
@@ -207,17 +214,27 @@ export function DemoPlotRecord({ id }: { id: string }) {
             <Item label={t("demo.fields.siteOwner")}>{p.site_owner ? t(`demo.options.siteOwner.${p.site_owner}`) : null}</Item>
             <Item label={t("demo.fields.host")}>{host}</Item>
             <Item label={t("demo.fields.location")}>{location}</Item>
-            <Item label="GPS">{p.lat !== null && p.lng !== null ? `${p.lat}, ${p.lng}${p.altitude_m ? ` · ${p.altitude_m} m` : ""}` : null}</Item>
-            <Item label={t("demo.fields.area")}>
-              {p.area_m2 ? `${format.number(Number(p.area_m2))} m² · ${format.number(Number(p.area_acres ?? 0), { maximumFractionDigits: 2 })} ${t("demo.acres")}` : null}
+            <Item label="GPS">
+              {p.lat !== null && p.lng !== null ? `${p.lat}, ${p.lng}${p.gps_accuracy_m !== null ? ` (±${format.number(Number(p.gps_accuracy_m))} m)` : ""}` : null}
             </Item>
-            <Item label={t("demo.fields.boundary")}>{p.boundary_ref}</Item>
+            <Item label={t("demo.fields.altitude")}>
+              {p.altitude_m !== null
+                ? `${format.number(Number(p.altitude_m))} m${p.altitude_source ? ` (${t(p.altitude_source === "gps" ? "map.mapping.fromGps" : "map.mapping.fromModel")})` : ""}`
+                : null}
+            </Item>
+            <Item label={t("demo.fields.area")}>{p.area_m2 ? <AreaValue m2={Number(p.area_m2)} /> : null}</Item>
+            {!p.boundary && p.boundary_ref ? <Item label={t("demo.fields.boundary")}>{p.boundary_ref}</Item> : null}
             <Item label={t("demo.fields.consent")}>{p.consent_type ? t(`demo.options.consent.${p.consent_type}`) : null}</Item>
             <Item label={t("demo.fields.planned")}>{[day(p.planned_planting_on), day(p.planned_harvest_on)].filter(Boolean).join(" - ")}</Item>
             <Item label={t("demo.fields.objective")} wide>
               {p.objective}
             </Item>
           </dl>
+          {isPolygon(p.boundary) || (p.lat !== null && p.lng !== null) ? (
+            <div className="h-64">
+              <FarmPreviewMap boundary={isPolygon(p.boundary) ? p.boundary : null} lat={p.lat === null ? null : Number(p.lat)} lng={p.lng === null ? null : Number(p.lng)} />
+            </div>
+          ) : null}
           <div className="border-t pt-4">
             <h3 className="mb-3 text-sm font-medium">{t("demo.sections.details")}</h3>
             <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

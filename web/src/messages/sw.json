@@ -686,7 +686,23 @@
       "steps": "Chagua GPS, Mpaka au Tembea. Chukua kituo cha kati kwanza, kisha pembe.",
       "area": "Eneo: {area}.",
       "centre": "Kituo: {lat}, {lng}",
-      "done": "Imekamilika"
+      "done": "Imekamilika",
+      "change": "Badilisha ramani",
+      "drawBlock": "Chora kitalu",
+      "mapPlot": "Weka ramani ya shamba",
+      "stepsBlock": "Gusa pembe za kitalu kwenye ramani, au tembea ukingoni mwake.",
+      "centreLabel": "Kituo cha GPS",
+      "notYet": "Bado",
+      "accuracyLabel": "Usahihi wa GPS",
+      "metres": "m {m}",
+      "altitudeLabel": "Mwinuko",
+      "measuring": "Inapima...",
+      "fromGps": "GPS ya kifaa",
+      "fromModel": "modeli ya mwinuko",
+      "areaLabel": "Eneo",
+      "altitudeFailed": "Mwinuko haukuweza kupimwa.",
+      "retry": "Jaribu tena",
+      "measuredHint": "Eneo linatokana na mpaka na mwinuko unapimwa; hakuna kinachoandikwa kwa mkono."
     }
   },
   "import": {
@@ -4269,7 +4285,8 @@
         "L": "L. RESULTS AND CONCLUSION / MATOKEO",
         "M": "M. FINAL REVIEW AND CLOSURE",
         "checklist": "DOCUMENT CHECKLIST"
-      }
+      },
+      "boundaryMapped": "Imechorwa kwenye ramani (pembe {n})"
     },
     "hints": {
       "afterApproval": "Kazi ya shambani inaweza kurekodiwa baada ya mtaalamu wa kilimo kuidhinisha usajili.",
@@ -4447,7 +4464,10 @@
       "yieldChange": "Tofauti na udhibiti",
       "yieldHa": "Mavuno (kg/ha)",
       "yieldKg": "Mavuno (kg)",
-      "youth": "Vijana"
+      "youth": "Vijana",
+      "mapping": "Ramani ya shamba: kituo cha GPS na mpaka",
+      "blockType": "Aina ya kitalu",
+      "blockMap": "Mpaka wa kitalu"
     },
     "options": {
       "status": {
@@ -4569,6 +4589,32 @@
         "harvest": "Mavuno",
         "field_day": "Siku ya wakulima",
         "receipt": "Risiti"
+      }
+    },
+    "blockTypes": {
+      "negative_control": {
+        "label": "Kidhibiti hasi",
+        "purpose": "Hakuna mbolea wala tiba inayowekwa. Hutumika kupata utendaji wa msingi wa zao."
+      },
+      "farmer_practice": {
+        "label": "Mazoea ya mkulima",
+        "purpose": "Hutumia mbolea, pembejeo na mbinu za kawaida za mkulima."
+      },
+      "standard_control": {
+        "label": "Kidhibiti cha kawaida",
+        "purpose": "Hutumia mbolea inayopendekezwa au mbinu ya kawaida ya kilimo kama kipimo cha kulinganisha."
+      },
+      "competitor_treatment": {
+        "label": "Tiba ya mshindani",
+        "purpose": "Hutumia mbolea au bidhaa ya kibiashara ya mshindani kwa kulinganisha."
+      },
+      "hyalofert_treatment": {
+        "label": "Tiba ya Hyalofert",
+        "purpose": "Hutumia bidhaa za Hyalofert kama HortiPlus, Bio+B au michanganyiko mingine."
+      },
+      "combined_treatment": {
+        "label": "Tiba mseto",
+        "purpose": "Hutumia bidhaa za Hyalofert pamoja na pembejeo nyingine zilizoidhinishwa au michanganyiko."
       }
     }
   },

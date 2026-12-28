@@ -686,7 +686,23 @@
       "steps": "Choose GPS, Boundary or Walk. Take the centre point first, then the corners.",
       "area": "Area: {area}.",
       "centre": "Centre: {lat}, {lng}",
-      "done": "Done"
+      "done": "Done",
+      "change": "Change the mapping",
+      "drawBlock": "Draw the block",
+      "mapPlot": "Map the plot",
+      "stepsBlock": "Tap the corners of the block on the map, or walk its edge.",
+      "centreLabel": "GPS point",
+      "notYet": "Not yet",
+      "accuracyLabel": "GPS accuracy",
+      "metres": "{m} m",
+      "altitudeLabel": "Altitude",
+      "measuring": "Measuring...",
+      "fromGps": "device GPS",
+      "fromModel": "elevation model",
+      "areaLabel": "Area",
+      "altitudeFailed": "The altitude could not be measured.",
+      "retry": "Try again",
+      "measuredHint": "The area comes from the boundary and the altitude is measured; neither is typed."
     }
   },
   "import": {
@@ -4269,7 +4285,8 @@
         "L": "L. RESULTS AND CONCLUSION / MATOKEO",
         "M": "M. FINAL REVIEW AND CLOSURE",
         "checklist": "DOCUMENT CHECKLIST"
-      }
+      },
+      "boundaryMapped": "Drawn on the map ({n} corners)"
     },
     "hints": {
       "afterApproval": "Field work can be recorded once the agronomist approves the registration.",
@@ -4447,7 +4464,10 @@
       "yieldChange": "Change vs control",
       "yieldHa": "Yield (kg/ha)",
       "yieldKg": "Yield (kg)",
-      "youth": "Youth"
+      "youth": "Youth",
+      "mapping": "Plot map: GPS point and boundary",
+      "blockType": "Block type",
+      "blockMap": "Block boundary"
     },
     "options": {
       "status": {
@@ -4569,6 +4589,32 @@
         "harvest": "Harvest",
         "field_day": "Field day",
         "receipt": "Receipt"
+      }
+    },
+    "blockTypes": {
+      "negative_control": {
+        "label": "Negative control",
+        "purpose": "No fertilizer or treatment applied. Used to establish baseline crop performance."
+      },
+      "farmer_practice": {
+        "label": "Farmer practice",
+        "purpose": "Uses the farmer's normal fertilizer, inputs and management practices."
+      },
+      "standard_control": {
+        "label": "Standard control",
+        "purpose": "Uses a recognized recommended fertilizer or standard agronomic practice as a benchmark."
+      },
+      "competitor_treatment": {
+        "label": "Competitor treatment",
+        "purpose": "Uses a competing commercial fertilizer or product for comparison."
+      },
+      "hyalofert_treatment": {
+        "label": "Hyalofert treatment",
+        "purpose": "Uses Hyalofert products such as HortiPlus, Bio+B or other formulations."
+      },
+      "combined_treatment": {
+        "label": "Combined treatment",
+        "purpose": "Uses Hyalofert products together with other approved inputs or combinations."
       }
     }
   },

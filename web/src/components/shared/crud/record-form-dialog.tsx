@@ -22,10 +22,12 @@ import { createClient } from "@/lib/supabase/client";
 import { useFarmPlots } from "@/components/finance/expense-data";
 import { cn } from "@/lib/utils";
 import { useFormatArea } from "@/components/shared/area-value";
+import { MappingField, type MappingTargets } from "./mapping-field";
 
 const NONE = "__none__";
 
-export type Option = { value: string; label: string };
+/** `description` is shown under the field once the option is picked (what the choice means). */
+export type Option = { value: string; label: string; description?: string };
 export type FormValues = Record<string, string | boolean | string[]>;
 
 type Base = {
@@ -55,6 +57,14 @@ export type FieldSpec = Base &
     | { type: "farm"; farmerField: string; allowNone?: string }
     /** A plot of the farm in `farmField`; empty means the whole farm. */
     | { type: "plot"; farmField: string; allowNone?: string }
+    /** Kept in the form and saved, but not shown (filled by another field). */
+    | { type: "hidden" }
+    /**
+     * The boundary (GeoJSON text in `name`) and centre point, mapped in the
+     * mapping window. Fills the other fields named here; area comes from the
+     * boundary and altitude from the GPS or the elevation model.
+     */
+    | ({ type: "mapping" } & MappingTargets)
   );
 
 // Two columns in the dialog, three once it is wide (@5xl/dialog); "full" always spans the row.
@@ -322,9 +332,15 @@ function FormField({
         <Controller
           control={form.control}
           name={spec.name}
-          render={({ field }) => (
-            <SelectBox id={id} value={String(field.value ?? "")} onChange={field.onChange} options={spec.options} allowNone={spec.allowNone} disabled={disabled} invalid={Boolean(err)} />
-          )}
+          render={({ field }) => {
+            const picked = spec.options.find((o) => o.value === String(field.value ?? ""));
+            return (
+              <>
+                <SelectBox id={id} value={String(field.value ?? "")} onChange={field.onChange} options={spec.options} allowNone={spec.allowNone} disabled={disabled} invalid={Boolean(err)} />
+                {picked?.description ? <FieldDescription>{picked.description}</FieldDescription> : null}
+              </>
+            );
+          }}
         />,
       );
     case "multi":
@@ -375,6 +391,10 @@ function FormField({
       );
     case "plot":
       return wrap(<PlotSelect id={id} spec={spec} form={form} disabled={disabled} />);
+    case "hidden":
+      return null;
+    case "mapping":
+      return wrap(<MappingField id={id} spec={spec} form={form} disabled={disabled} />);
   }
 }
 
@@ -405,7 +425,7 @@ function SelectBox({
       <SelectContent>
         {allowNone ? <SelectItem value={NONE}>{allowNone}</SelectItem> : null}
         {options.map((o) => (
-          <SelectItem key={o.value} value={o.value}>
+          <SelectItem key={o.value} value={o.value} title={o.description}>
             {o.label}
           </SelectItem>
         ))}

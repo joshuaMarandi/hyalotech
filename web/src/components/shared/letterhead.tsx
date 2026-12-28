@@ -8,17 +8,19 @@ import { getTranslations } from "next-intl/server";
 export async function Letterhead({ title, meta }: { title: React.ReactNode; meta?: React.ReactNode }) {
   const t = await getTranslations("common");
   return (
-    <header className="mb-4 flex items-start justify-between gap-4 border-b-2 border-primary pb-3">
-      <div className="flex items-start gap-3">
-        <Image src="/brand/logo-512.png" alt="" width={56} height={56} className="size-14" />
-        <div className="leading-tight">
-          <p className="text-base font-semibold text-primary">{t("company")}</p>
-          <p className="text-xs text-muted-foreground">{t("companyAddress")}</p>
-          <p className="text-xs text-muted-foreground">www.hyalotech.hyalosustainers.com</p>
-          <h1 className="mt-2 text-lg font-semibold">{title}</h1>
+    <header className="mb-4 border-b-2 border-primary pb-3">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <Image src="/brand/logo-512.png" alt="" width={56} height={56} className="size-14" />
+          <div className="leading-tight">
+            <p className="text-base font-semibold text-primary">{t("company")}</p>
+            <p className="text-xs text-muted-foreground">{t("companyAddress")}</p>
+            <p className="text-xs text-muted-foreground">www.hyalotech.hyalosustainers.com</p>
+          </div>
         </div>
+        {meta ? <div className="text-right text-xs text-muted-foreground">{meta}</div> : null}
       </div>
-      {meta ? <div className="text-right text-xs text-muted-foreground">{meta}</div> : null}
+      <h1 className="mt-3 text-center text-lg font-semibold">{title}</h1>
     </header>
   );
 }

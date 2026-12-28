@@ -31,6 +31,7 @@ export function MappingDialog({
   farmerId,
   title,
   onFix,
+  hideGps,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -41,6 +42,7 @@ export function MappingDialog({
   farmerId?: string | null;
   title?: string;
   onFix?: (fix: GpsFix) => void;
+  hideGps?: boolean;
 }) {
   const t = useTranslations("map");
   const tc = useTranslations("common");
@@ -67,7 +69,7 @@ export function MappingDialog({
       >
         <DialogHeader>
           <DialogTitle>{title ?? t("mapping.title")}</DialogTitle>
-          <DialogDescription>{t("mapping.steps")}</DialogDescription>
+          <DialogDescription>{hideGps ? t("mapping.stepsBlock") : t("mapping.steps")}</DialogDescription>
         </DialogHeader>
         {open ? (
           <BoundaryEditor
@@ -78,6 +80,7 @@ export function MappingDialog({
             focusZoom={focusZoom}
             farmerId={farmerId}
             onFix={onFix}
+            hideGps={hideGps}
             heightClass="h-[50svh] min-h-72"
           />
         ) : null}

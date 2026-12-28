@@ -140,10 +140,15 @@ export default async function Page({ params }: PageProps<"/print/demo-plot/[id]"
               [f("host"), p.site_owner === "institution" ? p.institution_name : p.host_farmer_name],
               [f("farmName"), p.farm_name],
               [f("location"), [p.village, p.ward, p.district_name, p.region_name].filter(Boolean).join(", ")],
-              ["GPS", p.lat !== null ? `${p.lat}, ${p.lng}` : ""],
-              [f("altitude"), p.altitude_m ? `${p.altitude_m} m` : ""],
+              ["GPS", p.lat !== null ? `${p.lat}, ${p.lng}${p.gps_accuracy_m !== null ? ` (±${num(p.gps_accuracy_m, 0)} m)` : ""}` : ""],
+              [
+                f("altitude"),
+                p.altitude_m !== null
+                  ? `${p.altitude_m} m${p.altitude_source ? ` (${t(p.altitude_source === "gps" ? "map.mapping.fromGps" : "map.mapping.fromModel")})` : ""}`
+                  : "",
+              ],
               [f("area"), p.area_m2 ? `${num(p.area_m2, 2)} m² · ${num(p.area_acres, 2)} ${t("demo.acres")} · ${num(p.area_ha, 4)} ha` : ""],
-              [f("boundary"), p.boundary_ref],
+              [f("boundary"), p.boundary ? t("demo.print.boundaryMapped", { n: Math.max(0, ((p.boundary as { coordinates?: number[][][] }).coordinates?.[0]?.length ?? 1) - 1) }) : p.boundary_ref],
               [f("directions"), p.directions],
               [f("consent"), [o("consent", p.consent_type), p.consent_photo ? t("demo.print.photoKept") : ""].filter(Boolean).join(" · ")],
               [f("water"), o("water", p.water_source)],
@@ -174,9 +179,17 @@ export default async function Page({ params }: PageProps<"/print/demo-plot/[id]"
         <Section title={H("A2")}>
           <Grid
             empty={none}
-            headers={[f("blockCode"), f("blockName"), f("blockKind"), f("practice"), f("rate"), f("areaM2"), f("boundary")]}
-            numeric={[5]}
-            rows={blockList.map((b) => [s(b.code), s(b.name), o("blockKind", b.kind), s(b.practice), b.rate ? `${num(b.rate, 3)} ${s(b.rate_unit)}` : "", num(b.area_m2, 2), s(b.boundary_ref)])}
+            headers={[f("blockCode"), f("blockName"), f("blockType"), f("practice"), f("rate"), f("areaM2"), t("demo.acres")]}
+            numeric={[5, 6]}
+            rows={blockList.map((b) => [
+              s(b.code),
+              s(b.name),
+              b.block_type ? t(`demo.blockTypes.${s(b.block_type)}.label`) : o("blockKind", b.kind),
+              s(b.practice),
+              b.rate ? `${num(b.rate, 3)} ${s(b.rate_unit)}` : "",
+              num(b.area_m2, 2),
+              num(Number(b.area_m2 ?? 0) / 4046.8564224, 2),
+            ])}
           />
         </Section>
 

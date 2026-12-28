@@ -44,6 +44,7 @@ export function BoundaryEditor({
   farmerId,
   onFix,
   heightClass = "h-80",
+  hideGps = false,
 }: {
   value: BoundaryValue;
   onChange: (next: BoundaryValue) => void;
@@ -55,13 +56,15 @@ export function BoundaryEditor({
   /** Every GPS reading taken for the centre point (altitude included). */
   onFix?: (fix: GpsFix) => void;
   heightClass?: string;
+  /** Boundary and walk only (a block inside a plot has no centre point of its own). */
+  hideGps?: boolean;
 }) {
   const t = useTranslations("map");
   const format = useFormatter();
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const pointMarkerRef = useRef<maplibregl.Marker | null>(null);
-  const [mode, setMode] = useState<Mode>(() => (value.lat === null && !value.boundary ? "gps" : "boundary"));
+  const [mode, setMode] = useState<Mode>(() => (!hideGps && value.lat === null && !value.boundary ? "gps" : "boundary"));
   const gps = useGpsFix();
   const corner = useGpsFix();
   const [points, setPoints] = useState<[number, number][]>(() => fromPolygon(value.boundary));
@@ -270,10 +273,12 @@ export function BoundaryEditor({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <ToggleGroup type="single" variant="outline" size="sm" value={mode} onValueChange={(v) => v && setMode(v as Mode)} disabled={walk.state !== "idle"}>
-          <ToggleGroupItem value="gps" aria-label={t("gps.mode")}>
-            <Satellite aria-hidden />
-            {t("gps.mode")}
-          </ToggleGroupItem>
+          {!hideGps ? (
+            <ToggleGroupItem value="gps" aria-label={t("gps.mode")}>
+              <Satellite aria-hidden />
+              {t("gps.mode")}
+            </ToggleGroupItem>
+          ) : null}
           <ToggleGroupItem value="boundary" aria-label={t("drawBoundary")}>
             <PenLine aria-hidden />
             {t("drawBoundary")}
@@ -295,6 +300,7 @@ export function BoundaryEditor({
           type="button"
           variant="outline"
           size="sm"
+          className={hideGps ? "hidden" : undefined}
           disabled={points.length < 3}
           onClick={() => {
             const c = centroid(points);

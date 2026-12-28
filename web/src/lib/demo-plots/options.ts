@@ -26,6 +26,9 @@ export const DEMO = {
 
 export const ACRE_M2 = 4046.856;
 
+/** Comparison block types; the first three are controls, the rest treatments. */
+export const BLOCK_TYPES = ["negative_control", "farmer_practice", "standard_control", "competitor_treatment", "hyalofert_treatment", "combined_treatment"] as const;
+
 type T = (key: string, values?: Record<string, string | number | Date>) => string;
 export const opts = (t: T, group: keyof typeof DEMO) => DEMO[group].map((v) => ({ value: v, label: t(`demo.options.${group}.${v}`) }));
 
@@ -43,12 +46,14 @@ export function specSchema(fields: FieldSpec[], bounds: Record<string, [number, 
       shape[f.name] = f.required ? z.array(z.string()).min(1, msg("required")) : z.array(z.string());
       continue;
     }
-    let s = z.string().trim().max(f.type === "textarea" ? 2000 : 300, msg("maxLength", { max: f.type === "textarea" ? 2000 : 300 }));
-    if (f.type === "number") {
+    const max = f.type === "mapping" ? 2_000_000 : f.type === "textarea" ? 2000 : 300;
+    let s = z.string().trim().max(max, msg("maxLength", { max }));
+    if (f.type === "number" || (f.type === "hidden" && f.name in bounds)) {
+      const integer = f.type === "number" && f.integer;
       const [lo, hi] = bounds[f.name] ?? [-1e12, 1e12];
       s = s
         .refine(isNum, msg("number"))
-        .refine((v) => v === "" || !f.integer || Number.isInteger(Number(v)), msg("wholeNumber"))
+        .refine((v) => v === "" || !integer || Number.isInteger(Number(v)), msg("wholeNumber"))
         .refine((v) => v === "" || !isNum(v) || (Number(v.replace(",", ".")) >= lo && Number(v.replace(",", ".")) <= hi), msg("range")) as unknown as typeof s;
     }
     shape[f.name] = f.required ? s.min(1, msg("required")) : s;

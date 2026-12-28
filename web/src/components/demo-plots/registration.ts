@@ -8,6 +8,7 @@ import { useCropOptions } from "@/components/finance/shared";
 import type { DemoPlotRow } from "@/lib/datasets";
 import { list, num, opts, specSchema, str, txt } from "@/lib/demo-plots/options";
 import { createClient } from "@/lib/supabase/client";
+import type { Json } from "@/lib/database.types";
 
 /** Field officers and agronomists who can be assigned to a demo plot. */
 export function useOfficerOptions() {
@@ -44,11 +45,27 @@ export function useRegistrationForm() {
     { name: "district_id", type: "district", regionField: "region_id", label: f("district"), span: "third" },
     { name: "ward", type: "text", label: f("ward"), span: "third" },
     { name: "village", type: "text", label: f("village"), span: "third" },
-    { name: "lat", type: "number", label: f("lat"), required: true, span: "third", hint: t("demo.hints.gps") },
-    { name: "lng", type: "number", label: f("lng"), required: true, span: "third" },
-    { name: "altitude_m", type: "number", label: f("altitude"), span: "third" },
-    { name: "boundary_ref", type: "text", label: f("boundary"), required: true, span: "half", hint: t("demo.hints.boundary") },
-    { name: "area_m2", type: "number", label: f("areaM2"), required: true, span: "third", hint: t("demo.hints.area") },
+    {
+      name: "boundary",
+      type: "mapping",
+      label: f("mapping"),
+      required: true,
+      span: "full",
+      latField: "lat",
+      lngField: "lng",
+      areaField: "area_m2",
+      accuracyField: "gps_accuracy_m",
+      altitudeField: "altitude_m",
+      altitudeSourceField: "altitude_source",
+      regionField: "region_id",
+      districtField: "district_id",
+    },
+    { name: "lat", type: "hidden", label: f("lat"), required: true },
+    { name: "lng", type: "hidden", label: f("lng"), required: true },
+    { name: "gps_accuracy_m", type: "hidden", label: "" },
+    { name: "altitude_m", type: "hidden", label: f("altitude") },
+    { name: "altitude_source", type: "hidden", label: "" },
+    { name: "area_m2", type: "hidden", label: f("areaM2"), required: true },
     { name: "directions", type: "textarea", label: f("directions"), span: "full", rows: 2 },
     { name: "consent_type", type: "select", label: f("consent"), options: opts(t, "consent"), required: true, span: "third" },
     { name: "consent_photo", type: "switch", label: f("consentPhoto"), span: "third" },
@@ -75,6 +92,7 @@ export function useRegistrationForm() {
     lng: [-180, 180],
     area_m2: [0.01, 1e9],
     altitude_m: [-500, 6000],
+    gps_accuracy_m: [0, 100000],
     expected_visitors: [0, 100000],
     road_distance_m: [0, 1e7],
   });
@@ -99,7 +117,9 @@ export function useRegistrationForm() {
     lat: str(r?.lat),
     lng: str(r?.lng),
     altitude_m: str(r?.altitude_m),
-    boundary_ref: str(r?.boundary_ref),
+    altitude_source: str(r?.altitude_source),
+    gps_accuracy_m: str(r?.gps_accuracy_m),
+    boundary: r?.boundary ? JSON.stringify(r.boundary) : "",
     area_m2: str(r?.area_m2),
     directions: str(r?.directions),
     consent_type: str(r?.consent_type),
@@ -142,7 +162,9 @@ export function useRegistrationForm() {
     lat: num(v.lat),
     lng: num(v.lng),
     altitude_m: num(v.altitude_m),
-    boundary_ref: txt(v.boundary_ref),
+    altitude_source: txt(v.altitude_source),
+    gps_accuracy_m: num(v.gps_accuracy_m),
+    boundary: txt(v.boundary) ? (JSON.parse(String(v.boundary)) as Json) : null,
     area_m2: num(v.area_m2),
     directions: txt(v.directions),
     consent_type: txt(v.consent_type),

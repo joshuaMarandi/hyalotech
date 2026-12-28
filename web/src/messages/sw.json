@@ -711,6 +711,32 @@
       "altitudeFailed": "Mwinuko haukuweza kupimwa.",
       "retry": "Jaribu tena",
       "measuredHint": "Eneo linatokana na mpaka na mwinuko unapimwa; hakuna kinachoandikwa kwa mkono."
+    },
+    "point": {
+      "gps": "GPS ya sasa",
+      "map": "Weka alama kwenye ramani",
+      "address": "Tafuta anwani",
+      "useGps": "Tumia mahali nilipo sasa",
+      "mapHint": "Gusa duka kwenye ramani ya satelaiti. Unaweza kuburuta alama kuisogeza.",
+      "searchPlaceholder": "Mji, mtaa au alama maarufu",
+      "search": "Tafuta",
+      "searchFailed": "Utafutaji haukufanikiwa. Jaribu tena, au weka alama kwenye ramani.",
+      "noResults": "Hakuna mahali palipopatikana. Jaribu jina lingine, au weka alama kwenye ramani.",
+      "mapLabel": "Ramani ya kuchagua mahali",
+      "chosen": "Mahali: {lat}, {lng}",
+      "fromAddress": "Kutoka utafutaji wa anwani. Hakiki alama na iburute hadi mahali halisi.",
+      "outside": "Mahali hapa ni nje ya Tanzania. Chagua mahali ndani ya Tanzania.",
+      "none": "Bado hakuna mahali.",
+      "cancel": "Ghairi",
+      "use": "Tumia mahali hapa",
+      "capture": "Chukua mahali",
+      "change": "Badilisha mahali",
+      "sourceLabel": "Imechukuliwa kwa",
+      "sources": {
+        "gps": "GPS",
+        "map": "Alama kwenye ramani",
+        "address": "Utafutaji wa anwani"
+      }
     }
   },
   "import": {
@@ -2928,7 +2954,9 @@
       "products": "Bidhaa",
       "status": "Hali",
       "owner": "Akaunti ya duka",
-      "notes": "Maelezo"
+      "notes": "Maelezo",
+      "gpsAccuracy": "Usahihi wa GPS (m)",
+      "locationSource": "Mahali pamechukuliwa kwa"
     },
     "noOwner": "Bado hakuna akaunti",
     "ownerHint": "Mtumiaji wa Muuzaji wa Pembejeo anayeendesha duka hili. Anasimamia bidhaa na oda zake.",
@@ -2945,6 +2973,16 @@
     "sections": {
       "shop": "Taarifa za duka",
       "products": "Bidhaa"
+    },
+    "locationHelp": "Simama mlangoni mwa duka, kisha gusa Chukua mahali.",
+    "map": {
+      "open": "Ramani",
+      "title": "Wauzaji wa pembejeo kwenye ramani",
+      "hint": "Inapakia maduka...",
+      "count": "{n, plural, one {Duka # lenye mahali} other {Maduka # yenye mahali}}. Gusa nukta kuona maelezo.",
+      "failed": "Maduka hayakuweza kupakiwa. Funga dirisha hili ujaribu tena.",
+      "none": "Hakuna duka lenye mahali bado. Hariri duka na gusa Chukua mahali.",
+      "details": "Fungua duka"
     }
   },
   "orders": {

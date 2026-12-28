@@ -28,6 +28,8 @@ export type Database = {
           updated_at: string;
           created_by: string | null;
           deleted_at: string | null;
+          gps_accuracy_m: number | null;
+          location_source: string | null;
         };
         Insert: {
           id?: string;
@@ -50,6 +52,8 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          gps_accuracy_m?: number | null;
+          location_source?: string | null;
         };
         Update: {
           id?: string;
@@ -72,6 +76,8 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          gps_accuracy_m?: number | null;
+          location_source?: string | null;
         };
         Relationships: [
           { foreignKeyName: "agro_dealers_district_id_fkey"; columns: ["district_id"]; isOneToOne: false; referencedRelation: "districts"; referencedColumns: ["id"] },
@@ -5235,6 +5241,8 @@ export type Database = {
           updated_at: string | null;
           created_by: string | null;
           deleted_at: string | null;
+          gps_accuracy_m: number | null;
+          location_source: string | null;
           region_name: string | null;
           district_name: string | null;
           owner_name: string | null;

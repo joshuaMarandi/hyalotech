@@ -711,6 +711,32 @@
       "altitudeFailed": "The altitude could not be measured.",
       "retry": "Try again",
       "measuredHint": "The area comes from the boundary and the altitude is measured; neither is typed."
+    },
+    "point": {
+      "gps": "Current GPS",
+      "map": "Pin on map",
+      "address": "Address search",
+      "useGps": "Use my current location",
+      "mapHint": "Tap the shop on the satellite map. You can drag the pin to move it.",
+      "searchPlaceholder": "Town, street or landmark",
+      "search": "Search",
+      "searchFailed": "The search did not work. Try again, or pin the place on the map.",
+      "noResults": "No places found. Try another name, or pin the place on the map.",
+      "mapLabel": "Map for choosing the location",
+      "chosen": "Location: {lat}, {lng}",
+      "fromAddress": "From the address search. Check the pin and drag it to the exact spot.",
+      "outside": "This point is outside Tanzania. Choose a point inside Tanzania.",
+      "none": "No location yet.",
+      "cancel": "Cancel",
+      "use": "Use this location",
+      "capture": "Capture location",
+      "change": "Change location",
+      "sourceLabel": "Taken by",
+      "sources": {
+        "gps": "GPS",
+        "map": "Pin on the map",
+        "address": "Address search"
+      }
     }
   },
   "import": {
@@ -2928,7 +2954,9 @@
       "products": "Products",
       "status": "Status",
       "owner": "Shop account",
-      "notes": "Notes"
+      "notes": "Notes",
+      "gpsAccuracy": "GPS accuracy (m)",
+      "locationSource": "Location taken by"
     },
     "noOwner": "No account yet",
     "ownerHint": "The Agro-dealer user who runs this shop. They manage its products and orders.",
@@ -2945,6 +2973,16 @@
     "sections": {
       "shop": "Shop details",
       "products": "Products"
+    },
+    "locationHelp": "Stand at the shop entrance, then tap Capture location.",
+    "map": {
+      "open": "Map",
+      "title": "Agro dealers on the map",
+      "hint": "Loading shops...",
+      "count": "{n, plural, one {# shop with a location} other {# shops with a location}}. Tap a dot for details.",
+      "failed": "The shops could not be loaded. Close this window and try again.",
+      "none": "No shop has a location yet. Edit a shop and tap Capture location.",
+      "details": "Open shop"
     }
   },
   "orders": {

@@ -23,6 +23,7 @@ import { useFarmPlots } from "@/components/finance/expense-data";
 import { cn } from "@/lib/utils";
 import { useFormatArea } from "@/components/shared/area-value";
 import { MappingField, type MappingTargets } from "./mapping-field";
+import { PointField, type PointTargets } from "./point-field";
 
 const NONE = "__none__";
 
@@ -65,6 +66,8 @@ export type FieldSpec = Base &
      * boundary and altitude from the GPS or the elevation model.
      */
     | ({ type: "mapping" } & MappingTargets)
+    /** One location (latitude in `name`), taken by GPS, a pin or an address search. */
+    | ({ type: "point" } & PointTargets)
   );
 
 // Two columns in the dialog, three once it is wide (@5xl/dialog); "full" always spans the row.
@@ -395,6 +398,8 @@ function FormField({
       return null;
     case "mapping":
       return wrap(<MappingField id={id} spec={spec} form={form} disabled={disabled} />);
+    case "point":
+      return wrap(<PointField id={id} spec={spec} form={form} disabled={disabled} />);
   }
 }
 

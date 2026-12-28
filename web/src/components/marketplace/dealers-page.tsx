@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LocateFixed, Phone, Store } from "lucide-react";
+import dynamic from "next/dynamic";
+import { LocateFixed, Map as MapIcon, Phone, Store } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { StatusBadge, type StatusTone } from "@/components/shared/status-badge";
 import { CrudPage, type CrudForm, type Translate } from "@/components/shared/crud/crud-page";
@@ -19,7 +21,13 @@ import { useRegions } from "@/hooks/use-reference";
 import { dealersDataset, type DealerRow } from "@/lib/datasets";
 import { scopeOf } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/client";
+import type { DealerPin } from "./dealers-map";
 import { DEALER_STATUSES, dealerSchema } from "@/lib/validation";
+
+const DealersMap = dynamic(() => import("./dealers-map").then((m) => m.DealersMap), {
+  ssr: false,
+  loading: () => <Skeleton className="h-full w-full" />,
+});
 
 const col = createColumnHelper<typeof dataTableFeatures, DealerRow>();
 export const statusTone: Record<string, StatusTone> = { active: "success", pending: "warning", suspended: "danger" };
@@ -49,6 +57,7 @@ export function DealersPage({ mode = "list" }: { mode?: "list" | "dialog" | "pag
   const regions = useRegions();
   const router = useRouter();
   const [near, setNear] = useState(false);
+  const [showMap, setShowMap] = useState(false);
   const statuses = DEALER_STATUSES.map((s) => ({ value: s, label: t(`dealers.statuses.${s}`) }));
 
   const columns: DataTableColumn<DealerRow>[] = [
@@ -105,7 +114,11 @@ export function DealersPage({ mode = "list" }: { mode?: "list" | "dialog" | "pag
         columns={columns}
         sortable={["business_name", "region_name", "product_count"]}
         above={
-          <div className="-mt-2 mb-2 flex justify-end">
+          <div className="-mt-2 mb-2 flex justify-end gap-2">
+            <Button variant="outline" size="sm" onClick={() => setShowMap(true)}>
+              <MapIcon aria-hidden />
+              {t("dealers.map.open")}
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setNear(true)}>
               <LocateFixed aria-hidden />
               {t("dealers.nearMe")}
@@ -121,7 +134,73 @@ export function DealersPage({ mode = "list" }: { mode?: "list" | "dialog" | "pag
         onRowClick={(r) => r.id && router.push(`/marketplace/dealers/${r.id}`)}
       />
       <NearestDealersDialog open={near} onOpenChange={setNear} />
+      <DealersMapDialog open={showMap} onOpenChange={setShowMap} />
     </>
+  );
+}
+
+/** Every dealer the user can see that has a location, on one map. */
+function DealersMapDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const t = useTranslations() as unknown as Translate;
+  const router = useRouter();
+  const q = useQuery({
+    queryKey: ["dealers-map"],
+    enabled: open,
+    queryFn: async () => {
+      const { data, error } = await createClient()
+        .from("agro_dealers_list")
+        .select("id, business_name, contact_name, phone, status, lat, lng")
+        .not("lat", "is", null)
+        .not("lng", "is", null)
+        .order("business_name")
+        .limit(2000);
+      if (error) throw error;
+      return data;
+    },
+  });
+  const pins: DealerPin[] = (q.data ?? []).flatMap((d) =>
+    d.id && d.lat !== null && d.lng !== null
+      ? [
+          {
+            id: d.id,
+            name: d.business_name ?? "",
+            contact: d.contact_name,
+            phone: d.phone,
+            status: d.status ?? "active",
+            statusLabel: t(`dealers.statuses.${d.status ?? "active"}`),
+            lat: d.lat,
+            lng: d.lng,
+          },
+        ]
+      : [],
+  );
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[min(96vw,72rem)]">
+        <DialogHeader>
+          <DialogTitle>{t("dealers.map.title")}</DialogTitle>
+          <DialogDescription>{q.data ? t("dealers.map.count", { n: pins.length }) : t("dealers.map.hint")}</DialogDescription>
+        </DialogHeader>
+        <div className="h-[min(70svh,40rem)] overflow-hidden rounded-lg border">
+          {q.isError ? (
+            <p className="p-4 text-sm text-danger">{t("dealers.map.failed")}</p>
+          ) : q.isPending ? (
+            <Skeleton className="h-full w-full" />
+          ) : (
+            <DealersMap
+              pins={pins}
+              ariaLabel={t("dealers.map.title")}
+              labels={{ contact: t("dealers.fields.contact"), status: t("dealers.fields.status"), open: t("dealers.map.details") }}
+              onOpen={(id) => {
+                onOpenChange(false);
+                router.push(`/marketplace/dealers/${id}`);
+              }}
+            />
+          )}
+        </div>
+        {q.data && !pins.length ? <p className="text-sm text-muted-foreground">{t("dealers.map.none")}</p> : null}
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -234,8 +313,21 @@ export function useDealerForm(): CrudForm<DealerRow> {
     { name: "region_id", label: t("dealers.fields.region"), type: "region" },
     { name: "district_id", label: t("dealers.fields.district"), type: "district", regionField: "region_id" },
     { name: "address", label: t("dealers.fields.address"), type: "text", span: "full" },
-    { name: "lat", label: t("dealers.fields.lat"), type: "number", span: "third" },
-    { name: "lng", label: t("dealers.fields.lng"), type: "number", span: "third" },
+    {
+      name: "lat",
+      label: t("dealers.fields.location"),
+      type: "point",
+      lngField: "lng",
+      accuracyField: "gps_accuracy_m",
+      sourceField: "location_source",
+      regionField: "region_id",
+      districtField: "district_id",
+      help: t("dealers.locationHelp"),
+      span: "full",
+    },
+    { name: "lng", label: "", type: "hidden" },
+    { name: "gps_accuracy_m", label: "", type: "hidden" },
+    { name: "location_source", label: "", type: "hidden" },
     { name: "licence_no", label: t("dealers.fields.licence"), type: "text", span: "third" },
     { name: "delivers", label: t("dealers.fields.deliversLong"), type: "switch", span: "full" },
     { name: "notes", label: t("dealers.fields.notes"), type: "textarea", rows: 2, span: "full" },
@@ -257,6 +349,8 @@ export function useDealerForm(): CrudForm<DealerRow> {
       address: r?.address ?? "",
       lat: str(r?.lat),
       lng: str(r?.lng),
+      gps_accuracy_m: str(r?.gps_accuracy_m),
+      location_source: r?.location_source ?? "",
       delivers: Boolean(r?.delivers),
       status: r?.status ?? "active",
       notes: r?.notes ?? "",
@@ -273,6 +367,8 @@ export function useDealerForm(): CrudForm<DealerRow> {
       address: txt(v.address),
       lat: num(v.lat),
       lng: num(v.lng),
+      gps_accuracy_m: v.lat === "" ? null : num(v.gps_accuracy_m),
+      location_source: v.lat === "" ? null : (txt(v.location_source) as "gps" | "map" | "address" | null),
       delivers: Boolean(v.delivers),
       notes: txt(v.notes),
       // Set by the database; present only for the insert type.

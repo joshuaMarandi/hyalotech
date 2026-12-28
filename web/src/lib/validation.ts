@@ -811,6 +811,8 @@ export const dealerSchema = z.object({
   address: text(200),
   lat: boundedNumber(-12.5, -0.5),
   lng: boundedNumber(29, 41),
+  gps_accuracy_m: z.string(),
+  location_source: z.enum(["", "gps", "map", "address"]),
   delivers: z.boolean(),
   status: z.enum(DEALER_STATUSES),
   notes: text(1000),

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
+import { Map as MapIcon, UserPlus } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,16 +19,21 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { FormFieldError } from "@/components/shared/form-field-error";
 import { FarmerPicker, type FarmerOption } from "@/components/forms/farmer-picker";
+import { LocationFields, type LocationValue } from "@/components/forms/location-fields";
+import { FarmerFormDialog } from "@/components/farmers/farmer-form-dialog";
+import { MappingDialog } from "@/components/map/mapping-dialog";
+import { deepestArea, useAreaCentre } from "@/components/map/use-area-centre";
+import { AreaValue } from "@/components/shared/area-value";
 import { useSession } from "@/components/providers/session-provider";
 import { useCrops } from "@/hooks/use-reference";
-import { isPolygon, polygonAreaHa } from "@/lib/geo";
+import { acresToHa, haToAcres, isPolygon, polygonAreaHa } from "@/lib/geo";
 import { createClient } from "@/lib/supabase/client";
 import { farmSchema, type FarmInput } from "@/lib/validation";
 import type { FarmListRow } from "@/lib/datasets";
 
-const BoundaryEditor = dynamic(() => import("@/components/map/boundary-editor").then((m) => m.BoundaryEditor), {
+const LocatorMap = dynamic(() => import("@/components/map/locator-map").then((m) => m.LocatorMap), {
   ssr: false,
-  loading: () => <Skeleton className="h-96 w-full" />,
+  loading: () => <Skeleton className="h-full w-full" />,
 });
 
 export const OWNERSHIP = ["owned", "leased", "family", "communal", "other"] as const;
@@ -36,9 +42,14 @@ const empty: FarmInput = {
   farmer_id: "",
   name: "",
   crop: "",
-  size_ha: "",
+  size_acres: "",
+  region_id: null,
+  district_id: null,
+  ward_id: null,
+  village_id: null,
   lat: null,
   lng: null,
+  gps_accuracy_m: null,
   boundary: null,
   ownership: "owned",
   ownership_notes: "",
@@ -79,8 +90,9 @@ export function FarmFormSheet({
     },
   });
   const farmer = farmerProp ?? (isFarmer ? (own.data ?? null) : null);
-  // Remount the map editor after each reset so it starts from the right boundary.
-  const [editorKey, setEditorKey] = useState(0);
+  const [mappingOpen, setMappingOpen] = useState(false);
+  const [newFarmerOpen, setNewFarmerOpen] = useState(false);
+  const [picked, setPicked] = useState<FarmerOption | null>(null);
 
   const form = useForm<FarmInput>({ resolver: zodResolver(farmSchema), defaultValues: empty });
   const { errors } = form.formState;
@@ -98,24 +110,40 @@ export function FarmFormSheet({
             farmer_id: farm.farmer_id ?? "",
             name: farm.name ?? "",
             crop: farm.crop ?? "",
-            size_ha: farm.size_ha !== null ? String(farm.size_ha) : "",
+            size_acres: farm.size_ha !== null ? String(Number(haToAcres(Number(farm.size_ha)).toFixed(2))) : "",
+            region_id: farm.region_id,
+            district_id: farm.district_id,
+            ward_id: farm.ward_id,
+            village_id: farm.village_id,
             lat: farm.lat,
             lng: farm.lng,
+            gps_accuracy_m: farm.gps_accuracy_m,
             boundary: isPolygon(farm.boundary) ? farm.boundary : null,
             ownership: (OWNERSHIP as readonly string[]).includes(farm.ownership ?? "") ? (farm.ownership as FarmInput["ownership"]) : "owned",
             ownership_notes: farm.ownership_notes ?? "",
           }
         : { ...empty, farmer_id: farmer?.id ?? "" },
     );
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- remounts the map editor each time the sheet opens
-    setEditorKey((k) => k + 1);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- forgets a farmer added in the last session
+    setPicked(null);
   }, [open, farm, farmer, form]);
 
   const boundary = useWatch({ control: form.control, name: "boundary" });
   const lat = useWatch({ control: form.control, name: "lat" });
   const lng = useWatch({ control: form.control, name: "lng" });
   const farmerId = useWatch({ control: form.control, name: "farmer_id" });
+  const accuracy = useWatch({ control: form.control, name: "gps_accuracy_m" });
+  const location: LocationValue = {
+    region_id: useWatch({ control: form.control, name: "region_id" }),
+    district_id: useWatch({ control: form.control, name: "district_id" }),
+    ward_id: useWatch({ control: form.control, name: "ward_id" }),
+    village_id: useWatch({ control: form.control, name: "village_id" }),
+  };
+  const [areaLevel, areaId] = deepestArea(location);
+  const centre = useAreaCentre(areaLevel, areaId);
+  const focus = centre.data ?? null;
   const mappedHa = polygonAreaHa(boundary);
+  const mappedAcres = haToAcres(mappedHa);
 
   const onSubmit = form.handleSubmit((v) =>
     startTransition(async () => {
@@ -124,9 +152,14 @@ export function FarmFormSheet({
         farmer_id: v.farmer_id,
         name: v.name || null,
         crop: v.crop,
-        size_ha: Number(v.size_ha),
+        size_ha: Number(acresToHa(Number(v.size_acres)).toFixed(4)),
+        region_id: v.region_id,
+        district_id: v.district_id,
+        ward_id: v.ward_id,
+        village_id: v.village_id,
         lat: v.lat,
         lng: v.lng,
+        gps_accuracy_m: v.gps_accuracy_m,
         boundary: v.boundary,
         ownership: v.ownership,
         ownership_notes: v.ownership_notes || null,
@@ -151,30 +184,6 @@ export function FarmFormSheet({
     }),
   );
 
-  const numberField = (name: "lat" | "lng", label: string) => (
-    <Controller
-      control={form.control}
-      name={name}
-      render={({ field }) => (
-        <Field data-invalid={Boolean(errors[name])}>
-          <FieldLabel htmlFor={`farm-${name}`}>{label}</FieldLabel>
-          <Input
-            id={`farm-${name}`}
-            inputMode="decimal"
-            value={field.value ?? ""}
-            aria-invalid={Boolean(errors[name])}
-            onChange={(e) => {
-              const raw = e.target.value.trim();
-              const n = Number(raw);
-              field.onChange(raw === "" || !Number.isFinite(n) ? null : n);
-            }}
-          />
-          <FormFieldError error={errors[name]} />
-        </Field>
-      )}
-    />
-  );
-
   return (
     <Sheet open={open} onOpenChange={(o) => !pending && onOpenChange(o)}>
       <SheetContent className="flex h-[min(94svh,60rem)] flex-col gap-0 p-0 data-[side=center]:max-w-[min(96vw,64rem)]">
@@ -190,7 +199,12 @@ export function FarmFormSheet({
                   <Skeleton className="h-9 w-full" />
                 ) : !own.data ? (
                   <p className="rounded-lg bg-danger-bg p-3 text-sm text-danger">{t("farms.noOwnFarmer")}</p>
-                ) : null
+                ) : (
+                  <Field>
+                    <FieldLabel>{t("farms.fields.farmer")}</FieldLabel>
+                    <p className="text-sm">{`${own.data.full_name} (${own.data.farmer_code})`}</p>
+                  </Field>
+                )
               ) : (
                 <Controller
                   control={form.control}
@@ -198,13 +212,35 @@ export function FarmFormSheet({
                   render={({ field }) => (
                   <Field data-invalid={Boolean(errors.farmer_id)}>
                     <FieldLabel htmlFor="farm-farmer">{t("farms.fields.farmer")} *</FieldLabel>
-                    <FarmerPicker
-                      id="farm-farmer"
-                      value={field.value ? (initialFarmer?.id === field.value ? initialFarmer : { id: field.value, farmer_code: "", full_name: "", village_name: null }) : null}
-                      onChange={(f) => field.onChange(f?.id ?? "")}
-                      invalid={Boolean(errors.farmer_id)}
-                      disabled={editing || Boolean(farmer)}
-                    />
+                    <div className="flex gap-2">
+                      <div className="min-w-0 flex-1">
+                        <FarmerPicker
+                          id="farm-farmer"
+                          value={
+                            field.value
+                              ? picked?.id === field.value
+                                ? picked
+                                : initialFarmer?.id === field.value
+                                  ? initialFarmer
+                                  : { id: field.value, farmer_code: "", full_name: "", village_name: null }
+                              : null
+                          }
+                          onChange={(f) => {
+                            setPicked(f);
+                            field.onChange(f?.id ?? "");
+                          }}
+                          invalid={Boolean(errors.farmer_id)}
+                          disabled={editing || Boolean(farmer)}
+                        />
+                      </div>
+                      {!editing && !farmer ? (
+                        <Button type="button" variant="outline" onClick={() => setNewFarmerOpen(true)}>
+                          <UserPlus aria-hidden />
+                          {t("farms.newFarmer")}
+                        </Button>
+                      ) : null}
+                    </div>
+                    <FieldDescription>{t("farms.farmerSearchHint")}</FieldDescription>
                     <FormFieldError error={errors.farmer_id} />
                   </Field>
                 )}
@@ -238,18 +274,18 @@ export function FarmFormSheet({
                     </Field>
                   )}
                 />
-                <Field data-invalid={Boolean(errors.size_ha)}>
-                  <FieldLabel htmlFor="farm-size">{t("farms.fields.sizeHa")} *</FieldLabel>
-                  <Input id="farm-size" inputMode="decimal" aria-invalid={Boolean(errors.size_ha)} {...form.register("size_ha")} />
-                  {errors.size_ha ? (
-                    <FormFieldError error={errors.size_ha} />
+                <Field data-invalid={Boolean(errors.size_acres)}>
+                  <FieldLabel htmlFor="farm-size">{t("farms.fields.sizeAcres")} *</FieldLabel>
+                  <Input id="farm-size" inputMode="decimal" aria-invalid={Boolean(errors.size_acres)} {...form.register("size_acres")} />
+                  {errors.size_acres ? (
+                    <FormFieldError error={errors.size_acres} />
                   ) : mappedHa > 0 ? (
                     <FieldDescription>
-                      {t("farms.mappedArea", { ha: format.number(mappedHa, { maximumFractionDigits: 2 }) })}{" "}
+                      {t("farms.mappedAcres", { acres: format.number(mappedAcres, { maximumFractionDigits: 2 }) })}{" "}
                       <button
                         type="button"
                         className="font-medium text-brand-accent hover:underline"
-                        onClick={() => form.setValue("size_ha", mappedHa.toFixed(2), { shouldDirty: true, shouldValidate: true })}
+                        onClick={() => form.setValue("size_acres", mappedAcres.toFixed(2), { shouldDirty: true, shouldValidate: true })}
                       >
                         {t("farms.useMappedArea")}
                       </button>
@@ -287,24 +323,42 @@ export function FarmFormSheet({
               <FieldSeparator />
               <div className="space-y-1">
                 <p className="text-sm font-medium">{t("farms.mapSection")}</p>
-                <p className="text-xs text-muted-foreground">{t("farms.mapSectionHint")}</p>
+                <p className="text-xs text-muted-foreground">{t("farms.locationFlowHint")}</p>
               </div>
-              {open ? (
-                <BoundaryEditor
-                  key={editorKey}
-                  value={{ boundary, lat, lng }}
-                  focus={null}
-                  farmerId={farmerId || null}
-                  onChange={(next) => {
-                    form.setValue("boundary", next.boundary, { shouldDirty: true });
-                    form.setValue("lat", next.lat, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
-                    form.setValue("lng", next.lng, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
-                  }}
-                />
-              ) : null}
-              <div className="grid gap-4 sm:grid-cols-2">
-                {numberField("lat", t("farms.fields.lat"))}
-                {numberField("lng", t("farms.fields.lng"))}
+              <LocationFields
+                value={location}
+                required={{ region: false, district: false }}
+                onChange={(next) => {
+                  (Object.keys(next) as (keyof LocationValue)[]).forEach((k) => form.setValue(k, next[k], { shouldDirty: true }));
+                  // After the ward, go straight on to mapping the farm.
+                  if (next.ward_id && next.ward_id !== location.ward_id && !boundary && lat === null) setMappingOpen(true);
+                }}
+              />
+              <div className="grid gap-3 lg:grid-cols-[1fr_16rem]">
+                <div className="h-64">{open ? <LocatorMap boundary={boundary} lat={lat} lng={lng} focus={focus} /> : null}</div>
+                <div className="flex flex-col gap-3 text-sm">
+                  <Button type="button" onClick={() => setMappingOpen(true)}>
+                    <MapIcon aria-hidden />
+                    {boundary || lat !== null ? t("farms.editMapping") : t("farms.mapFarm")}
+                  </Button>
+                  <dl className="space-y-1.5 text-xs">
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-muted-foreground">{t("farms.centrePoint")}</dt>
+                      <dd className="text-right tabular-nums">{lat !== null && lng !== null ? `${lat}, ${lng}` : t("farms.notYet")}</dd>
+                    </div>
+                    {accuracy !== null ? (
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-muted-foreground">{t("farms.gpsAccuracy")}</dt>
+                        <dd className="tabular-nums">{t("farms.metres", { m: accuracy })}</dd>
+                      </div>
+                    ) : null}
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-muted-foreground">{t("farms.boundary")}</dt>
+                      <dd>{boundary ? <AreaValue m2={mappedHa * 10000} /> : t("farms.notYet")}</dd>
+                    </div>
+                  </dl>
+                  {errors.lat ? <FormFieldError error={errors.lat} /> : null}
+                </div>
               </div>
             </FieldGroup>
           </ScrollArea>
@@ -318,6 +372,31 @@ export function FarmFormSheet({
             </Button>
           </SheetFooter>
         </form>
+        <MappingDialog
+          open={mappingOpen}
+          onOpenChange={setMappingOpen}
+          value={{ boundary, lat, lng, accuracy }}
+          focus={focus ? [focus.lng, focus.lat] : null}
+          focusZoom={focus?.zoom ?? 12}
+          farmerId={farmerId || null}
+          onDone={(next) => {
+            form.setValue("boundary", next.boundary, { shouldDirty: true });
+            form.setValue("lat", next.lat, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
+            form.setValue("lng", next.lng, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
+            form.setValue("gps_accuracy_m", next.accuracy ?? null, { shouldDirty: true });
+          }}
+        />
+        <FarmerFormDialog
+          open={newFarmerOpen}
+          onOpenChange={setNewFarmerOpen}
+          farmer={null}
+          onSaved={async (id) => {
+            const { data } = await createClient().from("farmers_list").select("id, farmer_code, full_name, village_name").eq("id", id).maybeSingle();
+            if (!data) return;
+            setPicked({ id, farmer_code: data.farmer_code ?? "", full_name: data.full_name ?? "", village_name: data.village_name });
+            form.setValue("farmer_id", id, { shouldDirty: true, shouldValidate: true });
+          }}
+        />
       </SheetContent>
     </Sheet>
   );

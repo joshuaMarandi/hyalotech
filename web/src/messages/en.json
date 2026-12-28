@@ -405,7 +405,8 @@
     "url": "Enter a web address starting with http:// or https://",
     "columnsMin": "Add at least one column.",
     "columnsMax": "Use at most 12 columns.",
-    "tableRows": "Use a whole number from 0 to 200."
+    "tableRows": "Use a whole number from 0 to 200.",
+    "sizeAcres": "Use a size in acres greater than 0."
   },
   "table": {
     "search": "Search",
@@ -558,14 +559,15 @@
       "name": "Farm name",
       "farmer": "Farmer",
       "crop": "Main crop",
-      "sizeHa": "Size (ha)",
-      "mappedHa": "Mapped area (ha)",
+      "sizeHa": "Size",
+      "mappedHa": "Mapped area",
       "lat": "Latitude",
       "lng": "Longitude",
       "gps": "GPS location",
       "ownership": "Ownership",
       "ownershipNotes": "Ownership notes",
-      "mapping": "Mapping"
+      "mapping": "Mapping",
+      "sizeAcres": "Size (acres)"
     },
     "ownership": {
       "owned": "Owned",
@@ -580,7 +582,19 @@
       "none": "Not located",
       "noBoundary": "No boundary"
     },
-    "noOwnFarmer": "Your account is not linked to a farmer record yet, so a farm cannot be added. Ask your field officer or an admin to link it."
+    "noOwnFarmer": "Your account is not linked to a farmer record yet, so a farm cannot be added. Ask your field officer or an admin to link it.",
+    "newFarmer": "New farmer",
+    "farmerSearchHint": "Type a name, Farmer ID or phone to find the farmer, or add a new one.",
+    "mappedAcres": "Mapped area: {acres} acres",
+    "locationFlowHint": "Pick the region, district and ward; the map moves there. Then map the farm.",
+    "editMapping": "Change the mapping",
+    "mapFarm": "Map the farm",
+    "centrePoint": "Centre point",
+    "notYet": "Not yet",
+    "gpsAccuracy": "GPS accuracy",
+    "metres": "{m} m",
+    "boundary": "Boundary",
+    "mappedLabel": "Mapped:"
   },
   "farmMap": {
     "description": "Farms with a GPS location. Zoom in to see mapped boundaries.",
@@ -646,7 +660,34 @@
     "satellite": "Satellite",
     "street": "Map",
     "showSatellite": "Show satellite view",
-    "showStreet": "Show street map"
+    "showStreet": "Show street map",
+    "gps": {
+      "mode": "GPS",
+      "hint": "Step 1: stand in the middle of the farm, in the open, and capture the centre point.",
+      "capture": "Capture centre point",
+      "recapture": "Capture again",
+      "reading": "Reading GPS...",
+      "nextCorners": "Next: corners",
+      "point": "Centre: {lat}, {lng}",
+      "accuracy": "GPS accuracy: about {m} m",
+      "weak": "Weak GPS: about {m} m. Wait in the open for a better reading, or keep it.",
+      "byHand": "Placed by hand on the map",
+      "cornersHint": "Step 2: tap each corner of the farm on the map, in order. Or stand at each corner and tap Add corner here.",
+      "cornerHere": "Add corner here (GPS)",
+      "errors": {
+        "insecure": "Location only works on a secure (https) address. Open the app through its https link.",
+        "unavailable": "The location could not be read. Turn on location (GPS) on the device and try again in the open.",
+        "permission": "Location is blocked for this site. Allow location in the browser settings, then try again.",
+        "timeout": "The GPS took too long to answer. Move to an open place away from buildings and trees, then try again."
+      }
+    },
+    "mapping": {
+      "title": "Map the farm",
+      "steps": "Choose GPS, Boundary or Walk. Take the centre point first, then the corners.",
+      "area": "Area: {area}.",
+      "centre": "Centre: {lat}, {lng}",
+      "done": "Done"
+    }
   },
   "import": {
     "description": "Check every row first. Nothing is saved unless all rows are valid.",
@@ -4580,5 +4621,13 @@
     "failed": "The change could not be saved",
     "emptyTitle": "No buyers yet",
     "emptyDescription": "Buyers appear here when they create an account or an admin adds one."
+  },
+  "area": {
+    "acres": "{n} acres",
+    "m2": "{n} m²",
+    "m2Short": "m²",
+    "acresShort": "ac",
+    "showM2": "Show in square metres",
+    "showAcres": "Show in acres"
   }
 }

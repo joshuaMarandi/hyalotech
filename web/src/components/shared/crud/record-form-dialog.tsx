@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
@@ -21,6 +21,7 @@ import { useCropNames, useDistricts, useRegions } from "@/hooks/use-reference";
 import { createClient } from "@/lib/supabase/client";
 import { useFarmPlots } from "@/components/finance/expense-data";
 import { cn } from "@/lib/utils";
+import { useFormatArea } from "@/components/shared/area-value";
 
 const NONE = "__none__";
 
@@ -478,7 +479,7 @@ function FarmSelect({
   placeholder: string;
   fields: FieldSpec[];
 }) {
-  const format = useFormatter();
+  const formatArea = useFormatArea();
   const cropName = useCropNames();
   const farmerId = String(useWatch({ control: form.control, name: spec.farmerField }) ?? "") || farmerPicked?.id || "";
   const current = String(useWatch({ control: form.control, name: spec.name }) ?? "");
@@ -498,7 +499,7 @@ function FarmSelect({
   });
   const options = (farms.data ?? []).map((f) => ({
     value: f.id,
-    label: `${f.farm_code}${f.name ? ` ${f.name}` : ""} - ${cropName(f.crop)}, ${format.number(Number(f.size_ha), { maximumFractionDigits: 2 })} ha`,
+    label: `${f.farm_code}${f.name ? ` ${f.name}` : ""} - ${cropName(f.crop)}, ${formatArea(Number(f.size_ha) * 10000)}`,
   }));
   if (current && !options.some((o) => o.value === current)) options.push({ value: current, label: current.slice(0, 8) });
   return (
@@ -525,12 +526,12 @@ function FarmSelect({
 
 function PlotSelect({ id, spec, form, disabled }: { id: string; spec: Extract<FieldSpec, { type: "plot" }>; form: ReturnType<typeof useForm<FormValues>>; disabled: boolean }) {
   const t = useTranslations("common");
-  const format = useFormatter();
+  const formatArea = useFormatArea();
   const farmId = String(useWatch({ control: form.control, name: spec.farmField }) ?? "");
   const plots = useFarmPlots(farmId);
   const options = (plots.data ?? [])
     .filter((p) => !p.is_whole_farm)
-    .map((p) => ({ value: p.id, label: `${p.name}${p.area_ha ? `, ${format.number(Number(p.area_ha), { maximumFractionDigits: 2 })} ha` : ""}` }));
+    .map((p) => ({ value: p.id, label: `${p.name}${p.area_ha ? `, ${formatArea(Number(p.area_ha) * 10000)}` : ""}` }));
   return (
     <Controller
       control={form.control}

@@ -405,7 +405,8 @@
     "url": "Andika anwani ya tovuti inayoanza na http:// au https://",
     "columnsMin": "Ongeza angalau safu wima moja.",
     "columnsMax": "Tumia safu wima zisizozidi 12.",
-    "tableRows": "Tumia namba kamili kati ya 0 na 200."
+    "tableRows": "Tumia namba kamili kati ya 0 na 200.",
+    "sizeAcres": "Tumia ukubwa wa ekari zaidi ya 0."
   },
   "table": {
     "search": "Tafuta",
@@ -558,14 +559,15 @@
       "name": "Jina la shamba",
       "farmer": "Mkulima",
       "crop": "Zao kuu",
-      "sizeHa": "Ukubwa (ha)",
-      "mappedHa": "Eneo lililopimwa (ha)",
+      "sizeHa": "Ukubwa",
+      "mappedHa": "Eneo lililopimwa",
       "lat": "Latitudo",
       "lng": "Longitudo",
       "gps": "Mahali pa GPS",
       "ownership": "Umiliki",
       "ownershipNotes": "Maelezo ya umiliki",
-      "mapping": "Upimaji"
+      "mapping": "Upimaji",
+      "sizeAcres": "Ukubwa (ekari)"
     },
     "ownership": {
       "owned": "Anamiliki",
@@ -580,7 +582,19 @@
       "none": "Hapajulikani",
       "noBoundary": "Hakuna mipaka"
     },
-    "noOwnFarmer": "Akaunti yako bado haijaunganishwa na kumbukumbu ya mkulima, kwa hiyo shamba haliwezi kuongezwa. Mwombe afisa ugani au msimamizi aiunganishe."
+    "noOwnFarmer": "Akaunti yako bado haijaunganishwa na kumbukumbu ya mkulima, kwa hiyo shamba haliwezi kuongezwa. Mwombe afisa ugani au msimamizi aiunganishe.",
+    "newFarmer": "Mkulima mpya",
+    "farmerSearchHint": "Andika jina, namba ya mkulima au simu kumtafuta mkulima, au ongeza mpya.",
+    "mappedAcres": "Eneo lililopimwa: ekari {acres}",
+    "locationFlowHint": "Chagua mkoa, wilaya na kata; ramani itahamia huko. Kisha weka ramani ya shamba.",
+    "editMapping": "Badilisha ramani",
+    "mapFarm": "Weka ramani ya shamba",
+    "centrePoint": "Kituo cha kati",
+    "notYet": "Bado",
+    "gpsAccuracy": "Usahihi wa GPS",
+    "metres": "m {m}",
+    "boundary": "Mpaka",
+    "mappedLabel": "Imepimwa:"
   },
   "farmMap": {
     "description": "Mashamba yenye mahali pa GPS. Kuza ramani kuona mipaka iliyopimwa.",
@@ -646,7 +660,34 @@
     "satellite": "Setilaiti",
     "street": "Ramani",
     "showSatellite": "Onyesha picha za setilaiti",
-    "showStreet": "Onyesha ramani ya kawaida"
+    "showStreet": "Onyesha ramani ya kawaida",
+    "gps": {
+      "mode": "GPS",
+      "hint": "Hatua ya 1: simama katikati ya shamba, mahali pa wazi, kisha chukua kituo cha kati.",
+      "capture": "Chukua kituo cha kati",
+      "recapture": "Chukua tena",
+      "reading": "Inasoma GPS...",
+      "nextCorners": "Inayofuata: pembe",
+      "point": "Kituo: {lat}, {lng}",
+      "accuracy": "Usahihi wa GPS: takriban m {m}",
+      "weak": "GPS dhaifu: takriban m {m}. Subiri mahali pa wazi upate usomaji bora, au ubaki nao.",
+      "byHand": "Imewekwa kwa mkono kwenye ramani",
+      "cornersHint": "Hatua ya 2: gusa kila pembe ya shamba kwenye ramani, kwa mpangilio. Au simama kila pembe kisha gusa Ongeza pembe hapa.",
+      "cornerHere": "Ongeza pembe hapa (GPS)",
+      "errors": {
+        "insecure": "Mahali hufanya kazi kwenye anwani salama (https) tu. Fungua programu kupitia kiungo chake cha https.",
+        "unavailable": "Mahali hapakuweza kusomwa. Washa mahali (GPS) kwenye kifaa kisha jaribu tena mahali pa wazi.",
+        "permission": "Mahali pamezuiwa kwa tovuti hii. Ruhusu mahali kwenye mipangilio ya kivinjari, kisha jaribu tena.",
+        "timeout": "GPS imechukua muda mrefu kujibu. Nenda mahali pa wazi mbali na majengo na miti, kisha jaribu tena."
+      }
+    },
+    "mapping": {
+      "title": "Ramani ya shamba",
+      "steps": "Chagua GPS, Mpaka au Tembea. Chukua kituo cha kati kwanza, kisha pembe.",
+      "area": "Eneo: {area}.",
+      "centre": "Kituo: {lat}, {lng}",
+      "done": "Imekamilika"
+    }
   },
   "import": {
     "description": "Kila safu hukaguliwa kwanza. Hakuna kinachohifadhiwa hadi safu zote ziwe sahihi.",
@@ -4580,5 +4621,13 @@
     "failed": "Mabadiliko hayakuweza kuhifadhiwa",
     "emptyTitle": "Bado hakuna wanunuzi",
     "emptyDescription": "Wanunuzi wataonekana hapa wakifungua akaunti au msimamizi akiwaongeza."
+  },
+  "area": {
+    "acres": "ekari {n}",
+    "m2": "m² {n}",
+    "m2Short": "m²",
+    "acresShort": "ek",
+    "showM2": "Onyesha kwa mita za mraba",
+    "showAcres": "Onyesha kwa ekari"
   }
 }

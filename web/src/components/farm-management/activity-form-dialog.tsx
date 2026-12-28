@@ -32,6 +32,7 @@ import {
 } from "@/lib/validation";
 import { useFarmPlots } from "@/components/finance/expense-data";
 import { ActivityPhotos } from "./activity-photos";
+import { useFormatArea } from "@/components/shared/area-value";
 
 const NONE = "none";
 const MAX_NEW_PHOTOS = 5;
@@ -68,6 +69,7 @@ export function ActivityFormDialog({
 }) {
   const t = useTranslations();
   const format = useFormatter();
+  const formatArea = useFormatArea();
   const cropName = useCropNames();
   const queryClient = useQueryClient();
   const [pending, startTransition] = useTransition();
@@ -261,7 +263,7 @@ export function ActivityFormDialog({
                       <SelectContent>
                         {(farms.data ?? []).map((f) => (
                           <SelectItem key={f.id} value={f.id}>
-                            {`${f.farm_code}${f.name ? ` ${f.name}` : ""} - ${cropName(f.crop)}, ${format.number(Number(f.size_ha), { maximumFractionDigits: 2 })} ha`}
+                            {`${f.farm_code}${f.name ? ` ${f.name}` : ""} - ${cropName(f.crop)}, ${formatArea(Number(f.size_ha) * 10000)}`}
                           </SelectItem>
                         ))}
                         {editing && activity?.farm_id && !farms.data?.some((f) => f.id === activity.farm_id) ? (

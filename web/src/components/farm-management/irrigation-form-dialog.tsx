@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -18,6 +18,7 @@ import { FarmerPicker, type FarmerOption } from "@/components/forms/farmer-picke
 import { useCropNames } from "@/hooks/use-reference";
 import type { IrrigationListRow } from "@/lib/datasets";
 import { createClient } from "@/lib/supabase/client";
+import { useFormatArea } from "@/components/shared/area-value";
 import {
   IRRIGATION_METHODS,
   IRRIGATION_STATUSES,
@@ -57,7 +58,7 @@ export function IrrigationFormDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations();
-  const format = useFormatter();
+  const formatArea = useFormatArea();
   const cropName = useCropNames();
   const queryClient = useQueryClient();
   const [pending, startTransition] = useTransition();
@@ -189,7 +190,7 @@ export function IrrigationFormDialog({
                       <SelectContent>
                         {(farms.data ?? []).map((f) => (
                           <SelectItem key={f.id} value={f.id}>
-                            {`${f.farm_code}${f.name ? ` ${f.name}` : ""} - ${cropName(f.crop)}, ${format.number(Number(f.size_ha), { maximumFractionDigits: 2 })} ha`}
+                            {`${f.farm_code}${f.name ? ` ${f.name}` : ""} - ${cropName(f.crop)}, ${formatArea(Number(f.size_ha) * 10000)}`}
                           </SelectItem>
                         ))}
                         {editing && schedule?.farm_id && !farms.data?.some((f) => f.id === schedule.farm_id) ? (

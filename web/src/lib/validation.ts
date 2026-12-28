@@ -141,13 +141,19 @@ export const farmSchema = z
     farmer_id: z.string().uuid(msg("required")),
     name: z.string().trim().max(120, msg("maxLength", { max: 120 })),
     crop: z.string().min(1, msg("required")),
-    size_ha: z
+    // Entered in acres; stored in hectares (and square metres) by the form.
+    size_acres: z
       .string()
       .trim()
       .min(1, msg("required"))
-      .refine((v) => Number.isFinite(Number(v)) && Number(v) > 0 && Number(v) < 100000, msg("sizeHa")),
+      .refine((v) => Number.isFinite(Number(v)) && Number(v) > 0 && Number(v) < 240000, msg("sizeAcres")),
+    region_id: z.number().int().positive().nullable(),
+    district_id: z.number().int().positive().nullable(),
+    ward_id: z.number().int().positive().nullable(),
+    village_id: z.number().int().positive().nullable(),
     lat: latSchema.nullable(),
     lng: lngSchema.nullable(),
+    gps_accuracy_m: z.number().nonnegative().nullable(),
     boundary: z
       .object({ type: z.literal("Polygon"), coordinates: z.array(z.array(z.array(z.number()))) })
       .nullable(),

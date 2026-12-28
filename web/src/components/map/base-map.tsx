@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Map as MapIcon, Satellite } from "lucide-react";
 import * as maplibregl from "maplibre-gl";
@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils";
 maplibregl.setWorkerUrl(`/vendor/maplibre-gl-worker.mjs?v=${maplibregl.getVersion()}`);
 
 /**
- * Base layers: the OpenStreetMap street map and Esri World Imagery (satellite
- * photos) with place names on top. Both are in one style and only one is
+ * Base layers: Esri World Imagery (satellite photos, the default) with place
+ * names on top, and the OpenStreetMap street map. Both are in one style and only one is
  * visible, so switching never removes the farm shapes drawn above them.
  * Attribution is required by both tile policies.
  */
@@ -48,9 +48,9 @@ export const OSM_STYLE: StyleSpecification = {
     },
   },
   layers: [
-    { id: "osm", type: "raster", source: "osm" },
-    { id: "satellite", type: "raster", source: "satellite", layout: { visibility: "none" } },
-    { id: "satellite-labels", type: "raster", source: "satellite-labels", layout: { visibility: "none" } },
+    { id: "osm", type: "raster", source: "osm", layout: { visibility: "none" } },
+    { id: "satellite", type: "raster", source: "satellite" },
+    { id: "satellite-labels", type: "raster", source: "satellite-labels" },
   ],
 };
 
@@ -59,9 +59,9 @@ const BASE_LAYER_KEY = "hyalo.map.base";
 
 function readBaseLayer(): BaseLayer {
   try {
-    return localStorage.getItem(BASE_LAYER_KEY) === "satellite" ? "satellite" : "street";
+    return localStorage.getItem(BASE_LAYER_KEY) === "street" ? "street" : "satellite";
   } catch {
-    return "street";
+    return "satellite";
   }
 }
 
@@ -78,22 +78,28 @@ export const MAP_COLORS = {
   white: "#FFFFFF",
 };
 
-/** MapLibre map that calls onReady once the style has loaded. */
+/**
+ * The one map used across the app: satellite view by default, a switch to
+ * the street map, zoom buttons and a scale. Calls onReady once the style has
+ * loaded. Extra controls (layer switches, legends) go in children.
+ */
 export function BaseMap({
   onReady,
   className,
   initialBounds = TZ_BOUNDS,
   ariaLabel,
+  children,
 }: {
   onReady: (map: MapLibreMap) => void | (() => void);
   className?: string;
   initialBounds?: [[number, number], [number, number]];
   ariaLabel: string;
+  children?: ReactNode;
 }) {
   const t = useTranslations("map");
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const [base, setBase] = useState<BaseLayer>("street");
+  const [base, setBase] = useState<BaseLayer>("satellite");
   const readyRef = useRef(onReady);
   useEffect(() => {
     readyRef.current = onReady;
@@ -154,6 +160,7 @@ export function BaseMap({
         {next === "satellite" ? <Satellite className="size-4" aria-hidden /> : <MapIcon className="size-4" aria-hidden />}
         {next === "satellite" ? t("satellite") : t("street")}
       </button>
+      {children}
     </div>
   );
 }

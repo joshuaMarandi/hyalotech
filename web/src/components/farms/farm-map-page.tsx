@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { List, TriangleAlert } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +24,7 @@ import { useCropNames, useCrops, useOfficerOptions, useRegions } from "@/hooks/u
 import { farmsDataset } from "@/lib/datasets";
 import { isPolygon } from "@/lib/geo";
 import { createClient } from "@/lib/supabase/client";
+import { useFormatArea } from "@/components/shared/area-value";
 
 const FarmMapView = dynamic(() => import("@/components/map/farm-map-view").then((m) => m.FarmMapView), {
   ssr: false,
@@ -35,7 +36,7 @@ const MAP_LIMIT = 10000;
 
 export function FarmMapPage() {
   const t = useTranslations();
-  const format = useFormatter();
+  const formatArea = useFormatArea();
   const cropName = useCropNames();
   const canSeeOfficers = useCan("field_officers", "view");
   const { state, setFilter, reset } = useListState(farmsDataset as never);
@@ -73,12 +74,12 @@ export function FarmMapPage() {
         farm_code: r.farm_code ?? "",
         farmer_name: r.farmer_name ?? "",
         crop_label: cropName(r.crop),
-        size_label: `${format.number(Number(r.size_ha ?? 0), { maximumFractionDigits: 2 })} ha`,
+        size_label: formatArea(Number(r.size_ha ?? 0) * 10000),
         lat: Number(r.lat),
         lng: Number(r.lng),
         boundary: isPolygon(r.boundary) ? r.boundary : null,
       })),
-    [query.data, cropName, format],
+    [query.data, cropName, formatArea],
   );
 
   const canSeeSamples = useCan("soil_samples", "view");

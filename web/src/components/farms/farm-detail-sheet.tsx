@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { MapPinOff, Pencil, Tractor } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -18,6 +18,7 @@ import { isPolygon } from "@/lib/geo";
 import { createClient } from "@/lib/supabase/client";
 import type { FarmListRow } from "@/lib/datasets";
 import { FarmPhotos } from "./farm-photos";
+import { AreaValue } from "@/components/shared/area-value";
 
 const FarmPreviewMap = dynamic(() => import("@/components/map/farm-preview-map").then((m) => m.FarmPreviewMap), {
   ssr: false,
@@ -57,12 +58,10 @@ export function FarmDetailSheet({
   onOpenFarmer?: (farmerId: string) => void;
 }) {
   const t = useTranslations();
-  const format = useFormatter();
   const cropName = useCropNames();
   const canEdit = useCan("farms", "edit");
   const farm = useFarm(farmId);
   const f = farm.data;
-  const ha = (v: number | null) => (v === null ? null : format.number(Number(v), { maximumFractionDigits: 2 }));
   const boundary = f && isPolygon(f.boundary) ? f.boundary : null;
 
   return (
@@ -122,8 +121,8 @@ export function FarmDetailSheet({
                     )}
                   </Detail>
                   <Detail label={t("farms.fields.crop")}>{cropName(f.crop)}</Detail>
-                  <Detail label={t("farms.fields.sizeHa")}>{ha(f.size_ha)}</Detail>
-                  <Detail label={t("farms.fields.mappedHa")}>{ha(f.boundary_area_ha)}</Detail>
+                  <Detail label={t("farms.fields.sizeHa")}>{f.size_ha === null ? null : <AreaValue m2={Number(f.size_ha) * 10000} />}</Detail>
+                  <Detail label={t("farms.fields.mappedHa")}>{f.boundary_area_ha === null ? null : <AreaValue m2={Number(f.boundary_area_ha) * 10000} />}</Detail>
                   <Detail label={t("farms.fields.gps")}>
                     {f.lat !== null && f.lng !== null ? `${f.lat}, ${f.lng}${f.gps_accuracy_m ? ` (${t("farms.accuracy", { m: f.gps_accuracy_m })})` : ""}` : null}
                   </Detail>

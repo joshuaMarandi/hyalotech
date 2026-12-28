@@ -83,3 +83,10 @@ export function circleRing(center: [number, number], radiusM: number, steps = 48
   }
   return ring;
 }
+
+/** Area units. Farm and plot areas are shown in acres, with square metres on request. */
+export const M2_PER_ACRE = 4046.8564224;
+export const M2_PER_HA = 10000;
+export const haToAcres = (ha: number) => (ha * M2_PER_HA) / M2_PER_ACRE;
+export const acresToHa = (acres: number) => (acres * M2_PER_ACRE) / M2_PER_HA;
+export const polygonAreaM2 = (poly: GeoJsonPolygon | null | undefined) => polygonAreaHa(poly) * M2_PER_HA;

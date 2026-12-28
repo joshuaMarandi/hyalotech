@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Paperclip, X } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch, type Control, type FieldError } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -24,6 +24,7 @@ import { EXPENSE_UNITS, expenseSchema, toNumber, type ExpenseInput } from "@/lib
 import { useExpenseItems, useExpenseStructure, useFarmPlots, useLocalName } from "./expense-data";
 import { ExpenseReceipts, MAX_RECEIPT_BYTES, RECEIPT_BUCKET, RECEIPT_TYPES } from "./expense-receipts";
 import { today, useCropOptions } from "./shared";
+import { useFormatArea } from "@/components/shared/area-value";
 
 const NONE = "none";
 const MAX_NEW_FILES = 5;
@@ -131,7 +132,7 @@ export function ExpenseFormDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations();
-  const format = useFormatter();
+  const formatArea = useFormatArea();
   const cropName = useCropNames();
   const crops = useCropOptions();
   const localName = useLocalName();
@@ -234,12 +235,12 @@ export function ExpenseFormDialog({
   }
   const farmOptions = (farms.data ?? []).map((f) => ({
     value: f.id,
-    label: `${f.farm_code}${f.name ? ` ${f.name}` : ""} - ${cropName(f.crop)}, ${format.number(Number(f.size_ha), { maximumFractionDigits: 2 })} ha`,
+    label: `${f.farm_code}${f.name ? ` ${f.name}` : ""} - ${cropName(f.crop)}, ${formatArea(Number(f.size_ha) * 10000)}`,
   }));
   if (expense?.farm_id && !farmOptions.some((f) => f.value === expense.farm_id)) farmOptions.push({ value: expense.farm_id, label: expense.farm_code ?? "" });
   const plotOptions = (plots.data ?? []).filter((p) => !p.is_whole_farm).map((p) => ({
     value: p.id,
-    label: `${p.name}${p.area_ha ? `, ${format.number(Number(p.area_ha), { maximumFractionDigits: 2 })} ha` : ""}`,
+    label: `${p.name}${p.area_ha ? `, ${formatArea(Number(p.area_ha) * 10000)}` : ""}`,
   }));
   const units = EXPENSE_UNITS.map((u) => ({ value: u, label: t(`finance.qtyUnits.${u}`) }));
 

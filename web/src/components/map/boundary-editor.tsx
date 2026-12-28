@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import { type GeoJSONSource, type Map as MapLibreMap } from "maplibre-gl";
-import { Crosshair, Footprints, LocateFixed, MapPin, Pause, PenLine, Play, Radio, Square, Trash2, TriangleAlert, Undo2 } from "lucide-react";
+import { ArrowRight, Crosshair, Footprints, LocateFixed, MapPin, Pause, PenLine, Play, Radio, Satellite, Square, Trash2, TriangleAlert, Undo2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -13,39 +13,57 @@ import { centroid, circleRing, distanceM, fromPolygon, polygonAreaHa, round6, to
 import type { GeoJsonPolygon } from "@/lib/types";
 import { BaseMap, MAP_COLORS } from "./base-map";
 import { useBoundaryWalk, WALK_MAX_ACCURACY_M } from "./use-boundary-walk";
+import { GPS_GOOD_ACCURACY_M, useGpsFix, type GpsFix } from "./use-gps-fix";
+import { Spinner } from "@/components/ui/spinner";
 
-type Mode = "boundary" | "point" | "walk";
+type Mode = "gps" | "boundary" | "walk";
 
-export type BoundaryValue = { boundary: GeoJsonPolygon | null; lat: number | null; lng: number | null };
+export type BoundaryValue = {
+  boundary: GeoJsonPolygon | null;
+  lat: number | null;
+  lng: number | null;
+  /** GPS accuracy of the centre point in metres; null when it was placed by hand. */
+  accuracy?: number | null;
+};
 
 const EMPTY_FC = { type: "FeatureCollection" as const, features: [] };
 /** Above this many points (a walked boundary), corners are small dots that cannot be dragged. */
 const MAX_DRAGGABLE = 30;
 
 /**
- * Draw a farm boundary by clicking its corners (drag a corner to move it),
- * or by walking around it with a phone, and place the GPS point. Area is
- * shown as you draw.
+ * Maps a farm or plot in three ways: GPS (the centre point from the device),
+ * Boundary (tap the corners on the map, or stand at each corner and use the
+ * GPS) and Walk (walk the edge and the GPS track becomes the boundary). The
+ * centre point is taken first, then the corners. Area is shown as you draw.
  */
 export function BoundaryEditor({
   value,
   onChange,
   focus,
+  focusZoom = 12,
   farmerId,
+  onFix,
+  heightClass = "h-80",
 }: {
   value: BoundaryValue;
   onChange: (next: BoundaryValue) => void;
   /** Where to centre the map when there is no boundary or point yet. */
   focus?: [number, number] | null;
+  focusZoom?: number;
   /** Farmer of the farm, shown to the office when a walk is shared live. */
   farmerId?: string | null;
+  /** Every GPS reading taken for the centre point (altitude included). */
+  onFix?: (fix: GpsFix) => void;
+  heightClass?: string;
 }) {
   const t = useTranslations("map");
   const format = useFormatter();
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const pointMarkerRef = useRef<maplibregl.Marker | null>(null);
-  const [mode, setMode] = useState<Mode>("boundary");
+  const [mode, setMode] = useState<Mode>(() => (value.lat === null && !value.boundary ? "gps" : "boundary"));
+  const gps = useGpsFix();
+  const corner = useGpsFix();
   const [points, setPoints] = useState<[number, number][]>(() => fromPolygon(value.boundary));
   const modeRef = useRef(mode);
   const valueRef = useRef(value);
@@ -127,7 +145,7 @@ export function BoundaryEditor({
       pointMarkerRef.current = new maplibregl.Marker({ color: MAP_COLORS.primary, draggable: true }).setLngLat([lng, lat]).addTo(map);
       pointMarkerRef.current.on("dragend", () => {
         const ll = pointMarkerRef.current!.getLngLat();
-        onChange({ ...valueRef.current, lat: round6(ll.lat), lng: round6(ll.lng) });
+        onChange({ ...valueRef.current, lat: round6(ll.lat), lng: round6(ll.lng), accuracy: null });
       });
     } else {
       pointMarkerRef.current.setLngLat([lng, lat]);
@@ -204,7 +222,7 @@ export function BoundaryEditor({
       const p: [number, number] = [round6(e.lngLat.lng), round6(e.lngLat.lat)];
       if (modeRef.current === "walk") return;
       if (modeRef.current === "boundary") commit([...pointsRef.current, p]);
-      else onChange({ ...valueRef.current, lat: p[1], lng: p[0] });
+      else onChange({ ...valueRef.current, lat: p[1], lng: p[0], accuracy: null });
     });
 
     // Frame existing data, else the focus point.
@@ -217,7 +235,7 @@ export function BoundaryEditor({
     } else if (lat !== null && lng !== null) {
       map.jumpTo({ center: [lng, lat], zoom: 16 });
     } else if (focus) {
-      map.jumpTo({ center: focus, zoom: 12 });
+      map.jumpTo({ center: focus, zoom: focusZoom });
     }
     redraw();
     drawPoint();
@@ -228,31 +246,37 @@ export function BoundaryEditor({
   const weak = pos?.accuracy != null && pos.accuracy > WALK_MAX_ACCURACY_M;
   const toStart = pos && points.length >= 3 && walk.state !== "idle" ? Math.round(distanceM([pos.lng, pos.lat], points[0])) : null;
 
-  const useMyLocation = () => {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = round6(pos.coords.latitude);
-        const lng = round6(pos.coords.longitude);
-        onChange({ ...valueRef.current, lat, lng });
-        mapRef.current?.flyTo({ center: [lng, lat], zoom: 16 });
-      },
-      () => undefined,
-      { enableHighAccuracy: true, timeout: 15000 },
-    );
+  const captureCentre = async () => {
+    const fix = await gps.capture();
+    if (!fix) return;
+    onChange({ ...valueRef.current, lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy });
+    onFix?.(fix);
+    mapRef.current?.flyTo({ center: [fix.lng, fix.lat], zoom: 17 });
   };
+  const captureCorner = async () => {
+    const fix = await corner.capture();
+    if (!fix) return;
+    commit([...pointsRef.current, [fix.lng, fix.lat]]);
+    mapRef.current?.easeTo({ center: [fix.lng, fix.lat], zoom: Math.max(mapRef.current.getZoom(), 17) });
+  };
+  const accuracyLine = (fix: GpsFix | null) =>
+    fix?.accuracy != null ? (
+      <span className={fix.accuracy > GPS_GOOD_ACCURACY_M ? "font-medium text-warning" : undefined}>
+        {fix.accuracy > GPS_GOOD_ACCURACY_M ? t("gps.weak", { m: fix.accuracy }) : t("gps.accuracy", { m: fix.accuracy })}
+      </span>
+    ) : null;
 
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <ToggleGroup type="single" variant="outline" size="sm" value={mode} onValueChange={(v) => v && setMode(v as Mode)} disabled={walk.state !== "idle"}>
+          <ToggleGroupItem value="gps" aria-label={t("gps.mode")}>
+            <Satellite aria-hidden />
+            {t("gps.mode")}
+          </ToggleGroupItem>
           <ToggleGroupItem value="boundary" aria-label={t("drawBoundary")}>
             <PenLine aria-hidden />
             {t("drawBoundary")}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="point" aria-label={t("placePoint")}>
-            <MapPin aria-hidden />
-            {t("placePoint")}
           </ToggleGroupItem>
           <ToggleGroupItem value="walk" aria-label={t("walk.mode")}>
             <Footprints aria-hidden />
@@ -274,17 +298,53 @@ export function BoundaryEditor({
           disabled={points.length < 3}
           onClick={() => {
             const c = centroid(points);
-            if (c) onChange({ ...valueRef.current, boundary: toPolygon(points), lng: c[0], lat: c[1] });
+            if (c) onChange({ ...valueRef.current, boundary: toPolygon(points), lng: c[0], lat: c[1], accuracy: null });
           }}
         >
           <Crosshair aria-hidden />
           {t("pointFromBoundary")}
         </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={useMyLocation}>
-          <MapPin aria-hidden />
-          {t("myLocation")}
-        </Button>
       </div>
+      {mode === "gps" ? (
+        <div className="space-y-2 rounded-lg border p-3">
+          <p className="text-xs text-muted-foreground">{t("gps.hint")}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" size="sm" onClick={() => void captureCentre()} disabled={gps.fixing}>
+              {gps.fixing ? <Spinner /> : <LocateFixed aria-hidden />}
+              {gps.fixing ? t("gps.reading") : value.lat !== null ? t("gps.recapture") : t("gps.capture")}
+            </Button>
+            {value.lat !== null ? (
+              <Button type="button" variant="outline" size="sm" onClick={() => setMode("boundary")}>
+                {t("gps.nextCorners")}
+                <ArrowRight aria-hidden />
+              </Button>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-live="polite">
+            {value.lat !== null && value.lng !== null ? (
+              <span className="tabular-nums">{t("gps.point", { lat: value.lat, lng: value.lng })}</span>
+            ) : null}
+            {value.lat !== null && value.accuracy != null ? accuracyLine({ lat: value.lat, lng: value.lng ?? 0, accuracy: value.accuracy, altitude: null, altitudeAccuracy: null }) : null}
+            {value.lat !== null && value.accuracy == null ? <span>{t("gps.byHand")}</span> : null}
+          </div>
+          {gps.error ? <p className="rounded-md bg-danger-bg p-2 text-xs text-danger">{t(`gps.errors.${gps.error}`)}</p> : null}
+        </div>
+      ) : null}
+      {mode === "boundary" ? (
+        <div className="space-y-2 rounded-lg border p-3">
+          <p className="text-xs text-muted-foreground">{t("gps.cornersHint")}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => void captureCorner()} disabled={corner.fixing}>
+              {corner.fixing ? <Spinner /> : <MapPin aria-hidden />}
+              {corner.fixing ? t("gps.reading") : t("gps.cornerHere")}
+            </Button>
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-live="polite">
+            {accuracyLine(corner.last)}
+          </div>
+          {corner.error ? <p className="rounded-md bg-danger-bg p-2 text-xs text-danger">{t(`gps.errors.${corner.error}`)}</p> : null}
+        </div>
+      ) : null}
       {mode === "walk" ? (
         <div className="space-y-2 rounded-lg border p-3">
           {!coarse ? (
@@ -344,7 +404,7 @@ export function BoundaryEditor({
           {walk.error ? <p className="text-xs text-destructive">{t(`walk.errors.${walk.error}`)}</p> : null}
         </div>
       ) : null}
-      <div className="h-80">
+      <div className={heightClass}>
         <BaseMap onReady={onReady} ariaLabel={t("editorLabel")} />
       </div>
       <p className="text-xs text-muted-foreground" aria-live="polite">

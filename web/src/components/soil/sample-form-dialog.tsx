@@ -19,6 +19,7 @@ import { useCropNames } from "@/hooks/use-reference";
 import { createClient } from "@/lib/supabase/client";
 import { sampleSchema, type SampleInput } from "@/lib/validation";
 import { useFarmPlots } from "./soil-data";
+import { useFormatArea } from "@/components/shared/area-value";
 
 type Point = { lat: string; lng: string; label: string; accuracy: number | null };
 const emptyPoint = (): Point => ({ lat: "", lng: "", label: "", accuracy: null });
@@ -38,6 +39,7 @@ export function SampleFormDialog({
   onCreated?: (id: string) => void;
 }) {
   const t = useTranslations();
+  const formatArea = useFormatArea();
   const cropName = useCropNames();
   const queryClient = useQueryClient();
   const [pending, startTransition] = useTransition();
@@ -180,7 +182,7 @@ export function SampleFormDialog({
                     <SelectContent>
                       {(farms.data ?? []).map((f) => (
                         <SelectItem key={f.id} value={f.id}>
-                          {f.farm_code} - {f.name || cropName(f.crop)} ({f.size_ha} ha)
+                          {f.farm_code} - {f.name || cropName(f.crop)} ({formatArea(Number(f.size_ha) * 10000)})
                         </SelectItem>
                       ))}
                     </SelectContent>

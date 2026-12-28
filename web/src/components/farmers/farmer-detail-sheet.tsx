@@ -19,6 +19,7 @@ import { VerifyFarmer } from "./verify-farmer-button";
 import { useCropNames } from "@/hooks/use-reference";
 import { createClient } from "@/lib/supabase/client";
 import type { FarmerListRow, FarmListRow } from "@/lib/datasets";
+import { AreaValue } from "@/components/shared/area-value";
 
 export function useFarmer(id: string | null) {
   return useQuery({
@@ -179,7 +180,9 @@ export function FarmerDetailSheet({
                               <div className="text-xs text-muted-foreground">{p.name}</div>
                             </TableCell>
                             <TableCell>{cropName(p.crop)}</TableCell>
-                            <TableCell className="text-right tabular-nums">{format.number(Number(p.size_ha ?? 0), { maximumFractionDigits: 2 })}</TableCell>
+                            <TableCell className="text-right">
+                              <AreaValue m2={Number(p.size_ha ?? 0) * 10000} />
+                            </TableCell>
                           </TableRow>
                         ))}
                       </TableBody>

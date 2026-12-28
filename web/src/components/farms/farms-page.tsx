@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Map as MapIcon, Plus, Tractor, Upload } from "lucide-react";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { createColumnHelper } from "@tanstack/react-table";
 import { toast } from "sonner";
@@ -25,6 +25,7 @@ import { useCropNames, useCrops, useDistricts, useOfficerOptions, useRegions } f
 import { createClient } from "@/lib/supabase/client";
 import { farmsDataset, type FarmListRow } from "@/lib/datasets";
 import { OWNERSHIP } from "./farm-form-sheet";
+import { AreaValue } from "@/components/shared/area-value";
 
 const col = createColumnHelper<typeof dataTableFeatures, FarmListRow>();
 
@@ -32,7 +33,6 @@ const col = createColumnHelper<typeof dataTableFeatures, FarmListRow>();
 export function FarmsPage({ creating = false }: { creating?: boolean } = {}) {
   const router = useRouter();
   const t = useTranslations();
-  const format = useFormatter();
   const queryClient = useQueryClient();
   const canCreate = useCan("farms", "create");
   const canEdit = useCan("farms", "edit");
@@ -52,7 +52,6 @@ export function FarmsPage({ creating = false }: { creating?: boolean } = {}) {
   const officers = useOfficerOptions(canSeeOfficers);
   const cropName = useCropNames();
   const archived = state.filters.archived === "1";
-  const ha = (v: number | null) => (v === null ? "-" : format.number(Number(v), { maximumFractionDigits: 2 }));
 
   const doArchive = async () => {
     if (!archive?.row.id) return;
@@ -92,9 +91,11 @@ export function FarmsPage({ creating = false }: { creating?: boolean } = {}) {
       header: t("farms.fields.sizeHa"),
       cell: (c) => (
         <div className="tabular-nums">
-          <div>{ha(c.getValue())}</div>
+          <div>{c.getValue() === null ? "-" : <AreaValue m2={Number(c.getValue()) * 10000} />}</div>
           {c.row.original.boundary_area_ha !== null ? (
-            <div className="text-xs text-muted-foreground">{t("farms.mappedShort", { ha: ha(c.row.original.boundary_area_ha) })}</div>
+            <div className="text-xs text-muted-foreground">
+              {t("farms.mappedLabel")} <AreaValue m2={Number(c.row.original.boundary_area_ha) * 10000} toggle={false} />
+            </div>
           ) : null}
         </div>
       ),

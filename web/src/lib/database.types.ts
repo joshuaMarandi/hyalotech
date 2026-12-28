@@ -230,11 +230,11 @@ export type Database = {
           description: string | null;
           notify_matches: boolean;
           notify_replies: boolean;
-          self_registered: boolean;
           verified_at: string | null;
           verified_by: string | null;
           created_at: string;
           updated_at: string;
+          self_registered: boolean;
         };
         Insert: {
           profile_id: string;
@@ -251,11 +251,11 @@ export type Database = {
           description?: string | null;
           notify_matches?: boolean;
           notify_replies?: boolean;
-          self_registered?: boolean;
           verified_at?: string | null;
           verified_by?: string | null;
           created_at?: string;
           updated_at?: string;
+          self_registered?: boolean;
         };
         Update: {
           profile_id?: string;
@@ -272,11 +272,11 @@ export type Database = {
           description?: string | null;
           notify_matches?: boolean;
           notify_replies?: boolean;
-          self_registered?: boolean;
           verified_at?: string | null;
           verified_by?: string | null;
           created_at?: string;
           updated_at?: string;
+          self_registered?: boolean;
         };
         Relationships: [
           { foreignKeyName: "buyer_profiles_district_id_fkey"; columns: ["district_id"]; isOneToOne: false; referencedRelation: "districts"; referencedColumns: ["id"] },
@@ -1287,6 +1287,8 @@ export type Database = {
           name: string;
           created_at: string;
           updated_at: string;
+          centre_lat: number | null;
+          centre_lng: number | null;
         };
         Insert: {
           id?: number;
@@ -1294,6 +1296,8 @@ export type Database = {
           name: string;
           created_at?: string;
           updated_at?: string;
+          centre_lat?: number | null;
+          centre_lng?: number | null;
         };
         Update: {
           id?: number;
@@ -1301,6 +1305,8 @@ export type Database = {
           name?: string;
           created_at?: string;
           updated_at?: string;
+          centre_lat?: number | null;
+          centre_lng?: number | null;
         };
         Relationships: [
           { foreignKeyName: "districts_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
@@ -1714,6 +1720,7 @@ export type Database = {
           updated_at: string;
           created_by: string | null;
           deleted_at: string | null;
+          area_m2: number | null;
         };
         Insert: {
           id?: string;
@@ -1738,6 +1745,7 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          area_m2?: number | null;
         };
         Update: {
           id?: string;
@@ -1762,6 +1770,7 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          area_m2?: number | null;
         };
         Relationships: [
           { foreignKeyName: "farm_plots_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
@@ -3871,6 +3880,8 @@ export type Database = {
           name: string;
           created_at: string;
           updated_at: string;
+          centre_lat: number | null;
+          centre_lng: number | null;
         };
         Insert: {
           id?: number;
@@ -3878,6 +3889,8 @@ export type Database = {
           name: string;
           created_at?: string;
           updated_at?: string;
+          centre_lat?: number | null;
+          centre_lng?: number | null;
         };
         Update: {
           id?: number;
@@ -3885,6 +3898,8 @@ export type Database = {
           name?: string;
           created_at?: string;
           updated_at?: string;
+          centre_lat?: number | null;
+          centre_lng?: number | null;
         };
         Relationships: [];
       };
@@ -5001,6 +5016,8 @@ export type Database = {
           name: string;
           created_at: string;
           updated_at: string;
+          centre_lat: number | null;
+          centre_lng: number | null;
         };
         Insert: {
           id?: number;
@@ -5008,6 +5025,8 @@ export type Database = {
           name: string;
           created_at?: string;
           updated_at?: string;
+          centre_lat?: number | null;
+          centre_lng?: number | null;
         };
         Update: {
           id?: number;
@@ -5015,6 +5034,8 @@ export type Database = {
           name?: string;
           created_at?: string;
           updated_at?: string;
+          centre_lat?: number | null;
+          centre_lng?: number | null;
         };
         Relationships: [
           { foreignKeyName: "wards_district_id_fkey"; columns: ["district_id"]; isOneToOne: false; referencedRelation: "districts"; referencedColumns: ["id"] },
@@ -5022,29 +5043,6 @@ export type Database = {
       };
     };
     Views: {
-      buyer_profiles_list: {
-        Row: {
-          id: string | null;
-          business_name: string | null;
-          buyer_type: string | null;
-          contact_person: string | null;
-          phone: string | null;
-          email: string | null;
-          region_id: number | null;
-          region_name: string | null;
-          district_id: number | null;
-          district_name: string | null;
-          tin: string | null;
-          crops: string[] | null;
-          self_registered: boolean | null;
-          verified_at: string | null;
-          created_at: string | null;
-          role_key: string | null;
-          full_name: string | null;
-          is_active: boolean | null;
-        };
-        Relationships: [];
-      };
       agro_dealers_list: {
         Row: {
           id: string | null;
@@ -5085,6 +5083,29 @@ export type Database = {
           new_data: Json | null;
           created_at: string | null;
           actor_name: string | null;
+        };
+        Relationships: [];
+      };
+      buyer_profiles_list: {
+        Row: {
+          id: string | null;
+          business_name: string | null;
+          buyer_type: string | null;
+          contact_person: string | null;
+          phone: string | null;
+          email: string | null;
+          region_id: number | null;
+          region_name: string | null;
+          district_id: number | null;
+          district_name: string | null;
+          tin: string | null;
+          crops: string[] | null;
+          self_registered: boolean | null;
+          verified_at: string | null;
+          created_at: string | null;
+          role_key: string | null;
+          full_name: string | null;
+          is_active: boolean | null;
         };
         Relationships: [];
       };
@@ -6317,6 +6338,7 @@ export type Database = {
       archive_demo_plot: { Args: { p_plot: string | null }; Returns: undefined };
       assignable_roles: { Args: Record<PropertyKey, never>; Returns: Database["public"]["Tables"]["roles"]["Row"][] };
       audit_decision: { Args: { p_table: string | null; p_record_id: string | null; p_action: string | null; p_details?: Json | null }; Returns: undefined };
+      buyer_approvers: { Args: Record<PropertyKey, never>; Returns: string[] };
       buyer_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
       buyer_display_name: { Args: { p_buyer: string | null }; Returns: string };
       can_access_activity: { Args: { p_activity_id: string | null; p_action: string | null }; Returns: boolean };
@@ -6411,8 +6433,8 @@ export type Database = {
       scope_allows_sample: { Args: { p_scope: string | null; p_farmer_id: string | null; p_lab_id: number | null; p_status: string | null; p_collected_by: string | null }; Returns: boolean };
       scope_rank: { Args: { p_scope: string | null }; Returns: number };
       set_assignment_status: { Args: { p_assignment_id: string | null; p_status: string | null }; Returns: Database["public"]["Tables"]["survey_assignments"]["Row"] };
-      set_calendar_done: { Args: { p_entry_id: string | null; p_done: boolean | null; p_at?: string | null }; Returns: Database["public"]["Tables"]["application_calendar"]["Row"] };
       set_buyer_verified: { Args: { p_buyer: string | null; p_verified: boolean | null }; Returns: undefined };
+      set_calendar_done: { Args: { p_entry_id: string | null; p_done: boolean | null; p_at?: string | null }; Returns: Database["public"]["Tables"]["application_calendar"]["Row"] };
       set_farmer_verified: { Args: { p_farmer: string | null; p_verified: boolean | null }; Returns: undefined };
       set_produce_order_status: { Args: { p_order: string | null; p_status: string | null; p_note?: string | null }; Returns: undefined };
       set_response_attachments: { Args: { p_response: string | null; p_attachments: Json | null }; Returns: undefined };

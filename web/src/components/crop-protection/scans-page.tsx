@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ScanSearch } from "lucide-react";
+import { Camera, ScanSearch } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { createColumnHelper } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
@@ -13,9 +13,11 @@ import { ExportMenu } from "@/components/shared/data-table/export-menu";
 import { FilterSelect } from "@/components/shared/data-table/filter-select";
 import { RowActions } from "@/components/shared/data-table/row-actions";
 import { useList, useListState } from "@/components/shared/data-table/use-list";
+import { useCan } from "@/components/providers/session-provider";
 import { useCropNames, useCrops, useRegions } from "@/hooks/use-reference";
 import { SCAN_STATUSES, scansDataset, type ScanListRow } from "@/lib/datasets";
-import { ScanReviewSheet, scanTone } from "./scan-review-sheet";
+import { NewScanDialog } from "./new-scan-dialog";
+import { ScanSheet, scanTone } from "./scan-sheet";
 
 const col = createColumnHelper<typeof dataTableFeatures, ScanListRow>();
 
@@ -28,7 +30,9 @@ export function ScansPage({ initialFilters }: { initialFilters: Record<string, s
   const regions = useRegions();
   const { state, update, setFilter, reset } = useListState(scansDataset as never, { filters: initialFilters });
   const query = useList(scansDataset, state);
-  const [open, setOpen] = useState<ScanListRow | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const canCreate = useCan("pest_scans", "create");
   const name = (en: string | null, sw: string | null) => (locale === "sw" ? sw || en : en || sw);
 
   const columns: DataTableColumn<ScanListRow>[] = [
@@ -63,7 +67,7 @@ export function ScansPage({ initialFilters }: { initialFilters: Record<string, s
     col.display({
       id: "actions",
       header: () => <span className="sr-only">{t("common.actions")}</span>,
-      cell: (c) => <RowActions onView={() => setOpen(c.row.original)} />,
+      cell: (c) => <RowActions onView={() => setOpen(c.row.original.id)} />,
     }),
   ];
 
@@ -74,6 +78,14 @@ export function ScansPage({ initialFilters }: { initialFilters: Record<string, s
       <PageHeader
         title={t("nav.pestScans")}
         description={t("scans.description")}
+        actions={
+          canCreate ? (
+            <Button onClick={() => setAdding(true)}>
+              <Camera aria-hidden />
+              {t("scans.new.button")}
+            </Button>
+          ) : null
+        }
       />
       <DateRangeFilter />
       <DataTable
@@ -86,14 +98,14 @@ export function ScansPage({ initialFilters }: { initialFilters: Record<string, s
         sortable={["scan_code", "created_at", "farmer_name", "confidence", "status"]}
         searchPlaceholder={t("scans.searchPlaceholder")}
         getRowId={(r) => r.id ?? ""}
-        onRowClick={(r) => setOpen(r)}
+        onRowClick={(r) => setOpen(r.id)}
         filters={
           <>
             <FilterSelect
               label={t("scans.fields.status")}
               value={state.filters.status}
               onChange={(v) => setFilter("status", v)}
-              options={SCAN_STATUSES.map((s) => ({ value: s, label: t(`scans.statuses.${s}`) }))}
+              options={SCAN_STATUSES.filter((s) => s !== "needs_review").map((s) => ({ value: s, label: t(`scans.statuses.${s}`) }))}
             />
             <FilterSelect
               label={t("soil.fields.crop")}
@@ -116,7 +128,8 @@ export function ScansPage({ initialFilters }: { initialFilters: Record<string, s
         }
         empty={{ icon: ScanSearch, title: filtered ? t("table.noMatches") : t("scans.emptyTitle"), description: filtered ? t("table.noMatchesHint") : t("scans.emptyDescription") }}
       />
-      <ScanReviewSheet scan={open} onOpenChange={(o) => !o && setOpen(null)} />
+      <ScanSheet scanId={open} onOpenChange={(o) => !o && setOpen(null)} />
+      <NewScanDialog open={adding} onOpenChange={setAdding} onDone={(id) => setOpen(id)} />
     </>
   );
 }

@@ -2188,18 +2188,18 @@
   },
   "scans": {
     "title": "Skani ya wadudu",
-    "description": "Picha kutoka shambani, zinazotambuliwa na AI na kuthibitishwa na mtaalamu wa kilimo.",
+    "description": "Picha za mazao yenye ugonjwa, zinazotambuliwa na AI papo hapo, pamoja na ushauri na watu wa kupiga simu.",
     "count": "{count, plural, =0 {Hakuna skani} one {Skani #} other {Skani #}}",
     "searchPlaceholder": "Tafuta namba ya skani, mkulima au utambuzi",
     "photoAlt": "Picha ya zao lililoathirika",
     "noPhoto": "Skani hii bado haina picha.",
     "aiCandidates": "Mapendekezo ya AI",
-    "aiNotRun": "Utambuzi wa AI haukupatikana. Chagua utambuzi wewe mwenyewe.",
-    "noMatch": "AI haikupata kinacholingana kwenye maktaba.",
+    "aiNotRun": "AI bado haijatambua uchunguzi huu.",
+    "noMatch": "AI haikupata kinacholingana kwenye maktaba. Piga picha ya karibu zaidi ya majani yaliyoathirika, au mpigie afisa ugani wako.",
     "runAi": "Endesha utambuzi wa AI",
     "runAiAgain": "Endesha AI tena",
     "aiDone": "Utambuzi umesasishwa",
-    "aiUnavailable": "Utambuzi wa AI haupatikani. Skani inamsubiri mtaalamu wa kilimo.",
+    "aiUnavailable": "AI haikuweza kujibu. Jaribu tena.",
     "reviewTitle": "Utambuzi wako",
     "otherEntry": "Utambuzi",
     "otherEntryHint": "Chagua pendekezo hapo juu au kumbukumbu yoyote ya maktaba.",
@@ -2208,7 +2208,7 @@
     "correct": "Hifadhi marekebisho",
     "reviewed": "Skani imehakikiwa",
     "emptyTitle": "Bado hakuna skani",
-    "emptyDescription": "Skani zinazopigwa kwa programu ya Android zitaonekana hapa.",
+    "emptyDescription": "Piga picha kwa Uchunguzi mpya, au kwa programu ya Android.",
     "fields": {
       "scanId": "Namba ya skani",
       "diagnosis": "Utambuzi",
@@ -2222,11 +2222,63 @@
       "reviewNote": "Maelezo ya uhakiki"
     },
     "statuses": {
-      "pending": "Inasubiri AI",
+      "pending": "Haijatambuliwa",
       "diagnosed": "Imetambuliwa",
       "needs_review": "Inahitaji uhakiki",
       "confirmed": "Imethibitishwa",
       "corrected": "Imerekebishwa"
+    },
+    "notDiagnosed": "Bado haijatambuliwa",
+    "notDiagnosedText": "Endesha AI kupata jibu.",
+    "notFound": "Uchunguzi haukupatikana",
+    "answer": "AI imegundua nini",
+    "sure": "Uhakika {value}",
+    "lowConfidence": "AI haina uhakika sana. Linganisha na dalili hapa chini na mpigie afisa ugani wako kama haifanani.",
+    "otherPossibilities": "Uwezekano mwingine",
+    "noMatchTitle": "Hakuna kinacholingana",
+    "reviewedEarlier": "Ilithibitishwa awali na {name}.",
+    "aiErrors": {
+      "ai_disabled": "Uchunguzi wa AI bado haujawekwa kwenye seva. Mwombe msimamizi aweke ufunguo wa AI.",
+      "ai_rate_limited": "Uchunguzi mwingi sana ndani ya saa moja. Jaribu tena baadaye.",
+      "ai_refused": "AI haikuweza kusoma picha hii. Piga picha ya karibu na safi ya majani yaliyoathirika kisha jaribu tena.",
+      "ai_error": "AI haikujibu kwa wakati. Angalia mtandao kisha jaribu tena."
+    },
+    "chat": {
+      "title": "Uliza kuhusu jibu hili",
+      "hint": "AI inajibu kutokana na utambuzi huu na maktaba ya wadudu ya kampuni.",
+      "placeholder": "Andika swali lako",
+      "send": "Tuma",
+      "thinking": "AI inajibu",
+      "failed": "AI haikuweza kujibu sasa. Jaribu tena.",
+      "suggest": {
+        "q1": "Nizuie vipi isienee?",
+        "q2": "Ni salama kuvuna sasa?",
+        "q3": "Nizuie vipi msimu ujao?"
+      }
+    },
+    "help": {
+      "title": "Unahitaji msaada?",
+      "hint": "Mpigie afisa ugani wako au mtaalamu wa kilimo, au fungua ombi la msaada.",
+      "field_officer": "Afisa ugani wako",
+      "agronomist": "Mtaalamu wa kilimo",
+      "supportLine": "Simu ya msaada",
+      "none": "Bado hakuna namba za simu.",
+      "openSupport": "Fungua ombi la msaada"
+    },
+    "new": {
+      "button": "Uchunguzi mpya",
+      "title": "Uchunguzi mpya wa wadudu",
+      "description": "Piga picha safi ya majani au matunda yaliyoathirika. AI inajibu papo hapo.",
+      "photo": "Picha",
+      "photoHint": "JPEG, PNG au WebP, hadi MB 5. Sogea karibu na hakikisha iko wazi.",
+      "photoRequired": "Weka picha",
+      "badType": "Tumia picha ya JPEG, PNG au WebP",
+      "tooBig": "Picha ni kubwa kuliko MB 5",
+      "uploadFailed": "Picha haikuweza kupakiwa. Jaribu tena.",
+      "savedNoAi": "Uchunguzi umehifadhiwa, lakini AI haikujibu. Ufungue ujaribu tena.",
+      "submit": "Chunguza",
+      "uploading": "Inapakia picha",
+      "diagnosing": "AI inaangalia"
     }
   },
   "maintenance": {

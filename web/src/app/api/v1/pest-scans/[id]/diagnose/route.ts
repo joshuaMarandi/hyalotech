@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { apiError, requireApiPermission } from "@/lib/api/context";
-import { diagnosePhoto, LOW_CONFIDENCE } from "@/lib/ai";
+import { diagnosePhoto } from "@/lib/ai";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/database.types";
 
@@ -9,8 +9,9 @@ const MAX_BYTES = 5 * 1024 * 1024;
 
 /**
  * POST /api/v1/pest-scans/:id/diagnose
- * Runs the AI diagnosis for a scan the caller can see. Without a provider the
- * scan goes straight to an agronomist (needs_review). Reviewed scans are final.
+ * Runs the AI diagnosis for a scan the caller can see. The answer is final:
+ * no agronomist approval (D-060). When the AI cannot answer, the scan stays
+ * "pending" and the caller gets a clear reason so it can try again.
  */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireApiPermission(request, "pest_scans", "view");
@@ -55,8 +56,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
             candidates: result.value.candidates as unknown as Json,
             top_library_id: topId,
             confidence: top ? Math.round(top.confidence * 1000) / 1000 : null,
+            visible_signs: result.value.visible_signs || null,
             ai_status: "ok",
-            status: topId && top.confidence >= LOW_CONFIDENCE ? "diagnosed" : "needs_review",
+            status: "diagnosed",
           };
         })()
       : {
@@ -64,11 +66,23 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
           top_library_id: null,
           confidence: null,
           ai_status: result.reason === "error" || result.reason === "refused" ? "error" : "unavailable",
-          status: "needs_review",
+          status: "pending",
         };
 
   // AI fields are server-only; the caller's access was checked above.
   const saved = await admin.from("pest_scans").update(update).eq("id", scan.id).select("id, status, ai_status, confidence, candidates, top_library_id").single();
   if (saved.error) return apiError(500, "server_error", saved.error.message);
+  if (result.status !== "ok") {
+    const reason = result.reason;
+    const message =
+      reason === "disabled"
+        ? "The AI scan is not set up on the server yet. Ask the administrator to add an AI key."
+        : reason === "rate_limited"
+          ? "Too many scans in the last hour. Try again later."
+          : reason === "refused"
+            ? "The AI could not read this photo. Take a closer, clear photo of the affected leaves and try again."
+            : "The AI did not answer in time. Check the connection and try again.";
+    return NextResponse.json({ data: saved.data, error: { code: `ai_${reason}`, message } });
+  }
   return NextResponse.json({ data: saved.data });
 }

@@ -65,7 +65,7 @@ export function diagnosisPrompt(input: DiagnosisInput): string {
   return `Crop: ${input.crop ?? "not stated"}\n\nLibrary:\n${lib.join("\n")}`;
 }
 
-/** Below this the scan is sent to an agronomist. */
+/** Below this the farmer is told the answer is uncertain and offered a call to the field officer. */
 export const LOW_CONFIDENCE = 0.7;
 
 export type Diagnosis = { candidates: { code: string; confidence: number }[]; visible_signs: string; low_confidence: boolean };
@@ -84,4 +84,33 @@ export function cleanDiagnosis(raw: { candidates: { code: string; confidence: nu
     visible_signs: raw.visible_signs.slice(0, 300),
     low_confidence: (candidates[0]?.confidence ?? 0) < LOW_CONFIDENCE,
   };
+}
+
+export type ScanChatContext = {
+  language: "en" | "sw";
+  crop: string | null;
+  visible_signs: string | null;
+  /** Best match first; names and guidance come from the company's pest library. */
+  diagnosis: { name: string; kind: string; confidence: number; symptoms?: string | null; management?: string | null }[];
+};
+
+/** System prompt for follow-up questions on a scan. Carries the crop and the diagnosis only, no personal data. */
+export function scanChatSystem(c: ScanChatContext): string {
+  return [
+    "You help a smallholder farmer in Tanzania understand a pest or disease diagnosis made from a photo of their crop.",
+    "Use the diagnosis and the library guidance below. Answer the farmer's question in plain words, in at most 150 words, with no markdown headings, no tables and no emoji.",
+    "Do not invent pesticide names, doses or prices. For chemical control, tell the farmer to use a registered product from an agro dealer, follow the label, and ask the field officer or agronomist. If the diagnosis is uncertain or the farmer describes something different, say so and suggest calling the field officer.",
+    "Only talk about crops, pests, diseases, soil and farm practice. Politely decline other topics.",
+    c.language === "sw" ? "Write natural Kiswahili as used by extension officers in Tanzania." : "Write simple English.",
+    "",
+    `Crop: ${c.crop ?? "not stated"}`,
+    `What the photo shows: ${c.visible_signs ?? "not recorded"}`,
+    "Diagnosis (best first):",
+    ...c.diagnosis.map(
+      (d) =>
+        `- ${d.name} (${d.kind}), confidence ${Math.round(d.confidence * 100)}%` +
+        (d.symptoms ? `\n  Symptoms: ${d.symptoms.slice(0, 800)}` : "") +
+        (d.management ? `\n  Management: ${d.management.slice(0, 1200)}` : ""),
+    ),
+  ].join("\n");
 }

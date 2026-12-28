@@ -114,7 +114,7 @@ export const navigation: NavGroup[] = [
   {
     title: "cropProtection",
     items: [
-      { title: "pestScans", href: "/crop-protection/scans", icon: Bug, module: "pest_scans", phase: 4, badge: "scans_to_review" },
+      { title: "pestScans", href: "/crop-protection/scans", icon: Bug, module: "pest_scans", phase: 4 },
       { title: "pestLibrary", href: "/crop-protection/library", icon: BookOpen, module: "pest_library", phase: 4 },
       { title: "pesticides", href: "/crop-protection/pesticides", icon: SprayCan, module: "pesticides", phase: 4 },
     ],

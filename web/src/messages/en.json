@@ -2188,18 +2188,18 @@
   },
   "scans": {
     "title": "Pest scan",
-    "description": "Photos from the field, diagnosed by AI and confirmed by an agronomist.",
+    "description": "Photos of sick crops, diagnosed by AI straight away, with advice and people to call.",
     "count": "{count, plural, =0 {No scans} one {# scan} other {# scans}}",
     "searchPlaceholder": "Search scan ID, farmer or diagnosis",
     "photoAlt": "Photo of the affected crop",
     "noPhoto": "This scan has no photo yet.",
     "aiCandidates": "AI suggestions",
-    "aiNotRun": "The AI diagnosis was not available. Choose the diagnosis yourself.",
-    "noMatch": "The AI found no match in the library.",
+    "aiNotRun": "The AI has not diagnosed this scan yet.",
+    "noMatch": "The AI found no match in the library. Take a closer photo of the affected leaves, or call your field officer.",
     "runAi": "Run AI diagnosis",
     "runAiAgain": "Run AI again",
     "aiDone": "Diagnosis updated",
-    "aiUnavailable": "The AI diagnosis is not available. The scan is waiting for an agronomist.",
+    "aiUnavailable": "The AI could not answer. Try again.",
     "reviewTitle": "Your diagnosis",
     "otherEntry": "Diagnosis",
     "otherEntryHint": "Pick a suggestion above or any entry from the library.",
@@ -2208,7 +2208,7 @@
     "correct": "Save correction",
     "reviewed": "Scan reviewed",
     "emptyTitle": "No scans yet",
-    "emptyDescription": "Scans taken with the Android app appear here.",
+    "emptyDescription": "Take a photo with New scan, or with the Android app.",
     "fields": {
       "scanId": "Scan ID",
       "diagnosis": "Diagnosis",
@@ -2222,11 +2222,63 @@
       "reviewNote": "Review note"
     },
     "statuses": {
-      "pending": "Waiting for AI",
+      "pending": "Not diagnosed",
       "diagnosed": "Diagnosed",
       "needs_review": "Needs review",
       "confirmed": "Confirmed",
       "corrected": "Corrected"
+    },
+    "notDiagnosed": "Not diagnosed yet",
+    "notDiagnosedText": "Run the AI to get the answer.",
+    "notFound": "Scan not found",
+    "answer": "What the AI found",
+    "sure": "{value} sure",
+    "lowConfidence": "The AI is not very sure. Compare with the symptoms below and call your field officer if it does not match.",
+    "otherPossibilities": "Other possibilities",
+    "noMatchTitle": "No match found",
+    "reviewedEarlier": "Confirmed earlier by {name}.",
+    "aiErrors": {
+      "ai_disabled": "The AI scan is not set up on the server yet. Ask the administrator to add an AI key.",
+      "ai_rate_limited": "Too many scans in the last hour. Try again later.",
+      "ai_refused": "The AI could not read this photo. Take a closer, clear photo of the affected leaves and try again.",
+      "ai_error": "The AI did not answer in time. Check the connection and try again."
+    },
+    "chat": {
+      "title": "Ask about this result",
+      "hint": "The AI answers from this diagnosis and the company's pest library.",
+      "placeholder": "Type your question",
+      "send": "Send",
+      "thinking": "The AI is answering",
+      "failed": "The AI could not answer now. Try again.",
+      "suggest": {
+        "q1": "How do I stop it spreading?",
+        "q2": "Is it safe to harvest now?",
+        "q3": "How do I prevent it next season?"
+      }
+    },
+    "help": {
+      "title": "Need help?",
+      "hint": "Call your field officer or an agronomist, or open a support request.",
+      "field_officer": "Your field officer",
+      "agronomist": "Agronomist",
+      "supportLine": "Support line",
+      "none": "No phone numbers are set yet.",
+      "openSupport": "Open a support request"
+    },
+    "new": {
+      "button": "New scan",
+      "title": "New pest scan",
+      "description": "Take a clear photo of the affected leaves or fruit. The AI answers straight away.",
+      "photo": "Photo",
+      "photoHint": "JPEG, PNG or WebP, up to 5 MB. Get close and keep it in focus.",
+      "photoRequired": "Add a photo",
+      "badType": "Use a JPEG, PNG or WebP photo",
+      "tooBig": "The photo is larger than 5 MB",
+      "uploadFailed": "The photo could not be uploaded. Try again.",
+      "savedNoAi": "The scan is saved, but the AI did not answer. Open it to try again.",
+      "submit": "Scan",
+      "uploading": "Uploading photo",
+      "diagnosing": "AI is looking"
     }
   },
   "maintenance": {

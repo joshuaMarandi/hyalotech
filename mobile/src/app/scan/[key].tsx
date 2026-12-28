@@ -24,7 +24,6 @@ export default function ScanDetail() {
 
   let banner: { tone: "info" | "warning" | "success"; title: string; text?: string } | null = null;
   if (scan.pending || scan.status === "pending") banner = { tone: "info", title: t("scans.waitingTitle"), text: t("scans.waitingText") };
-  else if (scan.status === "needs_review") banner = { tone: "warning", title: t("scans.reviewTitle"), text: t("scans.reviewText") };
   else if (reviewed) banner = { tone: "success", title: t("scans.reviewedTitle") };
 
   return (

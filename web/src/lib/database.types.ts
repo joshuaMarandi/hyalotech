@@ -2975,6 +2975,35 @@ export type Database = {
         };
         Relationships: [];
       };
+      pest_scan_messages: {
+        Row: {
+          id: number;
+          scan_id: string;
+          role: string;
+          content: string;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          scan_id: string;
+          role: string;
+          content: string;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          scan_id?: string;
+          role?: string;
+          content?: string;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          { foreignKeyName: "pest_scan_messages_scan_id_fkey"; columns: ["scan_id"]; isOneToOne: false; referencedRelation: "pest_scans"; referencedColumns: ["id"] },
+        ];
+      };
       pest_scans: {
         Row: {
           id: string;
@@ -3001,6 +3030,7 @@ export type Database = {
           updated_at: string;
           created_by: string | null;
           deleted_at: string | null;
+          visible_signs: string | null;
         };
         Insert: {
           id?: string;
@@ -3027,6 +3057,7 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          visible_signs?: string | null;
         };
         Update: {
           id?: string;
@@ -3053,6 +3084,7 @@ export type Database = {
           updated_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          visible_signs?: string | null;
         };
         Relationships: [
           { foreignKeyName: "pest_scans_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
@@ -6549,6 +6581,7 @@ export type Database = {
       save_harvest_sale: { Args: { p_sale: Json | null; p_allocations: Json | null }; Returns: string };
       save_role_permissions: { Args: { p_role_id: number | null; p_items: Json | null }; Returns: undefined };
       save_soil_reference: { Args: { p_ref: Json | null; p_bands: Json | null }; Returns: number };
+      scan_help_contacts: { Args: { p_scan_id: string | null }; Returns: Json };
       scan_visible: { Args: { p_farmer_id: string | null; p_created_by: string | null; p_action: string | null }; Returns: boolean };
       scope_allows_assignment: { Args: { p_scope: string | null; p_officer_id: string | null; p_region_id: number | null }; Returns: boolean };
       scope_allows_farmer: { Args: { p_scope: string | null; p_farmer_id: string | null; p_region_id: number | null; p_profile_id: string | null; p_created_by?: string | null }; Returns: boolean };

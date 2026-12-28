@@ -130,8 +130,10 @@ Fill in:
 
 - the Supabase URL, anon key and service role key;
 - `NEXT_PUBLIC_SITE_URL=https://hyalotech.hyalosustainers.com`;
-- `ANTHROPIC_API_KEY`, if you have one. Without it the app still works: plans
-  use the standard explanation and scans go to manual review.
+- an AI key for pest scans and plan explanations: `GEMINI_API_KEY` (free tier,
+  from https://aistudio.google.com/apikey) or `ANTHROPIC_API_KEY`. Without one
+  the app still works: plans use the standard explanation and a pest scan says
+  the AI is not set up. After changing the key, restart the web service.
 
 Then lock the file down:
 

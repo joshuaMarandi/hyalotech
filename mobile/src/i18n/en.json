@@ -431,7 +431,7 @@
     "reviewedTitle": "Confirmed by an agronomist",
     "noDiagnosis": "No diagnosis yet",
     "confidence": "Confidence",
-    "lowConfidence": "Low confidence. Wait for the agronomist before spraying.",
+    "lowConfidence": "The AI is not very sure. Compare with the symptoms below and call your field officer before spraying.",
     "agronomistNote": "Agronomist note",
     "taken": "Taken",
     "rate": "Rate",

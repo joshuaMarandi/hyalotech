@@ -279,7 +279,6 @@ export async function DashboardView({
                 [
                   [show.results, "results", s.soil.awaiting_approval, FlaskConical, "/soil/results"],
                   [show.recs, "plans", s.recommendations.in_review, ShieldCheck, "/recommendations?status=in_review"],
-                  [show.scans, "scans", s.scans.needs_review, Bug, "/crop-protection/scans?status=needs_review"],
                 ] as const
               )
                 .filter(([visible]) => visible)

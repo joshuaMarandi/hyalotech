@@ -1015,3 +1015,16 @@ export const registerBuyerSchema = z
   })
   .refine((d) => d.password === d.confirm, { path: ["confirm"], message: msg("passwordsMatch") });
 export type RegisterBuyerInput = z.infer<typeof registerBuyerSchema>;
+
+/** Staff register a crop aggregator or distributor (D-062). The account starts verified. */
+export const staffBuyerSchema = z.object({
+  full_name: requiredText(120),
+  business_name: z.string().trim().min(2, msg("minLength", { min: 2 })).max(160, msg("maxLength", { max: 160 })),
+  role_key: z.enum(["aggregator", "distributor", "buyer"]),
+  buyer_type: z.enum(["exporter", "local"]),
+  phone: phoneSchema,
+  email: emailSchema,
+  password: passwordSchema,
+  region_id: z.string(),
+});
+export type StaffBuyerInput = z.infer<typeof staffBuyerSchema>;

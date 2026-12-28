@@ -3,14 +3,14 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CheckCircle2, ClipboardList, Handshake, MapPinned, Package, Search, Users, Wallet, Wheat } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { Boxes, CheckCircle2, ClipboardList, Handshake, MapPinned, Package, Scale, Search, Users, Wallet, Wheat } from "lucide-react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -43,6 +43,12 @@ type Dash = {
   orders_in_progress: number;
   completed: number;
   procurement_tzs: number;
+  aggregators: number;
+  ordered_kg: number;
+  completed_kg: number;
+  available_by_crop: { crop: string; name_en: string | null; name_sw: string | null; kg: number; listings: number }[];
+  my_by_crop: { crop: string; name_en: string | null; name_sw: string | null; kg: number; tzs: number }[];
+  monthly: { month: string; kg: number; tzs: number }[];
 };
 
 /** Buyer dashboard: marketplace supply, the buyer's own requests and orders, search and recent produce. */
@@ -109,7 +115,10 @@ export function BuyerDashboard() {
         <StatCard label={t("ordersInProgress")} icon={Handshake} value={v(d?.orders_in_progress)} note={t("ordersInProgressNote")} href="/market/orders" />
         <StatCard label={t("completed")} icon={CheckCircle2} value={v(d?.completed)} note={t("completedNote")} href="/market/orders" />
         <StatCard label={t("procurement")} icon={Wallet} value={v(d?.procurement_tzs, (x) => money(x))} note={t("procurementNote")} />
+        <StatCard label={t("aggregators")} icon={Boxes} value={v(d?.aggregators)} note={t("aggregatorsNote")} />
+        <StatCard label={t("orderedKg")} icon={Scale} value={v(d?.ordered_kg, kg)} note={t("orderedKgNote", { completed: d ? kg(Number(d.completed_kg)) : "" })} href="/market/orders" />
       </div>
+      {d ? <BuyerVolumes dash={d} /> : null}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <CardTitle className="text-sm">{t("recent")}</CardTitle>
@@ -122,6 +131,97 @@ export function BuyerDashboard() {
         </CardContent>
       </Card>
     </>
+  );
+}
+
+/** Crops available now, and the buyer's own volumes by month and by crop. */
+function BuyerVolumes({ dash }: { dash: Dash }) {
+  const t = useTranslations("produce.dashboard");
+  const locale = useLocale();
+  const format = useFormatter();
+  const kg = useKg();
+  const money = useMoney();
+  const name = (r: { crop: string; name_en: string | null; name_sw: string | null }) => (locale === "sw" ? r.name_sw || r.name_en : r.name_en || r.name_sw) ?? r.crop;
+  const maxAvail = Math.max(1, ...dash.available_by_crop.map((r) => Number(r.kg)));
+  const maxMonth = Math.max(1, ...dash.monthly.map((m) => Number(m.kg)));
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">{t("byCrop")}</CardTitle>
+          <CardDescription>{t("byCropNote")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {dash.available_by_crop.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("nothingAvailable")}</p>
+          ) : (
+            <ul className="space-y-2">
+              {dash.available_by_crop.slice(0, 8).map((r) => (
+                <li key={r.crop}>
+                  <Link href={`/market?crop=${r.crop}`} className="block rounded-md p-1 hover:bg-muted">
+                    <div className="flex items-baseline justify-between gap-2 text-sm">
+                      <span className="font-medium">{name(r)}</span>
+                      <span className="text-muted-foreground tabular-nums">{kg(Number(r.kg))}</span>
+                    </div>
+                    <div className="mt-1 h-2 rounded-full bg-muted">
+                      <div className="h-2 rounded-full bg-primary" style={{ width: `${(Number(r.kg) / maxAvail) * 100}%` }} />
+                    </div>
+                    <div className="mt-0.5 text-xs text-muted-foreground">{t("listingCount", { count: Number(r.listings) })}</div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">{t("monthly")}</CardTitle>
+          <CardDescription>{t("monthlyNote")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex h-40 items-end gap-2" role="list" aria-label={t("monthly")}>
+            {dash.monthly.map((m) => (
+              <div key={m.month} role="listitem" className="flex flex-1 flex-col items-center gap-1" title={`${kg(Number(m.kg))}, ${money(Number(m.tzs))}`}>
+                <span className="text-[10px] text-muted-foreground tabular-nums">{Number(m.kg) > 0 ? kg(Number(m.kg)) : ""}</span>
+                <div className="w-full rounded-t bg-primary/80" style={{ height: `${Math.max(2, (Number(m.kg) / maxMonth) * 100)}px` }} />
+                <span className="text-xs text-muted-foreground">{format.dateTime(new Date(`${m.month}-01T00:00:00`), { month: "short" })}</span>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">{t("myByCrop")}</CardTitle>
+          <CardDescription>{t("myByCropNote")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {dash.my_by_crop.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("noPurchases")}</p>
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs">
+                  <th className="pb-1 font-bold">{t("crop")}</th>
+                  <th className="pb-1 text-right font-bold">{t("volume")}</th>
+                  <th className="pb-1 text-right font-bold">{t("value")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dash.my_by_crop.map((r) => (
+                  <tr key={r.crop} className="border-t">
+                    <td className="py-1.5">{name(r)}</td>
+                    <td className="py-1.5 text-right tabular-nums">{kg(Number(r.kg))}</td>
+                    <td className="py-1.5 text-right tabular-nums">{money(Number(r.tzs))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 

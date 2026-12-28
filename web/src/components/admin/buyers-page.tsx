@@ -1,7 +1,7 @@
 "use client";
 
-import { useTransition } from "react";
-import { BadgeCheck, Building2, ShieldOff } from "lucide-react";
+import { useState, useTransition } from "react";
+import { BadgeCheck, Building2, ShieldOff, UserPlus } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useQueryClient } from "@tanstack/react-query";
@@ -19,6 +19,7 @@ import { useCan } from "@/components/providers/session-provider";
 import { useRegions } from "@/hooks/use-reference";
 import { buyersDataset, type BuyerProfileRow } from "@/lib/datasets";
 import { createClient } from "@/lib/supabase/client";
+import { RegisterBuyerDialog } from "./register-buyer-dialog";
 
 const col = createColumnHelper<typeof dataTableFeatures, BuyerProfileRow>();
 
@@ -32,6 +33,7 @@ export function BuyersPage() {
   const { state, update, setFilter, reset } = useListState(buyersDataset as never);
   const query = useList(buyersDataset, state);
   const regions = useRegions();
+  const [registering, setRegistering] = useState(false);
 
   function setVerified(row: BuyerProfileRow, verified: boolean) {
     if (!row.id) return;
@@ -123,7 +125,18 @@ export function BuyersPage() {
 
   return (
     <>
-      <PageHeader title={t("nav.buyers")} description={t("buyers.description")} />
+      <PageHeader
+        title={t("nav.buyers")}
+        description={t("buyers.description")}
+        actions={
+          canApprove ? (
+            <Button onClick={() => setRegistering(true)}>
+              <UserPlus aria-hidden />
+              {t("buyers.register.button")}
+            </Button>
+          ) : null
+        }
+      />
       <DataTable
         tableId="buyers"
         toolbar={<ExportMenu dataset="buyers" module="buyer_profiles" state={state} />}
@@ -171,6 +184,7 @@ export function BuyersPage() {
           description: filtered ? t("table.noMatchesHint") : t("buyers.emptyDescription"),
         }}
       />
+      <RegisterBuyerDialog open={registering} onOpenChange={setRegistering} />
     </>
   );
 }

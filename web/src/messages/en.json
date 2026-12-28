@@ -4131,7 +4131,23 @@
       "procurement": "Total procurement value",
       "procurementNote": "Value of your completed purchases",
       "recent": "Recently listed produce",
-      "seeAll": "See all"
+      "seeAll": "See all",
+      "aggregators": "Registered aggregators",
+      "aggregatorsNote": "Verified crop aggregators on the platform",
+      "orderedKg": "My volume",
+      "orderedKgNote": "Ordered so far; {completed} completed",
+      "byCrop": "Crops available now",
+      "byCropNote": "Published produce that can still be ordered",
+      "nothingAvailable": "Nothing is available right now.",
+      "listingCount": "{count, plural, one {# listing} other {# listings}}",
+      "monthly": "My orders, last 6 months",
+      "monthlyNote": "Volume ordered each month, cancelled and declined orders left out",
+      "myByCrop": "My purchases by crop",
+      "myByCropNote": "All my orders that were not cancelled or declined",
+      "noPurchases": "No orders yet.",
+      "crop": "Crop",
+      "volume": "Volume",
+      "value": "Value"
     },
     "profile": {
       "saved": "Business profile saved",
@@ -4798,7 +4814,18 @@
     "removedToast": "Verified mark removed",
     "failed": "The change could not be saved",
     "emptyTitle": "No buyers yet",
-    "emptyDescription": "Buyers appear here when they create an account or an admin adds one."
+    "emptyDescription": "Buyers appear here when they create an account or an admin adds one.",
+    "register": {
+      "button": "Register aggregator",
+      "title": "Register a crop aggregator or distributor",
+      "description": "Creates the account and a verified business profile. Give the person their email and password; they can change the password after signing in.",
+      "contactName": "Contact person",
+      "password": "First password",
+      "passwordHint": "At least 10 characters, with letters and numbers.",
+      "submit": "Register",
+      "done": "{name} is registered and verified",
+      "emailTaken": "An account with this email already exists"
+    }
   },
   "area": {
     "acres": "{n} acres",

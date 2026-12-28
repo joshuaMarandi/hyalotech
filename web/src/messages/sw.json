@@ -4131,7 +4131,23 @@
       "procurement": "Jumla ya thamani ya manunuzi",
       "procurementNote": "Thamani ya manunuzi yako yaliyokamilika",
       "recent": "Mazao yaliyotangazwa karibuni",
-      "seeAll": "Ona yote"
+      "seeAll": "Ona yote",
+      "aggregators": "Wakusanyaji waliosajiliwa",
+      "aggregatorsNote": "Wakusanyaji wa mazao waliothibitishwa kwenye mfumo",
+      "orderedKg": "Kiasi changu",
+      "orderedKgNote": "Kilichoagizwa hadi sasa; {completed} kimekamilika",
+      "byCrop": "Mazao yanayopatikana sasa",
+      "byCropNote": "Mazao yaliyochapishwa ambayo bado yanaweza kuagizwa",
+      "nothingAvailable": "Hakuna kinachopatikana kwa sasa.",
+      "listingCount": "{count, plural, one {tangazo #} other {matangazo #}}",
+      "monthly": "Maagizo yangu, miezi 6 iliyopita",
+      "monthlyNote": "Kiasi kilichoagizwa kila mwezi, bila maagizo yaliyoghairiwa au kukataliwa",
+      "myByCrop": "Manunuzi yangu kwa zao",
+      "myByCropNote": "Maagizo yangu yote ambayo hayakughairiwa au kukataliwa",
+      "noPurchases": "Bado hakuna maagizo.",
+      "crop": "Zao",
+      "volume": "Kiasi",
+      "value": "Thamani"
     },
     "profile": {
       "saved": "Wasifu wa biashara umehifadhiwa",
@@ -4798,7 +4814,18 @@
     "removedToast": "Alama ya kuthibitishwa imeondolewa",
     "failed": "Mabadiliko hayakuweza kuhifadhiwa",
     "emptyTitle": "Bado hakuna wanunuzi",
-    "emptyDescription": "Wanunuzi wataonekana hapa wakifungua akaunti au msimamizi akiwaongeza."
+    "emptyDescription": "Wanunuzi wataonekana hapa wakifungua akaunti au msimamizi akiwaongeza.",
+    "register": {
+      "button": "Sajili mkusanyaji",
+      "title": "Sajili mkusanyaji au msambazaji wa mazao",
+      "description": "Inaunda akaunti na wasifu wa biashara uliothibitishwa. Mpe mtu barua pepe na nenosiri lake; anaweza kubadilisha nenosiri baada ya kuingia.",
+      "contactName": "Mtu wa mawasiliano",
+      "password": "Nenosiri la kwanza",
+      "passwordHint": "Angalau herufi 10, zenye herufi na namba.",
+      "submit": "Sajili",
+      "done": "{name} amesajiliwa na kuthibitishwa",
+      "emailTaken": "Tayari kuna akaunti yenye barua pepe hii"
+    }
   },
   "area": {
     "acres": "ekari {n}",

@@ -112,6 +112,11 @@ select tests.ok((select public.listing_available_kg(tests.get('ml1')) = 600), 't
 select tests.login(tests.get('mb1'));
 select tests.ok((select (public.buyer_dashboard() ->> 'completed')::int = 1 and (public.buyer_dashboard() ->> 'procurement_tzs')::numeric = 360000
                  and (public.buyer_dashboard() ->> 'open_requests')::int = 1), 'the dashboard counts the buyer''s own orders and requests');
+select tests.ok((select (public.buyer_dashboard() ->> 'completed_kg')::numeric > 0
+                 and jsonb_array_length(public.buyer_dashboard() -> 'monthly') = 6
+                 and jsonb_array_length(public.buyer_dashboard() -> 'my_by_crop') >= 1
+                 and (public.buyer_dashboard() ->> 'aggregators') is not null),
+  'the dashboard gives volumes by month and crop, and the aggregator count (0043)');
 insert into public.saved_suppliers (farmer_id) values (tests.get('m2'));
 select tests.ok((select saved from public.suppliers_list where farmer_id = tests.get('m2')), 'a buyer saves a supplier');
 select tests.login(tests.get('mb2'));

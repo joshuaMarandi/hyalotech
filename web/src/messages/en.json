@@ -639,7 +639,11 @@
         "unavailable": "Location is not available on this device.",
         "timeout": "No GPS fix yet. Move to an open place and try again."
       }
-    }
+    },
+    "satellite": "Satellite",
+    "street": "Map",
+    "showSatellite": "Show satellite view",
+    "showStreet": "Show street map"
   },
   "import": {
     "description": "Check every row first. Nothing is saved unless all rows are valid.",

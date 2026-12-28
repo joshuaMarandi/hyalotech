@@ -639,7 +639,11 @@
         "unavailable": "Mahali hakupatikani kwenye kifaa hiki.",
         "timeout": "Bado hakuna GPS. Nenda mahali wazi na ujaribu tena."
       }
-    }
+    },
+    "satellite": "Setilaiti",
+    "street": "Ramani",
+    "showSatellite": "Onyesha picha za setilaiti",
+    "showStreet": "Onyesha ramani ya kawaida"
   },
   "import": {
     "description": "Kila safu hukaguliwa kwanza. Hakuna kinachohifadhiwa hadi safu zote ziwe sahihi.",

@@ -46,6 +46,8 @@ export type ChoiceGuideline = {
   /** kg/acre by nutrient; empty when the crop has no programme yet. */
   requirements: Partial<Record<ProgrammeNutrient | "lime" | "manure", number>>;
   programme_name: string | null;
+  /** The crop's targets from Crop requirements, to compare the actual yield and season with. */
+  target: { yield_target: number | null; yield_unit: string; duration_min_days: number | null; duration_max_days: number | null } | null;
 };
 
 export type SoilReportData = {
@@ -111,11 +113,15 @@ export async function loadSoilReport(db: Db, id: string): Promise<SoilReportData
   const choicesIn = (Array.isArray(report.crop_choices) ? report.crop_choices : []) as CropChoice[];
   const ratingCrop = choicesIn[0]?.crop ?? sample.crop ?? null;
   const crops = [...new Set([ratingCrop, ...choicesIn.map((c) => c.crop)].filter(Boolean))] as string[];
-  const [{ data: reqs }, { data: cropRows }, mainProgramme] = await Promise.all([
+  const [{ data: reqs }, { data: cropRows }, mainProgramme, { data: targetRows }] = await Promise.all([
     ratingCrop ? db.from("crop_requirements").select("*").eq("crop", ratingCrop) : Promise.resolve({ data: [] as Tables<"crop_requirements">[] }),
     crops.length ? db.from("crops").select("code, name_en, name_sw").in("code", crops) : Promise.resolve({ data: [] as { code: string; name_en: string; name_sw: string }[] }),
     loadProgramme(db, { id: report.programme_id, crop: report.programme_id ? undefined : (ratingCrop ?? undefined) }),
+    crops.length
+      ? db.from("crop_targets").select("crop, yield_target, yield_unit, duration_min_days, duration_max_days").in("crop", crops)
+      : Promise.resolve({ data: [] as Pick<Tables<"crop_targets">, "crop" | "yield_target" | "yield_unit" | "duration_min_days" | "duration_max_days">[] }),
   ]);
+  const targetOf = new Map((targetRows ?? []).map((r) => [r.crop, r]));
   const factor = (Number(report.soil_volume) * Number(report.bulk_density)) / 1000;
   const byParam = new Map((values ?? []).map((v) => [v.parameter_id, v]));
   const textureCode = (params ?? []).find((p) => p.code === "soil_texture");
@@ -266,6 +272,12 @@ export async function loadSoilReport(db: Db, id: string): Promise<SoilReportData
       method: c.method ?? null,
       requirements,
       programme_name: bundle?.programme.name ?? null,
+      target: (() => {
+        const tg = targetOf.get(c.crop);
+        return tg
+          ? { yield_target: tg.yield_target === null ? null : Number(tg.yield_target), yield_unit: tg.yield_unit, duration_min_days: tg.duration_min_days, duration_max_days: tg.duration_max_days }
+          : null;
+      })(),
     };
   });
 

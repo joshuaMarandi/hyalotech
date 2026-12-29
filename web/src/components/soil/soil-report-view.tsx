@@ -347,6 +347,18 @@ export function SoilRecommendationsView({ data }: { data: SoilReportData }) {
                       <div className="font-normal text-muted-foreground">
                         {t("soilReport.cols.yieldGoal")}: {c.yield_goal !== null ? `${n(c.yield_goal)} t/acre` : "-"}
                       </div>
+                      {c.target && (c.target.yield_target !== null || c.target.duration_min_days !== null || c.target.duration_max_days !== null) ? (
+                        <div className="font-normal text-muted-foreground">
+                          {[
+                            c.target.yield_target !== null ? t("reqs.targets.targetYield", { n: n(c.target.yield_target), unit: t(`reqs.targets.units.${c.target.yield_unit as "kg"}`) }) : null,
+                            c.target.duration_min_days !== null || c.target.duration_max_days !== null
+                              ? t("reqs.targets.days", { range: [c.target.duration_min_days, c.target.duration_max_days].filter((x) => x !== null).join("-") })
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </div>
+                      ) : null}
                     </Th>
                   ))}
                   {first ? <Th>{t("soilReport.cols.application")}</Th> : null}

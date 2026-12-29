@@ -427,6 +427,44 @@ export type Database = {
           { foreignKeyName: "crop_requirements_parameter_code_fkey"; columns: ["parameter_code"]; isOneToOne: false; referencedRelation: "soil_parameters"; referencedColumns: ["code"] },
         ];
       };
+      crop_targets: {
+        Row: {
+          crop: string;
+          duration_min_days: number | null;
+          duration_max_days: number | null;
+          yield_target: number | null;
+          yield_unit: string;
+          yield_target_kg_per_acre: number | null;
+          created_at: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          crop: string;
+          duration_min_days?: number | null;
+          duration_max_days?: number | null;
+          yield_target?: number | null;
+          yield_unit?: string;
+          yield_target_kg_per_acre?: number | null;
+          created_at?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          crop?: string;
+          duration_min_days?: number | null;
+          duration_max_days?: number | null;
+          yield_target?: number | null;
+          yield_unit?: string;
+          yield_target_kg_per_acre?: number | null;
+          created_at?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          { foreignKeyName: "crop_targets_crop_fkey"; columns: ["crop"]; isOneToOne: true; referencedRelation: "crops"; referencedColumns: ["code"] },
+        ];
+      };
       crops: {
         Row: {
           code: string;
@@ -5323,6 +5361,13 @@ export type Database = {
           parameter_category: string | null;
           crop_name_en: string | null;
           crop_name_sw: string | null;
+          duration_min_days: number | null;
+          duration_max_days: number | null;
+          yield_target: number | null;
+          yield_unit: string | null;
+          yield_target_kg_per_acre: number | null;
+          yield_target_text: string | null;
+          duration_text: string | null;
         };
         Relationships: [];
       };
@@ -5786,6 +5831,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      harvest_vs_target: {
+        Row: {
+          harvest_id: string | null;
+          farmer_id: string | null;
+          farm_id: string | null;
+          plot_id: string | null;
+          crop: string | null;
+          season: string | null;
+          harvested_on: string | null;
+          quantity: number | null;
+          unit: string | null;
+          quantity_kg: number | null;
+          area_acres: number | null;
+          actual_kg_per_acre: number | null;
+          actual_bags_per_acre: number | null;
+          yield_target: number | null;
+          yield_unit: string | null;
+          yield_target_kg_per_acre: number | null;
+          yield_pct_of_target: number | null;
+          planted_on: string | null;
+          duration_days: number | null;
+          duration_min_days: number | null;
+          duration_max_days: number | null;
+          duration_status: string | null;
+        };
+        Relationships: [];
+      };
       harvests_list: {
         Row: {
           id: string | null;
@@ -5821,6 +5893,16 @@ export type Database = {
           remaining_kg: number | null;
           sold_amount_tzs: number | null;
           needs_weight: boolean | null;
+          actual_kg_per_acre: number | null;
+          actual_bags_per_acre: number | null;
+          yield_pct_of_target: number | null;
+          yield_target: number | null;
+          yield_unit: string | null;
+          planted_on: string | null;
+          duration_days: number | null;
+          duration_min_days: number | null;
+          duration_max_days: number | null;
+          duration_status: string | null;
         };
         Relationships: [];
       };

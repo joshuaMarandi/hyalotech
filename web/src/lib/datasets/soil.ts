@@ -197,7 +197,7 @@ export const cropRequirementsDataset: DatasetDef<CropRequirementRow> = {
   module: "crop_requirements",
   table: "crop_requirements_list",
   select: "*",
-  search: ["crop", "crop_name_en", "parameter_code", "parameter_name_en", "parameter_name_sw", "notes"],
+  search: ["crop", "crop_name_en", "parameter_code", "parameter_name_en", "parameter_name_sw", "notes", "yield_target_text", "duration_text"],
   filters: {
     crop: (q, v) => q.eq("crop", v),
     parameter: (q, v) => q.eq("parameter_code", v),
@@ -214,6 +214,10 @@ export const cropRequirementsDataset: DatasetDef<CropRequirementRow> = {
     { header: "reqs.fields.min", value: (r) => r.optimal_min },
     { header: "reqs.fields.max", value: (r) => r.optimal_max },
     { header: "reqs.fields.notes", value: (r) => r.notes },
+    { header: "reqs.targets.yieldColumn", value: (r) => r.yield_target },
+    { header: "reqs.targets.unit", value: (r) => (r.yield_target === null ? null : `${r.yield_unit}/acre`) },
+    { header: "reqs.targets.minDays", value: (r) => r.duration_min_days },
+    { header: "reqs.targets.maxDays", value: (r) => r.duration_max_days },
   ],
 };
 

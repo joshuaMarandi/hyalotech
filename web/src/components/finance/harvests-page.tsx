@@ -142,6 +142,34 @@ export function HarvestsPage({ mode = "list" }: { mode?: "list" | "dialog" | "pa
         </div>
       ),
     }),
+    col.accessor("yield_pct_of_target", {
+      header: t("finance.harvests.vsTarget"),
+      cell: (c) => {
+        const r = c.row.original;
+        const pct = c.getValue();
+        const perAcre = r.yield_unit === "bags" ? r.actual_bags_per_acre : r.actual_kg_per_acre;
+        if (pct === null && r.duration_status === null) return <span className="text-muted-foreground">-</span>;
+        return (
+          <div className="space-y-0.5 text-xs tabular-nums">
+            {pct !== null ? (
+              <div className="text-sm">
+                {t("finance.harvests.yieldVsTarget", {
+                  pct: format.number(Number(pct), { maximumFractionDigits: 0 }),
+                  actual: format.number(Number(perAcre), { maximumFractionDigits: 1 }),
+                  target: format.number(Number(r.yield_target), { maximumFractionDigits: 1 }),
+                  unit: t(`reqs.targets.units.${(r.yield_unit ?? "kg") as "kg"}`),
+                })}
+              </div>
+            ) : null}
+            {r.duration_status ? (
+              <StatusBadge tone={r.duration_status === "within" ? "success" : "warning"}>
+                {t(`finance.harvests.duration.${r.duration_status as "within"}`, { days: r.duration_days ?? 0 })}
+              </StatusBadge>
+            ) : null}
+          </div>
+        );
+      },
+    }),
     col.accessor("quantity", {
       header: t("finance.fields.quantityHarvested"),
       cell: (c) => {

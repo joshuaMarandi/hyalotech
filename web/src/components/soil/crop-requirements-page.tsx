@@ -71,6 +71,22 @@ function RequirementsTab() {
         </div>
       ),
     }),
+    rcol.accessor("yield_target", {
+      header: () => <div className="text-right">{t("reqs.targets.yieldColumn")}</div>,
+      cell: (c) => (
+        <div className="text-right tabular-nums">
+          {c.getValue() === null ? "-" : t("reqs.targets.perAcre", { n: n(c.getValue()), unit: t(`reqs.targets.units.${(c.row.original.yield_unit ?? "kg") as "kg"}`) })}
+        </div>
+      ),
+    }),
+    rcol.accessor("duration_min_days", {
+      header: () => <div className="text-right">{t("reqs.targets.durationColumn")}</div>,
+      cell: (c) => {
+        const lo = c.getValue();
+        const hi = c.row.original.duration_max_days;
+        return <div className="text-right tabular-nums">{lo === null && hi === null ? "-" : t("reqs.targets.days", { range: [lo, hi].filter((x) => x !== null).join("-") })}</div>;
+      },
+    }),
     rcol.accessor("unit", { header: t("reqs.fields.unit"), cell: (c) => c.getValue() || "-" }),
     rcol.accessor("optimal_min", { header: () => <div className="text-right">{t("reqs.fields.min")}</div>, cell: (c) => <div className="text-right tabular-nums">{n(c.getValue())}</div> }),
     rcol.accessor("optimal_max", { header: () => <div className="text-right">{t("reqs.fields.max")}</div>, cell: (c) => <div className="text-right tabular-nums">{n(c.getValue())}</div> }),

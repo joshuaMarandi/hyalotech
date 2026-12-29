@@ -23,5 +23,5 @@ export function FarmPreviewMap({ boundary, lat, lng }: { boundary: GeoJsonPolygo
     }
     if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: 40, maxZoom: 17, duration: 0 });
   };
-  return <BaseMap onReady={onReady} ariaLabel={t("previewLabel")} />;
+  return <BaseMap onReady={onReady} ariaLabel={t("previewLabel")} imagery />;
 }

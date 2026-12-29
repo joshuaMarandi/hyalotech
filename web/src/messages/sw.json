@@ -737,6 +737,45 @@
         "map": "Alama kwenye ramani",
         "address": "Utafutaji wa anwani"
       }
+    },
+    "imagery": {
+      "recent": "Picha za karibuni",
+      "ndvi": "NDVI (afya ya zao)",
+      "ndviShort": "NDVI",
+      "off": "Zima",
+      "layer": "Tabaka",
+      "date": "Tarehe ya picha",
+      "dateOption": "{date} (mawingu {cloud}%)",
+      "dateHint": "Inaonyeshwa kwanza: picha ya karibuni yenye mawingu {cloud}% au chini. Chagua tarehe ya zamani kulinganisha.",
+      "loading": "Inatafuta picha...",
+      "failed": "Huduma ya picha haikujibu. Jaribu tena baadaye.",
+      "notSetUp": "Picha za karibuni bado hazijawekwa. Muombe msimamizi aweke ufunguo wa picha.",
+      "none": "Hakuna picha ya satelaiti iliyopatikana kwa mahali hapa mwaka uliopita.",
+      "zoomIn": "Kuza karibu zaidi kuona picha.",
+      "about": "Picha za satelaiti Sentinel-2, takriban kila siku 5, undani wa mita 10. Si za moja kwa moja: kila picha inaonyesha siku ilipopigwa.",
+      "latestClear": "Picha safi ya karibuni: {date}",
+      "imageOf": "Picha ya {date}",
+      "cloud": "Mawingu: {cloud}%",
+      "noRecent": "Hakuna picha safi katika siku {days} zilizopita. Inaonyesha ya zamani ya karibuni.",
+      "low": "Mimea kidogo",
+      "high": "Mimea mingi"
+    },
+    "ndvi": {
+      "title": "Afya ya zao (NDVI)",
+      "subtitle": "Wastani ndani ya mpaka, kutoka picha za satelaiti Sentinel-2.",
+      "months": "Miezi {n}",
+      "farm": "Shamba",
+      "plot": "Shamba lote la maonyesho",
+      "latest": "Picha ya karibuni {date}, {clear}% safi",
+      "noImagesShort": "Hakuna picha safi",
+      "noImages": "Hakuna picha safi ya satelaiti katika kipindi hiki. Jaribu kipindi kirefu zaidi.",
+      "notMappedFarm": "Chora mpaka wa shamba kuona afya ya zao.",
+      "notMappedPlot": "Chora mipaka ya shamba au vitalu kuona afya ya zao.",
+      "notSetUp": "Afya ya zao kwa satelaiti bado haijawekwa. Muombe msimamizi aweke ufunguo wa picha.",
+      "failed": "Huduma ya picha haikujibu.",
+      "busy": "Maombi mengi kwa sasa. Jaribu tena baada ya muda.",
+      "retry": "Jaribu tena",
+      "explain": "NDVI ni kuanzia 0 (udongo mtupu) hadi 1 (zao zito lenye afya). Siku huhesabiwa tu nusu ya eneo ikiwa haina mawingu."
     }
   },
   "import": {
@@ -1040,7 +1079,18 @@
     "idleLabel": "Toka baada ya",
     "idleOff": "Kamwe",
     "idleMinutes": "Dakika {n}",
-    "idleSaved": "Kutoka kiotomatiki kumehifadhiwa"
+    "idleSaved": "Kutoka kiotomatiki kumehifadhiwa",
+    "imagery": {
+      "title": "Picha za satelaiti",
+      "description": "Jinsi picha ya karibuni inayoonyeshwa kwenye ramani inavyochaguliwa.",
+      "cloudLabel": "Kiwango cha juu cha mawingu",
+      "cloudOption": "{n}%",
+      "daysLabel": "Huhesabiwa kama karibuni",
+      "daysOption": "Siku {n} zilizopita",
+      "keyNote": "Mtoa huduma ya picha na ufunguo wake huwekwa kwenye seva (IMAGERY_PROVIDER, IMAGERY_CLIENT_ID, IMAGERY_CLIENT_SECRET).",
+      "saved": "Mpangilio wa picha umehifadhiwa",
+      "failed": "Mpangilio haukuweza kupakiwa."
+    }
   },
   "surveys": {
     "description": "Dodoso ambazo maafisa ugani hujaza kwenye programu ya Android.",
@@ -4418,7 +4468,8 @@
       "fieldDay": "Siku ya wakulima",
       "results": "Matokeo",
       "photos": "Picha na orodha",
-      "review": "Ukaguzi"
+      "review": "Ukaguzi",
+      "health": "Afya ya zao"
     },
     "sections": {
       "registration": "A. Usajili",

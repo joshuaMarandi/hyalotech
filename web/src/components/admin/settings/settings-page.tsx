@@ -12,6 +12,7 @@ import { SoilReferencesSettings } from "./soil-references-settings";
 import { ExpenseCategoriesSettings } from "./expense-categories-settings";
 import { MaintenanceSettings } from "./maintenance-settings";
 import { LiveWalksSettings } from "./live-walks-settings";
+import { ImagerySettingsCard } from "./imagery-settings";
 import { IdleSettings } from "./idle-settings";
 import { SupportContactsForm } from "./support-contacts-form";
 
@@ -62,6 +63,7 @@ export function SettingsPage({ initialTab }: { initialTab?: string }) {
               <MaintenanceSettings />
               <LiveWalksSettings />
               <IdleSettings />
+              <ImagerySettingsCard />
             </div>
           </TabsContent>
         ) : null}

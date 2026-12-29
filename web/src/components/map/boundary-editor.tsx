@@ -411,7 +411,7 @@ export function BoundaryEditor({
         </div>
       ) : null}
       <div className={heightClass}>
-        <BaseMap onReady={onReady} ariaLabel={t("editorLabel")} />
+        <BaseMap onReady={onReady} ariaLabel={t("editorLabel")} imagery />
       </div>
       <p className="text-xs text-muted-foreground" aria-live="polite">
         {mode === "boundary" ? t("boundaryHint") : mode === "walk" ? t("walk.hint") : t("pointHint")}{" "}

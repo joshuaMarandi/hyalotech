@@ -8,6 +8,7 @@ import { type Map as MapLibreMap, type StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { TZ_BOUNDS } from "@/lib/geo";
 import { cn } from "@/lib/utils";
+import { ImageryControl } from "./imagery-control";
 
 // MapLibre's worker draws every shape (GeoJSON) on the map. The bundler
 // does not ship it, so it is copied to public/vendor before dev and build
@@ -88,18 +89,22 @@ export function BaseMap({
   className,
   initialBounds = TZ_BOUNDS,
   ariaLabel,
+  imagery = false,
   children,
 }: {
   onReady: (map: MapLibreMap) => void | (() => void);
   className?: string;
   initialBounds?: [[number, number], [number, number]];
   ariaLabel: string;
+  /** Adds the "Recent imagery" switch (Sentinel-2 image and NDVI). */
+  imagery?: boolean;
   children?: ReactNode;
 }) {
   const t = useTranslations("map");
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [base, setBase] = useState<BaseLayer>("satellite");
+  const [loaded, setLoaded] = useState<MapLibreMap | null>(null);
   const readyRef = useRef(onReady);
   useEffect(() => {
     readyRef.current = onReady;
@@ -125,10 +130,12 @@ export function BaseMap({
       setBase(saved);
       mapRef.current = map;
       cleanup = readyRef.current(map);
+      setLoaded(map);
     });
     return () => {
       if (typeof cleanup === "function") cleanup();
       mapRef.current = null;
+      setLoaded(null);
       map.remove();
     };
     // The map is created once; bounds changes are handled by callers.
@@ -160,6 +167,7 @@ export function BaseMap({
         {next === "satellite" ? <Satellite className="size-4" aria-hidden /> : <MapIcon className="size-4" aria-hidden />}
         {next === "satellite" ? t("satellite") : t("street")}
       </button>
+      {imagery && loaded ? <ImageryControl map={loaded} /> : null}
       {children}
     </div>
   );

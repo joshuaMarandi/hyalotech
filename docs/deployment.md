@@ -134,6 +134,13 @@ Fill in:
   from https://aistudio.google.com/apikey) or `ANTHROPIC_API_KEY`. Without one
   the app still works: plans use the standard explanation and a pest scan says
   the AI is not set up. After changing the key, restart the web service.
+- for recent satellite imagery and NDVI on maps: `IMAGERY_CLIENT_ID` and
+  `IMAGERY_CLIENT_SECRET` of an OAuth client from the free Copernicus Data
+  Space account (https://dataspace.copernicus.eu, User settings > OAuth
+  clients), with `IMAGERY_PROVIDER=copernicus`. A paid Sentinel Hub account
+  works with `IMAGERY_PROVIDER=sentinelhub`. Without keys the maps say the
+  imagery is not set up. The cloud limit and the "recent" window are in
+  Settings > System > Satellite imagery.
 
 Then lock the file down:
 

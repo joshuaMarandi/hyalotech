@@ -293,5 +293,5 @@ export function FarmMapView({
     [fit, showWalk],
   );
 
-  return <BaseMap onReady={onReady} ariaLabel={ariaLabel} className="h-full" />;
+  return <BaseMap onReady={onReady} ariaLabel={ariaLabel} className="h-full" imagery />;
 }

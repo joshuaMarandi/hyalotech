@@ -42,6 +42,7 @@ import { demoStatusTone } from "./shared";
 import { AreaValue } from "@/components/shared/area-value";
 import dynamic from "next/dynamic";
 import { isPolygon } from "@/lib/geo";
+import { NdviSummary } from "@/components/map/ndvi-summary";
 
 const db = () => createClient() as unknown as SupabaseClient;
 const FarmPreviewMap = dynamic(() => import("@/components/map/farm-preview-map").then((m) => m.FarmPreviewMap), {
@@ -265,6 +266,7 @@ export function DemoPlotRecord({ id }: { id: string }) {
             <TabsTrigger value="harvest">{t("demo.tabs.harvest")}</TabsTrigger>
             <TabsTrigger value="fieldDay">{t("demo.tabs.fieldDay")}</TabsTrigger>
             <TabsTrigger value="results">{t("demo.tabs.results")}</TabsTrigger>
+            <TabsTrigger value="health">{t("demo.tabs.health")}</TabsTrigger>
             <TabsTrigger value="photos">{t("demo.tabs.photos")}</TabsTrigger>
             <TabsTrigger value="review">{t("demo.tabs.review")}</TabsTrigger>
           </TabsList>
@@ -298,6 +300,9 @@ export function DemoPlotRecord({ id }: { id: string }) {
         </TabsContent>
         <TabsContent value="results" className="mt-4">
           <ResultsSection {...props} />
+        </TabsContent>
+        <TabsContent value="health" className="mt-4">
+          <NdviSummary kind="demo_plot" id={id} blockTypeLabel={(bt) => t(`demo.blockTypes.${bt}.label`)} />
         </TabsContent>
         <TabsContent value="photos" className="mt-4 space-y-6">
           <PhotosSection plotId={id} status={status} canEdit={editable} />

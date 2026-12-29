@@ -18,6 +18,7 @@ import { isPolygon } from "@/lib/geo";
 import { createClient } from "@/lib/supabase/client";
 import type { FarmListRow } from "@/lib/datasets";
 import { FarmPhotos } from "./farm-photos";
+import { NdviSummary } from "@/components/map/ndvi-summary";
 import { AreaValue } from "@/components/shared/area-value";
 
 const FarmPreviewMap = dynamic(() => import("@/components/map/farm-preview-map").then((m) => m.FarmPreviewMap), {
@@ -132,6 +133,7 @@ export function FarmDetailSheet({
                     {[f.village_name, f.ward_name, f.district_name, f.region_name].filter(Boolean).join(", ")}
                   </Detail>
                 </dl>
+                {f.id && boundary ? <NdviSummary kind="farm" id={f.id} /> : null}
               </TabsContent>
               <TabsContent value="photos" className="px-6 py-4">
                 <FarmPhotos farmId={f.id ?? ""} canEdit={canEdit && !f.deleted_at} />

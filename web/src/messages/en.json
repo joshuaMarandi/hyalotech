@@ -737,6 +737,45 @@
         "map": "Pin on the map",
         "address": "Address search"
       }
+    },
+    "imagery": {
+      "recent": "Recent imagery",
+      "ndvi": "NDVI (crop health)",
+      "ndviShort": "NDVI",
+      "off": "Off",
+      "layer": "Layer",
+      "date": "Image date",
+      "dateOption": "{date} (cloud {cloud}%)",
+      "dateHint": "Shown first: the latest image with cloud at or below {cloud}%. Pick an older date to compare.",
+      "loading": "Looking for images...",
+      "failed": "The imagery service did not answer. Try again later.",
+      "notSetUp": "Recent imagery is not set up yet. Ask the administrator to add the imagery key.",
+      "none": "No satellite image was found for this place in the last year.",
+      "zoomIn": "Zoom in closer to see the image.",
+      "about": "Sentinel-2 satellite images, about every 5 days, 10 m detail. Not live: each image shows the day it was taken.",
+      "latestClear": "Latest clear image: {date}",
+      "imageOf": "Image of {date}",
+      "cloud": "Cloud cover: {cloud}%",
+      "noRecent": "No clear image in the last {days} days. Showing the latest older one.",
+      "low": "Low vegetation",
+      "high": "High vegetation"
+    },
+    "ndvi": {
+      "title": "Crop health (NDVI)",
+      "subtitle": "Average inside the boundary, from Sentinel-2 satellite images.",
+      "months": "{n} months",
+      "farm": "Farm",
+      "plot": "Whole plot",
+      "latest": "Latest image {date}, {clear}% clear",
+      "noImagesShort": "No clear image",
+      "noImages": "No clear satellite image in this period. Try a longer period.",
+      "notMappedFarm": "Map the farm boundary to see its crop health.",
+      "notMappedPlot": "Map the plot or block boundaries to see crop health.",
+      "notSetUp": "Crop health from satellite is not set up yet. Ask the administrator to add the imagery key.",
+      "failed": "The imagery service did not answer.",
+      "busy": "Too many requests just now. Try again in a while.",
+      "retry": "Try again",
+      "explain": "NDVI runs from 0 (bare soil) to 1 (dense healthy crop). Days count only when at least half of the area was clear of cloud."
     }
   },
   "import": {
@@ -1040,7 +1079,18 @@
     "idleLabel": "Sign out after",
     "idleOff": "Never",
     "idleMinutes": "{n} minutes",
-    "idleSaved": "Automatic sign-out saved"
+    "idleSaved": "Automatic sign-out saved",
+    "imagery": {
+      "title": "Satellite imagery",
+      "description": "How the recent image shown on maps is chosen.",
+      "cloudLabel": "Highest cloud cover",
+      "cloudOption": "{n}%",
+      "daysLabel": "Counts as recent",
+      "daysOption": "Last {n} days",
+      "keyNote": "The imagery provider and its key are set on the server (IMAGERY_PROVIDER, IMAGERY_CLIENT_ID, IMAGERY_CLIENT_SECRET).",
+      "saved": "Imagery setting saved",
+      "failed": "The setting could not be loaded."
+    }
   },
   "surveys": {
     "description": "Questionnaires that field officers fill in on the Android app.",
@@ -4418,7 +4468,8 @@
       "fieldDay": "Field day",
       "results": "Results",
       "photos": "Photos and checklist",
-      "review": "Review"
+      "review": "Review",
+      "health": "Crop health"
     },
     "sections": {
       "registration": "A. Registration",

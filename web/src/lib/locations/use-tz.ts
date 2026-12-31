@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { tzChildren, tzRegions, tzSearch, type TzItem, type TzLevel } from "./tz-api";
 
@@ -52,14 +52,28 @@ export function matchItem(items: TzItem[] | undefined, saved: { url: string | nu
   return items.find((i) => i.url === saved.url) ?? (saved.url ? null : (items.find((i) => i.name.toLowerCase() === saved.name.toLowerCase()) ?? null));
 }
 
-/** Checks the place on the server and gets the app's ids for it. */
-export async function resolvePlace(url: string, streetName?: string | null): Promise<PlaceIds> {
+type ChainItem = { level: TzLevel; url: string | null; name: string };
+const ID_OF: Record<TzLevel, keyof PlaceIds> = { region: "region_id", district: "district_id", ward: "ward_id", street: "village_id" };
+
+/**
+ * Checks the place on the server and gets the app's ids for it. With a
+ * query client, the saved places are remembered for each id, so no level
+ * has to look its url up again.
+ */
+export async function resolvePlace(url: string, streetName?: string | null, qc?: QueryClient): Promise<PlaceIds> {
   const res = await fetch("/api/v1/locations/resolve", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ url, street_name: streetName ?? null }),
   });
-  const body = (await res.json().catch(() => null)) as { data?: PlaceIds; error?: { message: string } } | null;
+  const body = (await res.json().catch(() => null)) as { data?: PlaceIds & { chain?: ChainItem[] }; error?: { message: string } } | null;
   if (!res.ok || !body?.data) throw new Error(body?.error?.message ?? "location");
-  return body.data;
+  const { chain, ...ids } = body.data;
+  if (qc && chain) {
+    for (const c of chain) {
+      const id = ids[ID_OF[c.level]];
+      if (id !== null) qc.setQueryData(["tz-saved", c.level, id], { url: c.url, name: c.name });
+    }
+  }
+  return ids;
 }

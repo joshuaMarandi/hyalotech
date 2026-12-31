@@ -28,12 +28,15 @@ export async function resolveLocation(url: string, streetName?: string | null): 
 
   const chain: ChainItem[] = [];
   try {
-    for (const u of ancestorUrls(url)) {
-      const d = await tzGet<TzDetail>(u);
+    // All levels at once; tzGet caches each for a day, so a region picked
+    // before the district is not fetched again.
+    const urls = ancestorUrls(url);
+    const details = await Promise.all(urls.map((u) => tzGet<TzDetail>(u)));
+    urls.forEach((u, i) => {
       const lv = levelOf(u)!;
       // Streets have no post code of their own; the ward's applies.
-      chain.push({ level: lv, url: u, name: d.name, post_code: lv === "street" ? null : (d.post_code ?? null) });
-    }
+      chain.push({ level: lv, url: u, name: details[i].name, post_code: lv === "street" ? null : (details[i].post_code ?? null) });
+    });
   } catch (e) {
     const status = (e as { status?: number }).status;
     if (status === 404) throw new LocationError("not_found", "This place is not in the Tanzania Locations API");

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { TzCredit } from "@/components/shared/tz-credit";
 import { cookies } from "next/headers";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/app-sidebar";
@@ -46,9 +47,12 @@ export default async function AppLayout({ children, modal }: LayoutProps<"/"> & 
             <Topbar />
             <OfflineBanner />
             {maintenance.enabled ? <MaintenanceBanner /> : null}
-            <main className={fieldOfficer ? "flex-1 p-4 pb-24 md:p-6" : "flex-1 p-4 md:p-6"}>
+            <main className="flex-1 p-4 md:p-6">
               <div className="mx-auto w-full max-w-350 space-y-6">{children}</div>
             </main>
+            <footer className={fieldOfficer ? "px-4 pb-24 md:px-6" : "px-4 pb-4 md:px-6"}>
+              <TzCredit className="mx-auto w-full max-w-350" />
+            </footer>
             <BottomNav />
           </SidebarInset>
         </SidebarProvider>

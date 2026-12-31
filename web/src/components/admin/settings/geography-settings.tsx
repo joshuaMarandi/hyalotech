@@ -1,263 +1,89 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import { MapPin, Pencil, Plus } from "lucide-react";
+import { useTransition } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { EmptyState } from "@/components/shared/empty-state";
-import { FormFieldError } from "@/components/shared/form-field-error";
+import { TzCredit } from "@/components/forms/tz-location";
 import { useCan } from "@/components/providers/session-provider";
-import { useDistricts, useRegions, useVillages, useWards } from "@/hooks/use-reference";
 import { createClient } from "@/lib/supabase/client";
-import { cn } from "@/lib/utils";
-import { placeNameSchema, type PlaceNameInput } from "@/lib/validation";
 
-type Place = { id: number; name: string };
-type Target = { kind: "ward" | "village"; place: Place | null };
+const LEVELS = ["regions", "districts", "wards", "villages"] as const;
 
 /**
- * Wards and villages under the seeded regions and districts. Places are
- * renamed, not deleted, because farmers and farms refer to them.
+ * Locations come from the Tanzania Locations API by NOTE TZ. This shows how
+ * many of the app's places are linked to it, and links every region and
+ * district in one go (wards and streets are linked when people pick them).
  */
 export function GeographySettings() {
-  const t = useTranslations();
+  const t = useTranslations("settings.geoApi");
   const canEdit = useCan("settings", "edit");
-  const [regionId, setRegionId] = useState<number | null>(null);
-  const [districtId, setDistrictId] = useState<number | null>(null);
-  const [ward, setWard] = useState<Place | null>(null);
-  const [target, setTarget] = useState<Target | null>(null);
-  const regions = useRegions();
-  const districts = useDistricts(regionId);
-  const wards = useWards(districtId);
-  const villages = useVillages(ward?.id);
+  const qc = useQueryClient();
+  const [pending, start] = useTransition();
+
+  const counts = useQuery({
+    queryKey: ["geo-counts"],
+    queryFn: async () => {
+      const db = createClient();
+      const out: Record<string, { total: number; linked: number }> = {};
+      for (const table of LEVELS) {
+        const [all, linked] = await Promise.all([
+          db.from(table).select("id", { count: "exact", head: true }),
+          db.from(table).select("id", { count: "exact", head: true }).not("api_url", "is", null),
+        ]);
+        if (all.error) throw all.error;
+        out[table] = { total: all.count ?? 0, linked: linked.count ?? 0 };
+      }
+      return out;
+    },
+  });
+
+  const sync = () =>
+    start(async () => {
+      const res = await fetch("/api/v1/locations/sync", { method: "POST" });
+      const body = (await res.json().catch(() => null)) as { data?: { regions: number; districts: number }; error?: { message: string } } | null;
+      if (!res.ok || !body?.data) return void toast.error(body?.error?.message ?? t("syncFailed"));
+      toast.success(t("synced", { regions: body.data.regions, districts: body.data.districts }));
+      await qc.invalidateQueries({ queryKey: ["geo-counts"] });
+      await qc.invalidateQueries({ queryKey: ["ref"] });
+    });
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-3">
-        <Field className="w-56">
-          <FieldLabel htmlFor="g_region">{t("geo.region")}</FieldLabel>
-          <Select
-            value={regionId ? String(regionId) : ""}
-            onValueChange={(v) => {
-              setRegionId(Number(v));
-              setDistrictId(null);
-              setWard(null);
-            }}
-          >
-            <SelectTrigger id="g_region" className="w-full">
-              <SelectValue placeholder={t("common.select")} />
-            </SelectTrigger>
-            <SelectContent>
-              {(regions.data ?? []).map((r) => (
-                <SelectItem key={r.id} value={String(r.id)}>
-                  {r.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-        <Field className="w-56">
-          <FieldLabel htmlFor="g_district">{t("geo.district")}</FieldLabel>
-          <Select
-            value={districtId ? String(districtId) : ""}
-            disabled={!regionId}
-            onValueChange={(v) => {
-              setDistrictId(Number(v));
-              setWard(null);
-            }}
-          >
-            <SelectTrigger id="g_district" className="w-full">
-              <SelectValue placeholder={t("common.select")} />
-            </SelectTrigger>
-            <SelectContent>
-              {(districts.data ?? []).map((d) => (
-                <SelectItem key={d.id} value={String(d.id)}>
-                  {d.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-      </div>
-
-      {!districtId ? (
-        <EmptyState icon={MapPin} title={t("settings.pickDistrict")} description={t("settings.pickDistrictHint")} />
-      ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <PlaceList
-            title={t("geo.wards")}
-            description={t("settings.wardsDescription")}
-            loading={wards.isPending}
-            places={wards.data ?? []}
-            selectedId={ward?.id}
-            onSelect={setWard}
-            canEdit={canEdit}
-            onAdd={() => setTarget({ kind: "ward", place: null })}
-            onRename={(p) => setTarget({ kind: "ward", place: p })}
-            emptyLabel={t("settings.noWards")}
-          />
-          <PlaceList
-            title={ward ? t("settings.villagesIn", { ward: ward.name }) : t("geo.villages")}
-            description={ward ? t("settings.villagesDescription") : t("settings.pickWard")}
-            loading={Boolean(ward) && villages.isPending}
-            places={ward ? (villages.data ?? []) : []}
-            canEdit={canEdit && Boolean(ward)}
-            onAdd={() => setTarget({ kind: "village", place: null })}
-            onRename={(p) => setTarget({ kind: "village", place: p })}
-            emptyLabel={ward ? t("settings.noVillages") : t("settings.pickWard")}
-          />
-        </div>
-      )}
-
-      <PlaceDialog target={target} parentId={target?.kind === "ward" ? districtId : (ward?.id ?? null)} onDone={() => setTarget(null)} />
-    </div>
-  );
-}
-
-function PlaceList({
-  title,
-  description,
-  loading,
-  places,
-  selectedId,
-  onSelect,
-  canEdit,
-  onAdd,
-  onRename,
-  emptyLabel,
-}: {
-  title: string;
-  description: string;
-  loading: boolean;
-  places: Place[];
-  selectedId?: number;
-  onSelect?: (p: Place) => void;
-  canEdit: boolean;
-  onAdd: () => void;
-  onRename: (p: Place) => void;
-  emptyLabel: string;
-}) {
-  const t = useTranslations();
-  return (
-    <Card className="gap-3">
+    <Card className="max-w-3xl">
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
-        {canEdit ? (
-          <CardAction>
-            <Button size="sm" variant="outline" onClick={onAdd}>
-              <Plus aria-hidden />
-              {t("common.add")}
-            </Button>
-          </CardAction>
-        ) : null}
+        <CardTitle>{t("title")}</CardTitle>
+        <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
-      <CardContent>
-        {loading ? (
-          <Skeleton className="h-40 w-full" />
-        ) : places.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">{emptyLabel}</p>
+      <CardContent className="space-y-4">
+        {counts.isPending ? (
+          <Skeleton className="h-20 w-full" />
+        ) : counts.isError ? (
+          <p className="text-sm text-danger">{t("countFailed")}</p>
         ) : (
-          <ScrollArea className="h-80 rounded-lg border">
-            <ul className="divide-y">
-              {places.map((p) => (
-                <li key={p.id} className={cn("flex items-center gap-2 px-3 py-1.5 text-sm", selectedId === p.id && "bg-accent")}>
-                  {onSelect ? (
-                    <button type="button" className="flex-1 py-1 text-left hover:underline" aria-pressed={selectedId === p.id} onClick={() => onSelect(p)}>
-                      {p.name}
-                    </button>
-                  ) : (
-                    <span className="flex-1 py-1">{p.name}</span>
-                  )}
-                  {canEdit ? (
-                    <Button variant="ghost" size="icon-sm" aria-label={t("settings.renamePlace", { name: p.name })} onClick={() => onRename(p)}>
-                      <Pencil aria-hidden />
-                    </Button>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </ScrollArea>
+          <dl className="grid gap-3 sm:grid-cols-4">
+            {LEVELS.map((l) => (
+              <div key={l} className="rounded-md border p-3">
+                <dt className="text-xs text-muted-foreground">{t(`levels.${l}`)}</dt>
+                <dd className="text-lg font-semibold tabular-nums">{counts.data[l].total}</dd>
+                <dd className="text-xs text-muted-foreground">{t("linked", { n: counts.data[l].linked })}</dd>
+              </div>
+            ))}
+          </dl>
         )}
+        <p className="text-sm text-muted-foreground">{t("howItWorks")}</p>
+        {canEdit ? (
+          <Button type="button" variant="outline" disabled={pending} onClick={sync}>
+            {pending ? <Spinner /> : <RefreshCw aria-hidden />}
+            {pending ? t("syncing") : t("sync")}
+          </Button>
+        ) : null}
+        <TzCredit />
       </CardContent>
     </Card>
-  );
-}
-
-function PlaceDialog({ target, parentId, onDone }: { target: Target | null; parentId: number | null; onDone: () => void }) {
-  const t = useTranslations();
-  const queryClient = useQueryClient();
-  const [pending, startTransition] = useTransition();
-  const form = useForm<PlaceNameInput>({ resolver: zodResolver(placeNameSchema), defaultValues: { name: "" } });
-  const { errors } = form.formState;
-
-  useEffect(() => {
-    if (target) form.reset({ name: target.place?.name ?? "" });
-  }, [target, form]);
-
-  const onSubmit = form.handleSubmit((v) =>
-    startTransition(async () => {
-      if (!target || !parentId) return;
-      const supabase = createClient();
-      const name = v.name.replace(/\s+/g, " ");
-      const { error } =
-        target.kind === "ward"
-          ? target.place
-            ? await supabase.from("wards").update({ name }).eq("id", target.place.id)
-            : await supabase.from("wards").insert({ name, district_id: parentId })
-          : target.place
-            ? await supabase.from("villages").update({ name }).eq("id", target.place.id)
-            : await supabase.from("villages").insert({ name, ward_id: parentId });
-      if (error) {
-        if (error.code === "23505") form.setError("name", { message: t("settings.placeTaken") });
-        else toast.error(error.message);
-        return;
-      }
-      toast.success(t("settings.placeSaved"));
-      await queryClient.invalidateQueries({ queryKey: ["ref", target.kind === "ward" ? "wards" : "villages"] });
-      onDone();
-    }),
-  );
-
-  const kind = target?.kind ?? "ward";
-  return (
-    <Dialog open={Boolean(target)} onOpenChange={(o) => !o && !pending && onDone()}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>{target?.place ? t(`settings.rename.${kind}`) : t(`settings.add.${kind}`)}</DialogTitle>
-          <DialogDescription>{t("common.requiredHint")}</DialogDescription>
-        </DialogHeader>
-        <form id="place-form" onSubmit={onSubmit} noValidate>
-          <FieldGroup>
-            <Field data-invalid={Boolean(errors.name)}>
-              <FieldLabel htmlFor="place_name">{t("settings.placeName")} *</FieldLabel>
-              <Input id="place_name" autoComplete="off" aria-invalid={Boolean(errors.name)} {...form.register("name")} />
-              <FormFieldError error={errors.name} />
-            </Field>
-          </FieldGroup>
-        </form>
-        <DialogFooter>
-          <Button variant="outline" disabled={pending} onClick={onDone}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" form="place-form" disabled={pending}>
-            {pending ? <Spinner /> : null}
-            {t("common.save")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }

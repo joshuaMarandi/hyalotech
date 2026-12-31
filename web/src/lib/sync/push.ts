@@ -65,6 +65,8 @@ const farmerFields = {
   district_id: nullableInt,
   ward_id: nullableInt,
   village_id: nullableInt,
+  /** The place picked from the Tanzania Locations API; the server turns it into the ids above. */
+  location: z.object({ url: z.string().min(9).max(300), street_name: z.string().trim().max(120).nullable().optional() }).nullable().optional(),
   crops: z.array(z.string().regex(/^[a-z_]+$/)).max(30).optional(),
   language: z.enum(["sw", "en"]).optional(),
   has_photo: z.boolean().optional(),
@@ -239,9 +241,29 @@ function dropUndefined(o: Record<string, unknown>) {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
 }
 
-export async function processPush(store: SyncStore, items: PushItem[]): Promise<{ results: PushResult[]; events: SyncEvent[] }> {
+export type LocationResolver = (url: string, streetName: string | null) => Promise<{ region_id: number | null; district_id: number | null; ward_id: number | null; village_id: number | null }>;
+
+export async function processPush(
+  store: SyncStore,
+  items: PushItem[],
+  opts: { resolveLocation?: LocationResolver } = {},
+): Promise<{ results: PushResult[]; events: SyncEvent[] }> {
   const results: PushResult[] = [];
   const events: SyncEvent[] = [];
+
+  // A farmer's place from the API becomes the app's region, district, ward and village ids.
+  const withLocation = async <T extends { location?: { url: string; street_name?: string | null } | null }>(p: T) => {
+    const { location, ...rest } = p;
+    if (!location) return rest;
+    if (!opts.resolveLocation) throw new Reject("server_error", "Locations cannot be checked right now");
+    try {
+      return { ...rest, ...(await opts.resolveLocation(location.url, location.street_name ?? null)) };
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      if (code === "invalid" || code === "not_found") throw new Reject("validation", "Unknown place", { location: "invalid" });
+      throw new Reject("server_error", "The location service did not answer");
+    }
+  };
 
   const resolve = async (table: StoreTable, r: Ref | null | undefined): Promise<string | null> => {
     if (!r) return null;
@@ -318,7 +340,7 @@ export async function processPush(store: SyncStore, items: PushItem[]): Promise<
         switch (`${item.table}:${item.op}`) {
           case "farmers:insert": {
             const it = item as Extract<PushItem, { table: "farmers"; op: "insert" }>;
-            const p = parse(farmerInsert, it.payload);
+            const p = await withLocation(parse(farmerInsert, it.payload));
             const { row, duplicate } = await insertOnce("farmers", it.client_uuid, dropUndefined({ ...omit(p, "has_photo"), phone: p.phone || null }));
             let upload: PushResult["upload"];
             if (p.has_photo) {
@@ -333,7 +355,7 @@ export async function processPush(store: SyncStore, items: PushItem[]): Promise<
           }
           case "farmers:update": {
             const it = item as Extract<PushItem, { table: "farmers"; op: "update" }>;
-            const p = parse(farmerUpdate, it.payload);
+            const p = await withLocation(parse(farmerUpdate, it.payload));
             const current = await findTarget("farmers", it.target);
             let patch = dropUndefined(omit(p, "has_photo"));
             if ("phone" in patch) patch = { ...patch, phone: patch.phone || null };

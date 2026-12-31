@@ -17,12 +17,13 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { FormFieldError } from "@/components/shared/form-field-error";
 import { FarmerPicker, type FarmerOption } from "@/components/forms/farmer-picker";
-import { useCropNames, useDistricts, useRegions } from "@/hooks/use-reference";
+import { useCropNames } from "@/hooks/use-reference";
 import { createClient } from "@/lib/supabase/client";
 import { useFarmPlots } from "@/components/finance/expense-data";
 import { cn } from "@/lib/utils";
 import { useFormatArea } from "@/components/shared/area-value";
 import { MappingField, type MappingTargets } from "./mapping-field";
+import { TzLevelSelect, useTzLevel } from "@/components/forms/tz-location";
 import { PointField, type PointTargets } from "./point-field";
 
 const NONE = "__none__";
@@ -441,24 +442,20 @@ function SelectBox({
 
 function RegionSelect({ id, spec, form, disabled, fields }: { id: string; spec: FieldSpec; form: ReturnType<typeof useForm<FormValues>>; disabled: boolean; fields: FieldSpec[] }) {
   const t = useTranslations("common");
-  const regions = useRegions();
+  const value = useWatch({ control: form.control, name: spec.name });
+  const state = useTzLevel("region", "root", value ? Number(value) : null);
   return (
-    <Controller
-      control={form.control}
-      name={spec.name}
-      render={({ field }) => (
-        <SelectBox
-          id={id}
-          value={String(field.value ?? "")}
-          disabled={disabled}
-          allowNone={spec.required ? undefined : t("none")}
-          options={(regions.data ?? []).map((r) => ({ value: String(r.id), label: r.name }))}
-          onChange={(v) => {
-            field.onChange(v);
-            for (const other of fields) if (other.type === "district" && other.regionField === spec.name) form.setValue(other.name, "");
-          }}
-        />
-      )}
+    <TzLevelSelect
+      id={id}
+      level="region"
+      state={state}
+      parentUrl="root"
+      disabled={disabled}
+      allowNone={spec.required ? undefined : t("none")}
+      onPicked={(ids) => {
+        form.setValue(spec.name, ids?.region_id ? String(ids.region_id) : "", { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
+        for (const other of fields) if (other.type === "district" && other.regionField === spec.name) form.setValue(other.name, "", { shouldDirty: true });
+      }}
     />
   );
 }
@@ -466,21 +463,18 @@ function RegionSelect({ id, spec, form, disabled, fields }: { id: string; spec: 
 function DistrictSelect({ id, spec, form, disabled }: { id: string; spec: Extract<FieldSpec, { type: "district" }>; form: ReturnType<typeof useForm<FormValues>>; disabled: boolean }) {
   const t = useTranslations("common");
   const region = useWatch({ control: form.control, name: spec.regionField });
-  const districts = useDistricts(region ? Number(region) : null);
+  const value = useWatch({ control: form.control, name: spec.name });
+  const regionState = useTzLevel("region", "root", region ? Number(region) : null);
+  const state = useTzLevel("district", regionState.url, value ? Number(value) : null);
   return (
-    <Controller
-      control={form.control}
-      name={spec.name}
-      render={({ field }) => (
-        <SelectBox
-          id={id}
-          value={String(field.value ?? "")}
-          disabled={disabled || !region}
-          allowNone={t("none")}
-          options={(districts.data ?? []).map((d) => ({ value: String(d.id), label: d.name }))}
-          onChange={field.onChange}
-        />
-      )}
+    <TzLevelSelect
+      id={id}
+      level="district"
+      state={state}
+      parentUrl={regionState.url}
+      disabled={disabled || !region}
+      allowNone={t("none")}
+      onPicked={(ids) => form.setValue(spec.name, ids?.district_id ? String(ids.district_id) : "", { shouldDirty: true, shouldValidate: form.formState.isSubmitted })}
     />
   );
 }

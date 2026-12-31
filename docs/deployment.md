@@ -141,6 +141,10 @@ Fill in:
   works with `IMAGERY_PROVIDER=sentinelhub`. Without keys the maps say the
   imagery is not set up. The cloud limit and the "recent" window are in
   Settings > System > Satellite imagery.
+- locations need no key: they come from https://tzlocations.note.co.tz. After
+  the first deploy with it, open Settings > Geography and press "Add all
+  regions and districts" once, so every region and district can be used in
+  filters.
 
 Then lock the file down:
 

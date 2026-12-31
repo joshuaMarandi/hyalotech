@@ -1,5 +1,6 @@
 "use client";
 
+import { TzDistrictPick, TzRegionPick } from "@/components/forms/tz-location";
 import { useEffect, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -10,16 +11,13 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { FormFieldError } from "@/components/shared/form-field-error";
-import { useDistricts, useRegions } from "@/hooks/use-reference";
 import { createClient } from "@/lib/supabase/client";
 import type { OfficerListRow } from "@/lib/datasets";
 import { officerSchema, type OfficerInput } from "@/lib/validation";
 
-const NONE = "none";
 
 /** Officer record details. Name, email and phone belong to the user account. */
 export function OfficerFormDialog({
@@ -38,8 +36,6 @@ export function OfficerFormDialog({
   });
   const { errors } = form.formState;
   const regionId = useWatch({ control: form.control, name: "region_id" });
-  const regions = useRegions();
-  const districts = useDistricts(regionId);
 
   useEffect(() => {
     if (officer)
@@ -89,25 +85,15 @@ export function OfficerFormDialog({
                 render={({ field }) => (
                   <Field>
                     <FieldLabel htmlFor="o_region">{t("geo.region")}</FieldLabel>
-                    <Select
-                      value={field.value ? String(field.value) : NONE}
-                      onValueChange={(v) => {
-                        field.onChange(v === NONE ? null : Number(v));
+                    <TzRegionPick
+                      id="o_region"
+                      value={field.value ?? null}
+                      allowNone={t("common.none")}
+                      onChange={(v) => {
+                        field.onChange(v);
                         form.setValue("district_id", null);
                       }}
-                    >
-                      <SelectTrigger id="o_region" className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value={NONE}>{t("common.none")}</SelectItem>
-                        {(regions.data ?? []).map((r) => (
-                          <SelectItem key={r.id} value={String(r.id)}>
-                            {r.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    />
                   </Field>
                 )}
               />
@@ -117,19 +103,7 @@ export function OfficerFormDialog({
                 render={({ field }) => (
                   <Field>
                     <FieldLabel htmlFor="o_district">{t("geo.district")}</FieldLabel>
-                    <Select value={field.value ? String(field.value) : NONE} onValueChange={(v) => field.onChange(v === NONE ? null : Number(v))} disabled={!regionId}>
-                      <SelectTrigger id="o_district" className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value={NONE}>{t("common.none")}</SelectItem>
-                        {(districts.data ?? []).map((d) => (
-                          <SelectItem key={d.id} value={String(d.id)}>
-                            {d.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <TzDistrictPick id="o_district" regionId={regionId ?? null} value={field.value ?? null} allowNone={t("common.none")} onChange={field.onChange} />
                   </Field>
                 )}
               />

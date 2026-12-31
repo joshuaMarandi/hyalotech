@@ -1,5 +1,6 @@
 "use client";
 
+import { TzRegionPick } from "@/components/forms/tz-location";
 import { useEffect, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Controller, useForm, type Resolver, useWatch } from "react-hook-form";
@@ -15,13 +16,11 @@ import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { FormFieldError } from "@/components/shared/form-field-error";
 import { useSession } from "@/components/providers/session-provider";
-import { useRegions } from "@/hooks/use-reference";
 import { createClient } from "@/lib/supabase/client";
 import type { UserListRow } from "@/lib/datasets";
 import type { RoleKey } from "@/lib/types";
 import { createUserSchema, updateUserSchema, type CreateUserInput, type UpdateUserInput } from "@/lib/validation";
 
-const NO_REGION = "none";
 
 function useAssignableRoles(enabled: boolean) {
   return useQuery({
@@ -65,7 +64,6 @@ export function UserFormDialog({
   const editing = Boolean(user?.id);
   const isSelf = editing && user?.id === userId;
   const roles = useAssignableRoles(open);
-  const regions = useRegions();
 
   const form = useForm<FormValues>({
     // One form for both modes: the create schema adds email, the edit schema adds
@@ -173,19 +171,7 @@ export function UserFormDialog({
                 render={({ field }) => (
                   <Field>
                     <FieldLabel htmlFor="u_region">{t("geo.region")}</FieldLabel>
-                    <Select value={field.value ? String(field.value) : NO_REGION} onValueChange={(v) => field.onChange(v === NO_REGION ? null : Number(v))}>
-                      <SelectTrigger id="u_region" className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value={NO_REGION}>{t("users.allRegions")}</SelectItem>
-                        {(regions.data ?? []).map((r) => (
-                          <SelectItem key={r.id} value={String(r.id)}>
-                            {r.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <TzRegionPick id="u_region" value={field.value ?? null} allowNone={t("users.allRegions")} onChange={field.onChange} />
                   </Field>
                 )}
               />

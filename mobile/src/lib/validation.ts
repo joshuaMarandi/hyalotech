@@ -25,21 +25,30 @@ export const signInSchema = z.object({
 });
 export type SignInForm = z.infer<typeof signInSchema>;
 
-export const farmerFormSchema = z.object({
-  full_name: requiredText(120).refine((v) => v.length >= 2, msg("minLength", { min: 2 })),
-  phone: z.union([z.literal(""), z.string().trim().regex(/^\+?[0-9 ]{9,16}$/, msg("phone"))]),
-  gender: z.enum(["female", "male"]).nullable(),
-  birth_year: z
-    .string()
-    .trim()
-    .refine((v) => v === "" || (/^\d{4}$/.test(v) && Number(v) >= 1900 && Number(v) <= new Date().getFullYear()), msg("birthYear")),
-  region_id: z.number().int().positive().nullable().refine((v): boolean => v !== null, msg("required")),
-  district_id: z.number().int().positive().nullable().refine((v): boolean => v !== null, msg("required")),
-  ward_id: z.number().int().positive().nullable(),
-  village_id: z.number().int().positive().nullable(),
-  crops: z.array(z.string()),
-  language: z.enum(["sw", "en"]),
-});
+export const farmerFormSchema = z
+  .object({
+    full_name: requiredText(120).refine((v) => v.length >= 2, msg("minLength", { min: 2 })),
+    phone: z.union([z.literal(""), z.string().trim().regex(/^\+?[0-9 ]{9,16}$/, msg("phone"))]),
+    gender: z.enum(["female", "male"]).nullable(),
+    birth_year: z
+      .string()
+      .trim()
+      .refine((v) => v === "" || (/^\d{4}$/.test(v) && Number(v) >= 1900 && Number(v) <= new Date().getFullYear()), msg("birthYear")),
+    region_id: z.number().int().positive().nullable(),
+    district_id: z.number().int().positive().nullable(),
+    ward_id: z.number().int().positive().nullable(),
+    village_id: z.number().int().positive().nullable(),
+    /** Place picked from the Tanzania Locations API; stands in for ids the phone does not know yet. */
+    location: z.object({ url: z.string(), street_name: z.string().nullable().optional() }).nullable(),
+    village_name: z.string().nullable(),
+    crops: z.array(z.string()),
+    language: z.enum(["sw", "en"]),
+  })
+  .superRefine((v, ctx) => {
+    const depth = v.location ? v.location.url.split("/").filter(Boolean).length / 2 : 0;
+    if (v.region_id === null && depth < 1) ctx.addIssue({ code: "custom", path: ["region_id"], message: msg("required") });
+    if (v.district_id === null && depth < 2) ctx.addIssue({ code: "custom", path: ["district_id"], message: msg("required") });
+  });
 export type FarmerForm = z.infer<typeof farmerFormSchema>;
 
 export const farmFormSchema = z.object({

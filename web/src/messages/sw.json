@@ -448,7 +448,31 @@
     "village": "Kijiji",
     "wards": "Kata",
     "villages": "Vijiji",
-    "select": "Chagua"
+    "select": "Chagua",
+    "street": "Mtaa, kijiji au shehia",
+    "required": "Inahitajika",
+    "api": {
+      "saveFailed": "Mahali hapa hapakuweza kuhifadhiwa. Angalia mtandao na uchague tena.",
+      "loadFailed": "Maeneo hayakuweza kupakiwa.",
+      "retry": "Jaribu tena",
+      "noneListed": "Hakuna kilichoorodheshwa hapa.",
+      "notListed": "Haipo kwenye orodha: andika mtaa",
+      "typeStreet": "Jina la mtaa, kijiji au shehia",
+      "useStreet": "Tumia",
+      "savedStreet": "Imehifadhiwa: {name}",
+      "noStreets": "Hakuna mitaa iliyoorodheshwa kwa kata hii. Andika jina.",
+      "backToList": "Chagua kutoka orodha badala yake",
+      "searchPlaceholder": "Tafuta mkoa, wilaya, kata au mtaa",
+      "searching": "Inatafuta...",
+      "noResults": "Hakuna mahali palipopatikana kwa jina hilo.",
+      "levels": {
+        "region": "Mkoa",
+        "district": "Wilaya",
+        "ward": "Kata",
+        "street": "Mtaa",
+        "place": "Mahali"
+      }
+    }
   },
   "farmers": {
     "description": "Wakulima waliosajiliwa na mashamba yao.",
@@ -1090,6 +1114,23 @@
       "keyNote": "Mtoa huduma ya picha na ufunguo wake huwekwa kwenye seva (IMAGERY_PROVIDER, IMAGERY_CLIENT_ID, IMAGERY_CLIENT_SECRET).",
       "saved": "Mpangilio wa picha umehifadhiwa",
       "failed": "Mpangilio haukuweza kupakiwa."
+    },
+    "geoApi": {
+      "title": "Maeneo ya Tanzania",
+      "description": "Mikoa, wilaya, kata na mitaa inatoka kwenye Tanzania Locations API ya NOTE TZ. Haiandikwi hapa.",
+      "levels": {
+        "regions": "Mikoa",
+        "districts": "Wilaya",
+        "wards": "Kata",
+        "villages": "Mitaa na vijiji"
+      },
+      "linked": "{n} zimeunganishwa na API",
+      "howItWorks": "Kata na mitaa huongezwa mtu anapozichagua kwenye fomu. Tumia kitufe kuongeza mikoa na wilaya zote sasa, ili orodha zichujwe kwa yoyote kati yake.",
+      "sync": "Ongeza mikoa na wilaya zote",
+      "syncing": "Inaongeza, inachukua karibu dakika moja...",
+      "synced": "Mikoa {regions} na wilaya {districts} zimeunganishwa.",
+      "syncFailed": "Huduma ya maeneo haikujibu. Jaribu tena baadaye.",
+      "countFailed": "Idadi haikuweza kupakiwa."
     }
   },
   "surveys": {

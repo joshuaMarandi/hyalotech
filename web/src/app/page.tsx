@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TZ_CREDIT } from "@/lib/locations/tz-api";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -251,7 +252,12 @@ export default async function LandingPage() {
               {`© ${new Date().getFullYear()} ${t("common.company")}. `}
               {t("landing.footer.rights")}
             </p>
-            <p>hyalotech.hyalosustainers.com</p>
+            <p className="flex flex-col gap-1 sm:items-end">
+              <span>hyalotech.hyalosustainers.com</span>
+              <a href={TZ_CREDIT.href} target="_blank" rel="noreferrer" className="text-xs hover:underline">
+                {TZ_CREDIT.text}
+              </a>
+            </p>
           </div>
         </div>
       </footer>

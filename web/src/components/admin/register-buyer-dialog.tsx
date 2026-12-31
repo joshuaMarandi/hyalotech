@@ -1,5 +1,6 @@
 "use client";
 
+import { TzRegionPick } from "@/components/forms/tz-location";
 import { useEffect, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
@@ -13,7 +14,6 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { FormFieldError } from "@/components/shared/form-field-error";
-import { useRegions } from "@/hooks/use-reference";
 import { staffBuyerSchema, type StaffBuyerInput } from "@/lib/validation";
 
 const empty: StaffBuyerInput = { full_name: "", business_name: "", role_key: "aggregator", buyer_type: "local", phone: "", email: "", password: "", region_id: "" };
@@ -22,7 +22,6 @@ const empty: StaffBuyerInput = { full_name: "", business_name: "", role_key: "ag
 export function RegisterBuyerDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const t = useTranslations();
   const queryClient = useQueryClient();
-  const regions = useRegions();
   const [pending, start] = useTransition();
   const form = useForm<StaffBuyerInput>({ resolver: zodResolver(staffBuyerSchema), defaultValues: empty });
   const { errors } = form.formState;
@@ -45,7 +44,7 @@ export function RegisterBuyerDialog({ open, onOpenChange }: { open: boolean; onO
     }),
   );
 
-  const select = (name: "role_key" | "buyer_type" | "region_id", options: { value: string; label: string }[], placeholder?: string) => (
+  const select = (name: "role_key" | "buyer_type", options: { value: string; label: string }[], placeholder?: string) => (
     <Controller
       control={form.control}
       name={name}
@@ -106,7 +105,13 @@ export function RegisterBuyerDialog({ open, onOpenChange }: { open: boolean; onO
             </Field>
             <Field>
               <FieldLabel htmlFor="rb_region_id">{t("geo.region")}</FieldLabel>
-              {select("region_id", (regions.data ?? []).map((r) => ({ value: String(r.id), label: r.name })), t("common.select"))}
+              <Controller
+                control={form.control}
+                name="region_id"
+                render={({ field }) => (
+                  <TzRegionPick id="rb_region_id" value={field.value ? Number(field.value) : null} onChange={(v) => field.onChange(v === null ? "" : String(v))} />
+                )}
+              />
             </Field>
             <Field data-invalid={Boolean(errors.email)}>
               <FieldLabel htmlFor="rb_email">{t("register.fields.email")} *</FieldLabel>

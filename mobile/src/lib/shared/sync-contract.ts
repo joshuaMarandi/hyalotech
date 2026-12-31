@@ -34,6 +34,8 @@ export type FarmerPayload = {
   district_id?: number | null;
   ward_id?: number | null;
   village_id?: number | null;
+  /** The place picked from the Tanzania Locations API (deepest url, or a ward url plus a typed street); the server fills the ids. */
+  location?: { url: string; street_name?: string | null } | null;
   crops?: string[];
   language?: "sw" | "en";
   /** true when the phone has a photo to upload after this item */

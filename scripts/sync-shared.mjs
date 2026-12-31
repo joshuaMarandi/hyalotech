@@ -10,6 +10,7 @@ export const SHARED = [
   ["web/src/lib/survey/logic.ts", "mobile/src/lib/shared/survey-logic.ts"],
   ["web/src/lib/sync/contract.ts", "mobile/src/lib/shared/sync-contract.ts"],
   ["web/src/lib/soil/engine.ts", "mobile/src/lib/shared/soil-engine.ts"],
+  ["web/src/lib/locations/tz-api.ts", "mobile/src/lib/shared/tz-api.ts"],
 ];
 export const header = (src) => `// GENERATED from ${src} by scripts/sync-shared.mjs. Do not edit here.\n`;
 

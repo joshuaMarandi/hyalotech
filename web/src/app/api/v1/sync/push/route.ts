@@ -4,6 +4,7 @@ import { z } from "zod";
 import { apiError, getApiContext, maintenanceBlock } from "@/lib/api/context";
 import { MAX_PUSH_ITEMS, PUSH_TABLE_ORDER, SYNC_PROTOCOL_VERSION, type PushItem, type PushResponse } from "@/lib/sync/contract";
 import { processPush } from "@/lib/sync/push";
+import { resolveLocation } from "@/lib/locations/resolve";
 import { supabaseStore } from "@/lib/sync/supabase-store";
 
 // Envelope only; each item's payload is validated by processPush, which
@@ -41,7 +42,9 @@ export async function POST(request: NextRequest) {
 
   // Dynamic tables per item; RLS applies through the caller's JWT.
   const db = ctx.supabase as unknown as SupabaseClient;
-  const { results, events } = await processPush(supabaseStore(db), parsed.data.items as unknown as PushItem[]);
+  const { results, events } = await processPush(supabaseStore(db), parsed.data.items as unknown as PushItem[], {
+    resolveLocation: async (url, street) => (await resolveLocation(url, street)).ids,
+  });
 
   if (events.length) {
     const { error } = await db

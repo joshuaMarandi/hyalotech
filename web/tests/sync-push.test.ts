@@ -322,3 +322,36 @@ test("a farm record waits for a farm that has not synced, and bad values come ba
   assert.equal(results[2].reject?.code, "validation");
   assert.ok(results[2].reject?.fields?.farmer);
 });
+
+test("a farmer's place from the Tanzania Locations API is turned into the app's ids", async () => {
+  const { store, tables } = memoryStore();
+  const seen: [string, string | null][] = [];
+  const item = {
+    ...farmer(),
+    payload: { full_name: "Rehema Mwakyusa", district_id: null, location: { url: "/regions/mbeya/districts/rungwe/wards/kiwira", street_name: "Ibula" } },
+  } as PushItem;
+  const { results } = await processPush(store, [item], {
+    resolveLocation: async (url, street) => {
+      seen.push([url, street]);
+      return { region_id: 1, district_id: 2, ward_id: 3, village_id: 4 };
+    },
+  });
+  assert.equal(results[0].status, "applied");
+  assert.deepEqual(seen, [["/regions/mbeya/districts/rungwe/wards/kiwira", "Ibula"]]);
+  assert.equal(tables.farmers[0].district_id, 2);
+  assert.equal(tables.farmers[0].village_id, 4);
+  assert.equal("location" in tables.farmers[0], false);
+});
+
+test("a farmer waits when the location service does not answer", async () => {
+  const { store, tables } = memoryStore();
+  const item = { ...farmer(), payload: { full_name: "Rehema Mwakyusa", location: { url: "/regions/mbeya" } } } as PushItem;
+  const { results } = await processPush(store, [item], {
+    resolveLocation: async () => {
+      throw Object.assign(new Error("down"), { code: "unavailable" });
+    },
+  });
+  assert.equal(results[0].status, "rejected");
+  assert.equal(results[0].reject?.code, "server_error");
+  assert.equal(tables.farmers.length, 0);
+});

@@ -1348,6 +1348,8 @@ export type Database = {
           updated_at: string;
           centre_lat: number | null;
           centre_lng: number | null;
+          api_url: string | null;
+          post_code: string | null;
         };
         Insert: {
           id?: number;
@@ -1357,6 +1359,8 @@ export type Database = {
           updated_at?: string;
           centre_lat?: number | null;
           centre_lng?: number | null;
+          api_url?: string | null;
+          post_code?: string | null;
         };
         Update: {
           id?: number;
@@ -1366,6 +1370,8 @@ export type Database = {
           updated_at?: string;
           centre_lat?: number | null;
           centre_lng?: number | null;
+          api_url?: string | null;
+          post_code?: string | null;
         };
         Relationships: [
           { foreignKeyName: "districts_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
@@ -3993,6 +3999,8 @@ export type Database = {
           updated_at: string;
           centre_lat: number | null;
           centre_lng: number | null;
+          api_url: string | null;
+          post_code: string | null;
         };
         Insert: {
           id?: number;
@@ -4002,6 +4010,8 @@ export type Database = {
           updated_at?: string;
           centre_lat?: number | null;
           centre_lng?: number | null;
+          api_url?: string | null;
+          post_code?: string | null;
         };
         Update: {
           id?: number;
@@ -4011,6 +4021,8 @@ export type Database = {
           updated_at?: string;
           centre_lat?: number | null;
           centre_lng?: number | null;
+          api_url?: string | null;
+          post_code?: string | null;
         };
         Relationships: [];
       };
@@ -5204,6 +5216,7 @@ export type Database = {
           name: string;
           created_at: string;
           updated_at: string;
+          api_url: string | null;
         };
         Insert: {
           id?: number;
@@ -5211,6 +5224,7 @@ export type Database = {
           name: string;
           created_at?: string;
           updated_at?: string;
+          api_url?: string | null;
         };
         Update: {
           id?: number;
@@ -5218,6 +5232,7 @@ export type Database = {
           name?: string;
           created_at?: string;
           updated_at?: string;
+          api_url?: string | null;
         };
         Relationships: [
           { foreignKeyName: "villages_ward_id_fkey"; columns: ["ward_id"]; isOneToOne: false; referencedRelation: "wards"; referencedColumns: ["id"] },
@@ -5232,6 +5247,8 @@ export type Database = {
           updated_at: string;
           centre_lat: number | null;
           centre_lng: number | null;
+          api_url: string | null;
+          post_code: string | null;
         };
         Insert: {
           id?: number;
@@ -5241,6 +5258,8 @@ export type Database = {
           updated_at?: string;
           centre_lat?: number | null;
           centre_lng?: number | null;
+          api_url?: string | null;
+          post_code?: string | null;
         };
         Update: {
           id?: number;
@@ -5250,6 +5269,8 @@ export type Database = {
           updated_at?: string;
           centre_lat?: number | null;
           centre_lng?: number | null;
+          api_url?: string | null;
+          post_code?: string | null;
         };
         Relationships: [
           { foreignKeyName: "wards_district_id_fkey"; columns: ["district_id"]; isOneToOne: false; referencedRelation: "districts"; referencedColumns: ["id"] },
@@ -6669,6 +6690,7 @@ export type Database = {
       is_order_dealer: { Args: { p_dealer_id: string | null; p_action: string | null }; Returns: boolean };
       is_provider_owner: { Args: { p_provider_id: string | null }; Returns: boolean };
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      link_tz_location: { Args: { p_chain: Json | null }; Returns: Json };
       listing_available_kg: { Args: { p_listing: string | null }; Returns: number };
       listing_contacts: { Args: { p_listing: string | null }; Returns: string[] };
       live_walk_end: { Args: { p_id: string | null }; Returns: undefined };

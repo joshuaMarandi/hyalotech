@@ -759,5 +759,15 @@
     "gallery": "From gallery",
     "remove": "Remove",
     "galleryPermission": "Allow access to photos in the phone settings to pick one."
+  },
+  "geoApi": {
+    "loading": "Loading places...",
+    "offline": "No signal and no saved list of places yet, so the phone's own list is shown.",
+    "listFailed": "This list could not be loaded. Check the signal.",
+    "street": "Street, village or shehia",
+    "typeStreet": "Type the name",
+    "notListed": "Not listed: type the street",
+    "noStreets": "No streets are listed for this ward. Type the name.",
+    "backToList": "Choose from the list instead"
   }
 }

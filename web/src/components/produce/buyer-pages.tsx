@@ -1,5 +1,6 @@
 "use client";
 
+import { TzDistrictPick, TzRegionPick } from "@/components/forms/tz-location";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -23,7 +24,7 @@ import { StatCard } from "@/components/shared/stat-card";
 import { FormFieldError } from "@/components/shared/form-field-error";
 import { useMoney } from "@/components/finance/shared";
 import { useSession } from "@/components/providers/session-provider";
-import { useCrops, useDistricts, useRegions } from "@/hooks/use-reference";
+import { useCrops } from "@/hooks/use-reference";
 import type { ListingRow } from "@/lib/datasets";
 import { createClient } from "@/lib/supabase/client";
 import { BUYER_TYPES, buyerProfileSchema, type BuyerProfileInput } from "@/lib/validation";
@@ -282,13 +283,11 @@ export function BusinessProfilePage() {
   const { userId, role } = useSession();
   const qc = useQueryClient();
   const profile = useBuyerProfile();
-  const regions = useRegions();
   const crops = useCrops();
   const [pending, start] = useTransition();
   const form = useForm<BuyerProfileInput>({ resolver: zodResolver(buyerProfileSchema), defaultValues: emptyProfile() });
   const { errors } = form.formState;
   const regionId = useWatch({ control: form.control, name: "region_id" });
-  const districts = useDistricts(regionId ? Number(regionId) : null);
 
   useEffect(() => {
     const p = profile.data;
@@ -403,11 +402,37 @@ export function BusinessProfilePage() {
             </Field>
             <Field>
               <FieldLabel htmlFor="bp_region_id">{tp("fields.region")}</FieldLabel>
-              {select("region_id", (regions.data ?? []).map((r) => ({ value: String(r.id), label: r.name })))}
+              <Controller
+                control={form.control}
+                name="region_id"
+                render={({ field }) => (
+                  <TzRegionPick
+                    id="bp_region_id"
+                    value={field.value ? Number(field.value) : null}
+                    allowNone={tc("notSet")}
+                    onChange={(v) => {
+                      field.onChange(v === null ? "" : String(v));
+                      form.setValue("district_id", "");
+                    }}
+                  />
+                )}
+              />
             </Field>
             <Field>
               <FieldLabel htmlFor="bp_district_id">{tp("fields.district")}</FieldLabel>
-              {select("district_id", (districts.data ?? []).map((d) => ({ value: String(d.id), label: d.name })))}
+              <Controller
+                control={form.control}
+                name="district_id"
+                render={({ field }) => (
+                  <TzDistrictPick
+                    id="bp_district_id"
+                    regionId={regionId ? Number(regionId) : null}
+                    value={field.value ? Number(field.value) : null}
+                    allowNone={tc("notSet")}
+                    onChange={(v) => field.onChange(v === null ? "" : String(v))}
+                  />
+                )}
+              />
             </Field>
             <Field>
               <FieldLabel htmlFor="bp_tin">{t("tin")}</FieldLabel>

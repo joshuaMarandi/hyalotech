@@ -448,7 +448,31 @@
     "village": "Village",
     "wards": "Wards",
     "villages": "Villages",
-    "select": "Select"
+    "select": "Select",
+    "street": "Street, village or shehia",
+    "required": "Required",
+    "api": {
+      "saveFailed": "This place could not be saved. Check the connection and pick it again.",
+      "loadFailed": "The places could not be loaded.",
+      "retry": "Try again",
+      "noneListed": "Nothing is listed here.",
+      "notListed": "Not listed: type the street",
+      "typeStreet": "Name of the street, village or shehia",
+      "useStreet": "Use",
+      "savedStreet": "Saved: {name}",
+      "noStreets": "No streets are listed for this ward. Type the name.",
+      "backToList": "Choose from the list instead",
+      "searchPlaceholder": "Search a region, district, ward or street",
+      "searching": "Searching...",
+      "noResults": "No place found with that name.",
+      "levels": {
+        "region": "Region",
+        "district": "District",
+        "ward": "Ward",
+        "street": "Street",
+        "place": "Place"
+      }
+    }
   },
   "farmers": {
     "description": "Registered farmers and their farms.",
@@ -1090,6 +1114,23 @@
       "keyNote": "The imagery provider and its key are set on the server (IMAGERY_PROVIDER, IMAGERY_CLIENT_ID, IMAGERY_CLIENT_SECRET).",
       "saved": "Imagery setting saved",
       "failed": "The setting could not be loaded."
+    },
+    "geoApi": {
+      "title": "Tanzanian locations",
+      "description": "Regions, districts, wards and streets come from the Tanzania Locations API by NOTE TZ. They are not typed in here.",
+      "levels": {
+        "regions": "Regions",
+        "districts": "Districts",
+        "wards": "Wards",
+        "villages": "Streets and villages"
+      },
+      "linked": "{n} linked to the API",
+      "howItWorks": "Wards and streets are added when someone picks them in a form. Use the button to add every region and district now, so lists can be filtered by any of them.",
+      "sync": "Add all regions and districts",
+      "syncing": "Adding, this takes about a minute...",
+      "synced": "{regions} regions and {districts} districts are linked.",
+      "syncFailed": "The location service did not answer. Try again later.",
+      "countFailed": "The counts could not be loaded."
     }
   },
   "surveys": {

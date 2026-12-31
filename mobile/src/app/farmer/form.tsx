@@ -4,6 +4,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Chip, FieldShell, Row, Screen, SelectField, T, TextField } from "@/components/ui";
+import { TzLocationFields } from "@/components/tz-location-fields";
 import { useI18n } from "@/i18n";
 import { takePhoto } from "@/lib/media";
 import { districtsOf, getFarmer, getReference, saveFarmer, villagesOf, wardsOf } from "@/lib/repo";
@@ -32,6 +33,8 @@ export default function FarmerFormScreen() {
       district_id: existing?.district_id ?? null,
       ward_id: existing?.ward_id ?? null,
       village_id: existing?.village_id ?? null,
+      location: null,
+      village_name: existing?.village_name ?? null,
       crops: existing?.crops ?? [],
       language: existing?.language === "en" ? "en" : "sw",
     },
@@ -46,6 +49,8 @@ export default function FarmerFormScreen() {
 
   const submit = handleSubmit((v) => {
     const village = villagesOf(v.ward_id).find((x) => x.id === v.village_id);
+    // A place from the API (or a typed street) carries its own name; the phone's lists are the fallback.
+    const villageName = v.location ? v.village_name : (village?.name ?? null);
     const savedKey = saveFarmer(
       {
         full_name: v.full_name.trim(),
@@ -56,9 +61,10 @@ export default function FarmerFormScreen() {
         district_id: v.district_id,
         ward_id: v.ward_id,
         village_id: v.village_id,
+        ...(v.location ? { location: v.location } : {}),
         crops: v.crops,
         language: v.language,
-        village_name: village?.name ?? null,
+        village_name: villageName,
       },
       { key: existing?.key, photoUri: photo },
     );
@@ -106,67 +112,90 @@ export default function FarmerFormScreen() {
         )}
       />
 
-      <Controller
-        control={control}
-        name="region_id"
-        render={({ field, fieldState }) => (
-          <SelectField
-            label={t("farmers.region")}
-            required
-            value={field.value ? String(field.value) : null}
-            options={opt(regions)}
-            onChange={(v) => {
-              field.onChange(toId(v));
-              setValue("district_id", null);
-              setValue("ward_id", null);
-              setValue("village_id", null);
-            }}
-            error={errorText(fieldState.error, tx)}
+      <TzLocationFields
+        initial={{
+          region_id: existing?.region_id ?? profile?.region_id ?? null,
+          district_id: existing?.district_id ?? null,
+          ward_id: existing?.ward_id ?? null,
+          village_id: existing?.village_id ?? null,
+          village_name: existing?.village_name ?? null,
+        }}
+        errors={{ region_id: errorText(formState.errors.region_id, tx), district_id: errorText(formState.errors.district_id, tx) }}
+        onChange={(p) => {
+          const opts = { shouldValidate: formState.isSubmitted };
+          setValue("region_id", p.region_id, opts);
+          setValue("district_id", p.district_id, opts);
+          setValue("ward_id", p.ward_id);
+          setValue("village_id", p.village_id);
+          setValue("location", p.location, opts);
+          setValue("village_name", p.village_name);
+        }}
+        fallback={
+          <>
+          <Controller
+            control={control}
+            name="region_id"
+            render={({ field, fieldState }) => (
+              <SelectField
+                label={t("farmers.region")}
+                required
+                value={field.value ? String(field.value) : null}
+                options={opt(regions)}
+                onChange={(v) => {
+                  field.onChange(toId(v));
+                  setValue("district_id", null);
+                  setValue("ward_id", null);
+                  setValue("village_id", null);
+                }}
+                error={errorText(fieldState.error, tx)}
+              />
+            )}
           />
-        )}
-      />
-      <Controller
-        control={control}
-        name="district_id"
-        render={({ field, fieldState }) => (
-          <SelectField
-            label={t("farmers.district")}
-            required
-            disabled={!regionId}
-            value={field.value ? String(field.value) : null}
-            options={opt(districtsOf(regionId))}
-            onChange={(v) => {
-              field.onChange(toId(v));
-              setValue("ward_id", null);
-              setValue("village_id", null);
-            }}
-            error={errorText(fieldState.error, tx)}
+          <Controller
+            control={control}
+            name="district_id"
+            render={({ field, fieldState }) => (
+              <SelectField
+                label={t("farmers.district")}
+                required
+                disabled={!regionId}
+                value={field.value ? String(field.value) : null}
+                options={opt(districtsOf(regionId))}
+                onChange={(v) => {
+                  field.onChange(toId(v));
+                  setValue("ward_id", null);
+                  setValue("village_id", null);
+                }}
+                error={errorText(fieldState.error, tx)}
+              />
+            )}
           />
-        )}
-      />
-      <Controller
-        control={control}
-        name="ward_id"
-        render={({ field }) => (
-          <SelectField
-            label={t("farmers.ward")}
-            disabled={!districtId}
-            value={field.value ? String(field.value) : null}
-            options={opt(wardsOf(districtId))}
-            onChange={(v) => {
-              field.onChange(toId(v));
-              setValue("village_id", null);
-            }}
-            hint={districtId && wardsOf(districtId).length === 0 ? t("farmers.noWards") : undefined}
+          <Controller
+            control={control}
+            name="ward_id"
+            render={({ field }) => (
+              <SelectField
+                label={t("farmers.ward")}
+                disabled={!districtId}
+                value={field.value ? String(field.value) : null}
+                options={opt(wardsOf(districtId))}
+                onChange={(v) => {
+                  field.onChange(toId(v));
+                  setValue("village_id", null);
+                }}
+                hint={districtId && wardsOf(districtId).length === 0 ? t("farmers.noWards") : undefined}
+              />
+            )}
           />
-        )}
-      />
-      <Controller
-        control={control}
-        name="village_id"
-        render={({ field }) => (
-          <SelectField label={t("farmers.village")} disabled={!wardId} value={field.value ? String(field.value) : null} options={opt(villagesOf(wardId))} onChange={(v) => field.onChange(toId(v))} />
-        )}
+          <Controller
+            control={control}
+            name="village_id"
+            render={({ field }) => (
+              <SelectField label={t("farmers.village")} disabled={!wardId} value={field.value ? String(field.value) : null} options={opt(villagesOf(wardId))} onChange={(v) => field.onChange(toId(v))} />
+            )}
+          />
+          </>
+        }
       />
 
       <Controller

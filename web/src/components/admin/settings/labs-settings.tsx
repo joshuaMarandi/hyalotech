@@ -1,5 +1,6 @@
 "use client";
 
+import { TzRegionPick } from "@/components/forms/tz-location";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { FlaskConical, Plus, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -14,7 +15,6 @@ import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldLeg
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
@@ -133,7 +133,6 @@ function useLabTechnicians(enabled: boolean) {
 function LabDialog({ open, lab, onOpenChange }: { open: boolean; lab: LabRow | null; onOpenChange: (open: boolean) => void }) {
   const t = useTranslations();
   const queryClient = useQueryClient();
-  const regions = useRegions();
   const technicians = useLabTechnicians(open);
   const [members, setMembers] = useState<string[]>([]);
   const [pending, startTransition] = useTransition();
@@ -219,19 +218,7 @@ function LabDialog({ open, lab, onOpenChange }: { open: boolean; lab: LabRow | n
                   control={form.control}
                   name="region_id"
                   render={({ field }) => (
-                    <Select value={field.value || "none"} onValueChange={(v) => field.onChange(v === "none" ? "" : v)}>
-                      <SelectTrigger id="lab_region" className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">{t("labs.noRegion")}</SelectItem>
-                        {(regions.data ?? []).map((r) => (
-                          <SelectItem key={r.id} value={String(r.id)}>
-                            {r.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <TzRegionPick id="lab_region" value={field.value ? Number(field.value) : null} allowNone={t("labs.noRegion")} onChange={(v) => field.onChange(v === null ? "" : String(v))} />
                   )}
                 />
               </Field>

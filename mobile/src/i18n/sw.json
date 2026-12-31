@@ -759,5 +759,15 @@
     "gallery": "Kutoka kwenye picha",
     "remove": "Ondoa",
     "galleryPermission": "Ruhusu ufikiaji wa picha kwenye mipangilio ya simu ili kuchagua moja."
+  },
+  "geoApi": {
+    "loading": "Inapakia maeneo...",
+    "offline": "Hakuna mtandao na bado hakuna orodha ya maeneo iliyohifadhiwa, kwa hiyo orodha ya simu inaonyeshwa.",
+    "listFailed": "Orodha hii haikuweza kupakiwa. Angalia mtandao.",
+    "street": "Mtaa, kijiji au shehia",
+    "typeStreet": "Andika jina",
+    "notListed": "Haipo kwenye orodha: andika mtaa",
+    "noStreets": "Hakuna mitaa iliyoorodheshwa kwa kata hii. Andika jina.",
+    "backToList": "Chagua kutoka orodha badala yake"
   }
 }

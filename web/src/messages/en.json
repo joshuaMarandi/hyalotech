@@ -471,7 +471,8 @@
         "ward": "Ward",
         "street": "Street",
         "place": "Place"
-      }
+      },
+      "typedBefore": "Typed before: {name}. Pick the place from the list to link it."
     }
   },
   "farmers": {

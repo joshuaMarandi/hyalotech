@@ -1,6 +1,6 @@
 "use client";
 
-import { TzDistrictPick, TzRegionPick } from "@/components/forms/tz-location";
+import { TzLocationFields } from "@/components/forms/tz-location";
 import { useEffect, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -36,6 +36,7 @@ export function OfficerFormDialog({
   });
   const { errors } = form.formState;
   const regionId = useWatch({ control: form.control, name: "region_id" });
+  const districtId = useWatch({ control: form.control, name: "district_id" });
 
   useEffect(() => {
     if (officer)
@@ -78,36 +79,15 @@ export function OfficerFormDialog({
               <Input id="o_employee_no" aria-invalid={Boolean(errors.employee_no)} {...form.register("employee_no")} />
               <FormFieldError error={errors.employee_no} />
             </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Controller
-                control={form.control}
-                name="region_id"
-                render={({ field }) => (
-                  <Field>
-                    <FieldLabel htmlFor="o_region">{t("geo.region")}</FieldLabel>
-                    <TzRegionPick
-                      id="o_region"
-                      value={field.value ?? null}
-                      allowNone={t("common.none")}
-                      onChange={(v) => {
-                        field.onChange(v);
-                        form.setValue("district_id", null);
-                      }}
-                    />
-                  </Field>
-                )}
-              />
-              <Controller
-                control={form.control}
-                name="district_id"
-                render={({ field }) => (
-                  <Field>
-                    <FieldLabel htmlFor="o_district">{t("geo.district")}</FieldLabel>
-                    <TzDistrictPick id="o_district" regionId={regionId ?? null} value={field.value ?? null} allowNone={t("common.none")} onChange={field.onChange} />
-                  </Field>
-                )}
-              />
-            </div>
+            <TzLocationFields
+              depth="district"
+              required={{}}
+              value={{ region_id: regionId ?? null, district_id: districtId ?? null, ward_id: null, village_id: null }}
+              onChange={(v) => {
+                form.setValue("region_id", v.region_id, { shouldDirty: true });
+                form.setValue("district_id", v.district_id, { shouldDirty: true });
+              }}
+            />
             <Controller
               control={form.control}
               name="is_active"

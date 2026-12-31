@@ -67,7 +67,7 @@ export function PricesPage({ mode = "list" }: { mode?: "list" | "dialog" | "page
     { name: "pack_size", label: t("prices.fields.packSize"), type: "number", required: true, span: "third" },
     { name: "pack_unit", label: t("prices.fields.packUnit"), type: "select", options: units, required: true, span: "third" },
     { name: "price_tzs", label: t("prices.fields.priceTzs"), type: "number", required: true, span: "third" },
-    { name: "region_id", label: t("prices.fields.region"), type: "select", options: regionOptions, allowNone: t("prices.national"), hint: t("prices.regionHint"), span: "full" },
+    { name: "region_id", label: t("prices.fields.region"), type: "region", allowNone: t("prices.national"), hint: t("prices.regionHint"), span: "full" },
     { name: "effective_from", label: t("prices.fields.from"), type: "date", required: true },
     { name: "effective_to", label: t("prices.fields.to"), type: "date" },
     { name: "source", label: t("prices.fields.source"), type: "text", placeholder: t("prices.sourcePlaceholder"), span: "full" },

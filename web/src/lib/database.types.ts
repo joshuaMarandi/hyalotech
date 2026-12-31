@@ -1162,6 +1162,8 @@ export type Database = {
           boundary: Json | null;
           gps_accuracy_m: number | null;
           altitude_source: string | null;
+          ward_id: number | null;
+          village_id: number | null;
         };
         Insert: {
           id?: string;
@@ -1245,6 +1247,8 @@ export type Database = {
           boundary?: Json | null;
           gps_accuracy_m?: number | null;
           altitude_source?: string | null;
+          ward_id?: number | null;
+          village_id?: number | null;
         };
         Update: {
           id?: string;
@@ -1328,6 +1332,8 @@ export type Database = {
           boundary?: Json | null;
           gps_accuracy_m?: number | null;
           altitude_source?: string | null;
+          ward_id?: number | null;
+          village_id?: number | null;
         };
         Relationships: [
           { foreignKeyName: "demo_plots_crop_fkey"; columns: ["crop"]; isOneToOne: false; referencedRelation: "crops"; referencedColumns: ["code"] },
@@ -1337,6 +1343,8 @@ export type Database = {
           { foreignKeyName: "demo_plots_officer_id_fkey"; columns: ["officer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
           { foreignKeyName: "demo_plots_region_id_fkey"; columns: ["region_id"]; isOneToOne: false; referencedRelation: "regions"; referencedColumns: ["id"] },
           { foreignKeyName: "demo_plots_soil_sample_id_fkey"; columns: ["soil_sample_id"]; isOneToOne: false; referencedRelation: "soil_samples"; referencedColumns: ["id"] },
+          { foreignKeyName: "demo_plots_village_id_fkey"; columns: ["village_id"]; isOneToOne: false; referencedRelation: "villages"; referencedColumns: ["id"] },
+          { foreignKeyName: "demo_plots_ward_id_fkey"; columns: ["ward_id"]; isOneToOne: false; referencedRelation: "wards"; referencedColumns: ["id"] },
         ];
       };
       districts: {
@@ -5568,10 +5576,14 @@ export type Database = {
           boundary: Json | null;
           gps_accuracy_m: number | null;
           altitude_source: string | null;
+          ward_id: number | null;
+          village_id: number | null;
           crop_name_en: string | null;
           crop_name_sw: string | null;
           region_name: string | null;
           district_name: string | null;
+          ward_url: string | null;
+          village_url: string | null;
           officer_name: string | null;
           soil_sample_code: string | null;
           area_acres: number | null;

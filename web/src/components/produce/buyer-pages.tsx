@@ -1,6 +1,6 @@
 "use client";
 
-import { TzDistrictPick, TzRegionPick } from "@/components/forms/tz-location";
+import { TzLocationFields } from "@/components/forms/tz-location";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -288,6 +288,7 @@ export function BusinessProfilePage() {
   const form = useForm<BuyerProfileInput>({ resolver: zodResolver(buyerProfileSchema), defaultValues: emptyProfile() });
   const { errors } = form.formState;
   const regionId = useWatch({ control: form.control, name: "region_id" });
+  const districtId = useWatch({ control: form.control, name: "district_id" });
 
   useEffect(() => {
     const p = profile.data;
@@ -400,40 +401,17 @@ export function BusinessProfilePage() {
               <Input id="bp_email" type="email" {...form.register("email")} aria-invalid={Boolean(errors.email)} />
               <FormFieldError error={errors.email} />
             </Field>
-            <Field>
-              <FieldLabel htmlFor="bp_region_id">{tp("fields.region")}</FieldLabel>
-              <Controller
-                control={form.control}
-                name="region_id"
-                render={({ field }) => (
-                  <TzRegionPick
-                    id="bp_region_id"
-                    value={field.value ? Number(field.value) : null}
-                    allowNone={tc("notSet")}
-                    onChange={(v) => {
-                      field.onChange(v === null ? "" : String(v));
-                      form.setValue("district_id", "");
-                    }}
-                  />
-                )}
+            <div className="sm:col-span-2 lg:col-span-3">
+              <TzLocationFields
+                depth="district"
+                required={{}}
+                value={{ region_id: regionId ? Number(regionId) : null, district_id: districtId ? Number(districtId) : null, ward_id: null, village_id: null }}
+                onChange={(v) => {
+                  form.setValue("region_id", v.region_id === null ? "" : String(v.region_id), { shouldDirty: true });
+                  form.setValue("district_id", v.district_id === null ? "" : String(v.district_id), { shouldDirty: true });
+                }}
               />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="bp_district_id">{tp("fields.district")}</FieldLabel>
-              <Controller
-                control={form.control}
-                name="district_id"
-                render={({ field }) => (
-                  <TzDistrictPick
-                    id="bp_district_id"
-                    regionId={regionId ? Number(regionId) : null}
-                    value={field.value ? Number(field.value) : null}
-                    allowNone={tc("notSet")}
-                    onChange={(v) => field.onChange(v === null ? "" : String(v))}
-                  />
-                )}
-              />
-            </Field>
+            </div>
             <Field>
               <FieldLabel htmlFor="bp_tin">{t("tin")}</FieldLabel>
               <Input id="bp_tin" {...form.register("tin")} />

@@ -310,8 +310,8 @@ export function useDealerForm(): CrudForm<DealerRow> {
     { name: "contact_name", label: t("dealers.fields.contact"), type: "text", span: "third" },
     { name: "phone", label: t("dealers.fields.phone"), type: "tel", span: "third" },
     { name: "email", label: t("dealers.fields.email"), type: "email", span: "third" },
-    { name: "region_id", label: t("dealers.fields.region"), type: "region" },
-    { name: "district_id", label: t("dealers.fields.district"), type: "district", regionField: "region_id" },
+    { name: "region_id", label: t("dealers.fields.region"), type: "location", depth: "district", districtField: "district_id" },
+    { name: "district_id", label: t("dealers.fields.district"), type: "hidden" },
     { name: "address", label: t("dealers.fields.address"), type: "text", span: "full" },
     {
       name: "lat",

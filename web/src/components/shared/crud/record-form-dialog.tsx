@@ -25,6 +25,7 @@ import { useFormatArea } from "@/components/shared/area-value";
 import { MappingField, type MappingTargets } from "./mapping-field";
 import { TzLevelSelect, useTzLevel } from "@/components/forms/tz-location";
 import { PointField, type PointTargets } from "./point-field";
+import { LocationField, type LocationTargets } from "./location-field";
 
 const NONE = "__none__";
 
@@ -51,7 +52,7 @@ export type FieldSpec = Base &
     | { type: "select"; options: Option[]; allowNone?: string }
     | { type: "multi"; options: Option[] }
     | { type: "switch" }
-    | { type: "region" }
+    | { type: "region"; allowNone?: string }
     | { type: "district"; regionField: string }
     /** Stores the farmer id; the picked farmer shows by name. */
     | { type: "farmer" }
@@ -69,6 +70,11 @@ export type FieldSpec = Base &
     | ({ type: "mapping" } & MappingTargets)
     /** One location (latitude in `name`), taken by GPS, a pin or an address search. */
     | ({ type: "point" } & PointTargets)
+    /**
+     * Region (id in `name`), district, ward and street from the Tanzania
+     * Locations API, with a place search, as on the farmer form.
+     */
+    | ({ type: "location" } & LocationTargets)
   );
 
 // Two columns in the dialog, three once it is wide (@5xl/dialog); "full" always spans the row.
@@ -401,6 +407,13 @@ function FormField({
       return wrap(<MappingField id={id} spec={spec} form={form} disabled={disabled} />);
     case "point":
       return wrap(<PointField id={id} spec={spec} form={form} disabled={disabled} />);
+    case "location":
+      return (
+        <Field className={cn("col-span-1", spanClass.full)}>
+          <LocationField spec={spec} form={form} disabled={disabled} />
+          {spec.hint ? <FieldDescription>{spec.hint}</FieldDescription> : null}
+        </Field>
+      );
   }
 }
 
@@ -451,7 +464,7 @@ function RegionSelect({ id, spec, form, disabled, fields }: { id: string; spec: 
       state={state}
       parentUrl="root"
       disabled={disabled}
-      allowNone={spec.required ? undefined : t("none")}
+      allowNone={spec.required ? undefined : spec.type === "region" && spec.allowNone ? spec.allowNone : t("none")}
       onPicked={(ids) => {
         form.setValue(spec.name, ids?.region_id ? String(ids.region_id) : "", { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
         for (const other of fields) if (other.type === "district" && other.regionField === spec.name) form.setValue(other.name, "", { shouldDirty: true });

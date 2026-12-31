@@ -471,7 +471,8 @@
         "ward": "Kata",
         "street": "Mtaa",
         "place": "Mahali"
-      }
+      },
+      "typedBefore": "Iliandikwa awali: {name}. Chagua mahali kwenye orodha ili kuiunganisha."
     }
   },
   "farmers": {

@@ -162,12 +162,15 @@ export function TzLocationFields({
   errors,
   required = { region: true, district: true },
   disabled,
+  depth = "street",
 }: {
   value: LocationValue;
   onChange: (next: LocationValue) => void;
   errors?: Partial<Record<keyof LocationValue, { message?: string } | undefined>>;
   required?: { region?: boolean; district?: boolean };
   disabled?: boolean;
+  /** The deepest level the record keeps; the levels below are not shown. */
+  depth?: "district" | "ward" | "street";
 }) {
   const t = useTranslations("geo");
   const qc = useQueryClient();
@@ -176,8 +179,10 @@ export function TzLocationFields({
   const [picked, setPicked] = useState<Partial<Record<TzLevel, string | null>>>({});
   const region = useTzLevel("region", "root", value.region_id, picked.region);
   const district = useTzLevel("district", region.url, value.district_id, picked.district);
-  const ward = useTzLevel("ward", district.url, value.ward_id, picked.ward);
-  const street = useTzLevel("street", ward.url, value.village_id, picked.street);
+  const showWard = depth !== "district";
+  const showStreet = depth === "street";
+  const ward = useTzLevel("ward", showWard ? district.url : null, value.ward_id, picked.ward);
+  const street = useTzLevel("street", showStreet ? ward.url : null, value.village_id, picked.street);
   const ORDER: TzLevel[] = ["region", "district", "ward", "street"];
   const IDS: Record<TzLevel, keyof LocationValue> = { region: "region_id", district: "district_id", ward: "ward_id", street: "village_id" };
   const select = (level: TzLevel) => (item: TzItem | null) => {
@@ -237,6 +242,7 @@ export function TzLocationFields({
   return (
     <div className="space-y-4">
       <PlaceSearch
+        depth={depth}
         disabled={disabled}
         onPicked={(ids) => {
           seq.current++;
@@ -274,66 +280,70 @@ export function TzLocationFields({
           />
           {err("district_id")}
         </Field>
-        <Field>
-          {label("ward_id", t("ward"))}
-          <TzLevelSelect
-            id="loc-ward_id"
-            level="ward"
-            state={ward}
-            seq={seq}
-            onSelect={select("ward")}
-            parentUrl={district.url}
-            disabled={disabled}
-            onPicked={(ids) => done(ids ?? { ...value, ward_id: null, village_id: null })}
-          />
-        </Field>
-        <Field>
-          {label("village_id", t("street"))}
-          {typing || noStreets ? (
-            <div className="space-y-1">
-              <div className="flex gap-2">
-                <Input
-                  id="loc-village_id"
-                  value={typed}
-                  maxLength={120}
-                  disabled={disabled || typedBusy || !ward.url}
-                  placeholder={t("api.typeStreet")}
-                  onChange={(e) => setTyped(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      void saveTyped();
-                    }
-                  }}
-                />
-                <Button type="button" variant="outline" disabled={disabled || typedBusy || !typed.trim() || !ward.url} onClick={() => void saveTyped()}>
-                  {typedBusy ? <Spinner /> : null}
-                  {t("api.useStreet")}
-                </Button>
-              </div>
-              {street.saved && value.village_id ? <p className="text-xs text-muted-foreground">{t("api.savedStreet", { name: street.saved.name })}</p> : null}
-              {noStreets ? <p className="text-xs text-muted-foreground">{t("api.noStreets")}</p> : null}
-              {!noStreets ? (
-                <button type="button" className="text-xs text-brand-accent underline-offset-2 hover:underline" onClick={() => setTyping(false)}>
-                  {t("api.backToList")}
-                </button>
-              ) : null}
-              {typedError ? <p className="text-xs text-danger">{typedError}</p> : null}
-            </div>
-          ) : (
+        {showWard ? (
+          <Field>
+            {label("ward_id", t("ward"))}
             <TzLevelSelect
-              id="loc-village_id"
-              level="street"
-              state={street}
+              id="loc-ward_id"
+              level="ward"
+              state={ward}
               seq={seq}
-              onSelect={select("street")}
-              parentUrl={ward.url}
+              onSelect={select("ward")}
+              parentUrl={district.url}
               disabled={disabled}
-              onPicked={(ids) => done(ids ?? { ...value, village_id: null })}
-              extra={{ value: TYPE, label: t("api.notListed"), onPick: () => setTyping(true) }}
+              onPicked={(ids) => done(ids ?? { ...value, ward_id: null, village_id: null })}
             />
-          )}
-        </Field>
+          </Field>
+        ) : null}
+        {showStreet ? (
+          <Field>
+            {label("village_id", t("street"))}
+            {typing || noStreets ? (
+              <div className="space-y-1">
+                <div className="flex gap-2">
+                  <Input
+                    id="loc-village_id"
+                    value={typed}
+                    maxLength={120}
+                    disabled={disabled || typedBusy || !ward.url}
+                    placeholder={t("api.typeStreet")}
+                    onChange={(e) => setTyped(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        void saveTyped();
+                      }
+                    }}
+                  />
+                  <Button type="button" variant="outline" disabled={disabled || typedBusy || !typed.trim() || !ward.url} onClick={() => void saveTyped()}>
+                    {typedBusy ? <Spinner /> : null}
+                    {t("api.useStreet")}
+                  </Button>
+                </div>
+                {street.saved && value.village_id ? <p className="text-xs text-muted-foreground">{t("api.savedStreet", { name: street.saved.name })}</p> : null}
+                {noStreets ? <p className="text-xs text-muted-foreground">{t("api.noStreets")}</p> : null}
+                {!noStreets ? (
+                  <button type="button" className="text-xs text-brand-accent underline-offset-2 hover:underline" onClick={() => setTyping(false)}>
+                    {t("api.backToList")}
+                  </button>
+                ) : null}
+                {typedError ? <p className="text-xs text-danger">{typedError}</p> : null}
+              </div>
+            ) : (
+              <TzLevelSelect
+                id="loc-village_id"
+                level="street"
+                state={street}
+                seq={seq}
+                onSelect={select("street")}
+                parentUrl={ward.url}
+                disabled={disabled}
+                onPicked={(ids) => done(ids ?? { ...value, village_id: null })}
+                extra={{ value: TYPE, label: t("api.notListed"), onPick: () => setTyping(true) }}
+              />
+            )}
+          </Field>
+        ) : null}
       </div>
       <TzCredit />
     </div>
@@ -341,7 +351,9 @@ export function TzLocationFields({
 }
 
 /** Find a region, district, ward or street by name; picking one fills every level. */
-function PlaceSearch({ onPicked, disabled }: { onPicked: (ids: PlaceIds) => void; disabled?: boolean }) {
+const DEPTH: Record<string, number> = { region: 0, district: 1, ward: 2, street: 3, place: 3 };
+
+function PlaceSearch({ onPicked, disabled, depth = "street" }: { onPicked: (ids: PlaceIds) => void; disabled?: boolean; depth?: "district" | "ward" | "street" }) {
   const t = useTranslations("geo");
   const [q, setQ] = useState("");
   const [term, setTerm] = useState("");
@@ -400,7 +412,7 @@ function PlaceSearch({ onPicked, disabled }: { onPicked: (ids: PlaceIds) => void
           ) : (
             <ul className="max-h-56 overflow-y-auto">
               {hits.data
-                .filter((h) => h.level !== "place" || h.url)
+                .filter((h) => (h.level !== "place" || h.url) && DEPTH[h.level] <= DEPTH[depth])
                 .map((h) => (
                   <li key={`${h.level}:${h.url}:${h.name}`}>
                     <button type="button" className="w-full px-2 py-1.5 text-left text-sm hover:bg-muted" onClick={() => void pick(h.url)}>
